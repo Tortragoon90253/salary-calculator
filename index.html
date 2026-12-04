@@ -475,6 +475,12 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ftip-dedsum{border-top:1px dashed rgba(255,255,255,.28);margin-top:3px;padding-top:3px;font-weight:700;color:#e2e8f0}
 .ftip-bal{border-top:1px solid rgba(255,255,255,.22);margin-top:3px;padding-top:3px;font-weight:700;color:#90cdf4}
 .ftip-plan{font-weight:700;color:#d6bcfa}
+.ftip-slip{font-weight:700;color:#fbd38d}
+.ftip-slip-n{background:rgba(251,211,141,.18);color:#fbd38d;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:700;margin-left:4px}
+.ftip-slipd{font-size:.66rem;color:#cbd5e0}
+.ftip-slipd.ftip-slip-short span:last-child{color:#feb2b2;font-weight:700}
+.ftip-slipd.ftip-slip-over span:last-child{color:#9ae6b4;font-weight:700}
+.ftip-slipd.ftip-slip-even span:last-child{color:#9ae6b4;font-weight:700}
 .ftip-plan.wk{background:rgba(214,188,250,.16);border-radius:5px;padding:1px 4px;margin:1px -4px 0}
 .ftip-wk{background:#d6bcfa;color:#44337a;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:700;margin-left:4px}
 .ftip-wk-off{background:rgba(255,255,255,.14);color:#cbd5e0;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:600;margin-left:4px}
@@ -515,6 +521,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .flow-rec-ref{font-size:.68rem;color:#a0aec0;font-weight:500}
 .flow-rec-warn{color:#c53030}
 .flow-un-tot{border-top:2px solid #cbd5e0;font-weight:700;color:#2b6cb0;font-size:.88rem}
+.flow-slip-row{font-weight:700;color:#c05621;font-size:.84rem}
 .flow-off-h{color:#c05621}
 .flow-off-note{font-size:.7rem;color:#975a16;background:#fffaf0;border:1px solid #fbd38d;border-radius:7px;padding:6px 9px;margin-bottom:6px;line-height:1.5}
 .flow-off-dt{font-size:.68rem;color:#c05621;font-weight:700;margin-left:4px}
@@ -2958,6 +2965,10 @@ function updSlip(){
     };
     r.innerHTML=line('sal',raw,salC)+(showB?line('bon',rawB,bonC):'');
   }
+  /* ไทม์ไลน์ในหน้าผลคำนวณมีเส้น "ตามสลิปจริง" — วาดใหม่เมื่อยอดสลิปเปลี่ยน
+     เช็คก่อนว่าเปลี่ยนจริง เพราะ updSlip() ถูกเรียกถี่มากผ่าน updCkBars() */
+  const fc=_flowCtx;
+  if(fc&&fc.ym===gv('fPrd')&&(String(fc.slip??'')!==raw||String(fc.slipB??'')!==rawB)){fc.slip=raw;fc.slipB=rawB;refreshFlowTL();}
 }
 function updOth(){
   const el=ge('oTotal');if(el)el.textContent=fmt(getOth());
@@ -4846,7 +4857,7 @@ function doCalc(){
   renderFlowTimeline({ym:pv,baseDt:gv('fBaseDt'),ssoDt:gv('fSsoDt'),pvdDt:gv('fPvdDt'),
                       ssoDn:statDn('sso'),pvdDn:statDn('pvd'),
                       base,aArr,oArr,dArr,iArr,pArr,invBase,totOT,h15,h20,h30,sso,pvd,
-                      totInc,finalCash,wkb:_wkb});
+                      totInc,finalCash,wkb:_wkb,slip:gv('fSlip'),slipB:gv('fSlipB')});
   ge('res').style.display='block';
   ge('res').scrollIntoView({behavior:'smooth'});
   saveM();
@@ -4857,6 +4868,8 @@ function doCalc(){
    เงินเข้า = เขียว อยู่เหนือแกน | เงินออก = แดง อยู่ใต้แกน
    ════════════════════════════════════════════════════ */
 const TL={DAY:44,PADL:52,PADR:30,PADT:14,LANE:15,STEM_MIN:14,AXIS_H:34,BAL_H:108};
+/* สีเส้น "ตามสลิปจริง" — ส้ม ไม่ซ้ำกับฟ้า(ยอดคงเหลือ) ม่วง(งบวันหยุด) เขียว/แดง(เงินเข้า/ออก) */
+const TL_SLIP='#dd6b20';
 
 /* จัดเลนไม่ให้ป้ายทับกัน — ช่องหนึ่งวันกว้างแค่ TL.DAY แต่ป้ายกว้างกว่านั้นมาก
    ป้ายที่ชนกับของเดิมในเลนนั้นจะถูกดันออกไปเลนถัดไป จึงไม่มีป้ายทับกันเลย
@@ -5340,6 +5353,46 @@ function renderFlowTimeline(c,opts){
     plan.push(bal[i]-wkAcc);
   }
   if(wkb>0)plan.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});   /* สเกลแกน y ต้องครอบทั้งสองเส้น */
+  /* ── เส้น "ตามสลิปจริง" ──
+     ยอดคงเหลือสะสมแบบเดียวกับเส้นหลัก แต่แทนยอดคำนวณของแต่ละสลิปด้วยยอดที่กรอกจากสลิปจริง
+       💵 วันเงินเดือนออก: เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี ของวันนั้น (ไม่นับโบนัส) → ยอดสลิปเงินเดือน
+       🎁 วันที่โบนัสเข้า : โบนัส − ภาษีโบนัส → ยอดสลิปโบนัส
+     แยกส่วนด้วยกติกาเดียวกับ slipPartsFromCtx() ระยะห่างของสองเส้นจึงเท่ากับ "ส่วนต่าง" ในการ์ดเทียบสลิป
+     รายการหักอื่น (บิล/ผ่อน/ลงทุน) ไม่อยู่ในสลิป จึงยังถูกหักตามวันเดิมทั้งสองเส้น */
+  const isBonEv=e=>e.id===BONUS_ID||e.id===BONUS_TAX_ID;
+  const hasS=slipHas(c.slip),hasSB=slipHas(c.slipB);
+  const sSal=inWin(dSer(pay))?dSer(pay):null;
+  /* วันที่โบนัสเข้า = วันที่ของแถวโบนัส (ว่าง = วันเงินเดือนออก ตามกติกาของ buildFlowEvents)
+     ยังไม่ได้กรอกยอดโบนัสก็ยังวาดได้ ขอแค่มีแถวโบนัสในเดือนนี้ */
+  const bonRow=(c.aArr||[]).find(x=>x.id===BONUS_ID);
+  const bonDt=bonRow?(isDt(bonRow.dt)?bonRow.dt:pay):'';
+  const sBon=bonDt&&inWin(dSer(bonDt))?dSer(bonDt):null;
+  const useS=hasS&&sSal!=null,useSB=hasSB&&sBon!=null;
+  const slipOn=useS||useSB;
+  /* สลิปที่กรอกไว้แต่วาดไม่ได้ — บอกเหตุผลในคำอธิบายใต้กราฟ ไม่ให้เส้นหายไปเงียบๆ */
+  const slipMiss=[];
+  if(hasS&&!useS)slipMiss.push('สลิปเงินเดือน: วันเงินเดือนออกอยู่นอกช่วงที่วาด');
+  if(hasSB&&!useSB)slipMiss.push(bonRow?'สลิปโบนัส: วันที่ของแถวโบนัสอยู่นอกช่วงที่วาด':'สลิปโบนัส: เดือนนี้ไม่มีแถวโบนัส');
+  const slipLn=[];let iSlip=-1;
+  if(slipOn){
+    let r2=0;
+    for(let i=0;i<nD;i++){
+      const s=s0+i,gd=byDay[s];let touch=false;
+      if(gd){
+        const swap=e=>(useS&&s===sSal&&!isBonEv(e)&&(e.dir==='in'||!!STAT_KIND[e.kind]))||(useSB&&isBonEv(e));
+        gd.in.forEach(e=>{if(swap(e))touch=true;else r2+=e.v;});
+        gd.out.forEach(e=>{if(swap(e))touch=true;else r2-=e.v;});
+      }
+      if(useS&&s===sSal){r2+=nf(c.slip);touch=true;}
+      if(useSB&&s===sBon){r2+=nf(c.slipB);touch=true;}
+      if(touch&&iSlip<0)iSlip=i;
+      slipLn.push(r2);
+    }
+    slipLn.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});
+  }
+  /* ยอดคำนวณของแต่ละสลิป — ใช้ใน tooltip และจุดบนเส้น (ตัวเดียวกับการ์ดเทียบสลิป) */
+  const _sp=slipOn?slipPartsFromCtx(c):null;
+  const salCalc=useS?_sp.sal:0,bonCalc=useSB?_sp.bon:0;
   /* wkAcc ข้างบนนับเฉพาะวันหยุดที่ "อยู่ในกรอบที่วาด" ซึ่งสั้นกว่างวดจริงมาก
      ตารางสรุปรายเดือนคิดเต็มงวด จึงต้องโชว์ยอดเต็มงวดคู่กันไว้ ไม่งั้นสองหน้าดูเหมือนขัดกันเอง */
   const wkFullD=wkDaysIn(c.ym),wkFull=wkFullD*wkb;
@@ -5360,12 +5413,34 @@ function renderFlowTimeline(c,opts){
       pPath+=`${i?'L':'M'}${x1.toFixed(1)},${y.toFixed(1)}L${x2.toFixed(1)},${y.toFixed(1)}`;
     }
   }
-  g+=`<text x="${TL.PADL-DAY/2}" y="${balTop-5}" font-size="10" font-weight="700" fill="#2b6cb0">💧 ยอดคงเหลือสะสม</text>`;
-  if(wkb>0)g+=`<text x="${TL.PADL-DAY/2+118}" y="${balTop-5}" font-size="10" font-weight="700" fill="#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</text>`;
+  /* เส้นตามสลิป — เริ่มวาดจากวันแรกที่ต่างจากเส้นหลัก (ก่อนหน้านั้นสองเส้นทับกันพอดี)
+     จุดเริ่มต่อจากระดับของวันก่อนหน้า เส้นจึง "แตกกิ่ง" ออกจากเส้นยอดคงเหลือให้เห็นชัด */
+  let sPath='';
+  if(slipOn&&iSlip>=0){
+    const y0=YB(iSlip?slipLn[iSlip-1]:0);
+    sPath=`M${(X(s0+iSlip)-DAY/2).toFixed(1)},${y0.toFixed(1)}`;
+    for(let i=iSlip;i<nD;i++){
+      const x1=X(s0+i)-DAY/2,x2=X(s0+i)+DAY/2,y=YB(slipLn[i]);
+      sPath+=`L${x1.toFixed(1)},${y.toFixed(1)}L${x2.toFixed(1)},${y.toFixed(1)}`;
+    }
+  }
+  /* ป้ายคำอธิบายเส้นเรียงต่อกันไปทางขวา */
+  let lgX=TL.PADL-DAY/2;
+  g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#2b6cb0">💧 ยอดคงเหลือสะสม</text>`;lgX+=118;
+  if(wkb>0){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</text>`;lgX+=128;}
+  if(slipOn)g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="${TL_SLIP}">🧾 ตามสลิปจริง</text>`;
   g+=`<path d="${area}" fill="rgba(43,108,176,.12)"/>`;
   g+=`<line x1="${TL.PADL-DAY/2}" y1="${YB(0)}" x2="${X(s1)+DAY/2}" y2="${YB(0)}" stroke="#a0aec0" stroke-width="1" stroke-dasharray="4,3"/>`;
   if(wkb>0)g+=`<path d="${pPath}" fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="2,3"/>`;
   g+=`<path d="${path}" fill="none" stroke="#2b6cb0" stroke-width="2"/>`;
+  if(sPath)g+=`<path d="${sPath}" fill="none" stroke="${TL_SLIP}" stroke-width="2.2" stroke-dasharray="7,3"/>`;
+  /* จุดบนวันที่ใส่ยอดสลิป — ชี้ให้เห็นว่าเส้นแยกออกมาเพราะสลิปใบไหน */
+  if(slipOn){
+    const mk=(s,lbl,v,calc)=>{const i=s-s0,d=nf(v)-calc;
+      g+=`<circle cx="${X(s)}" cy="${YB(slipLn[i])}" r="3.4" fill="${TL_SLIP}" stroke="#fff" stroke-width="1"><title>${lbl} ${tlThDate(serDt(s))} — ตามสลิป ${fmt(nf(v))} (${slipWord(d).replace(/^\S+ /,'')})</title></circle>`;};
+    if(useS)mk(sSal,'💵 สลิปเงินเดือน',c.slip,salCalc);
+    if(useSB)mk(sBon,'🎁 สลิปโบนัส',c.slipB,bonCalc);
+  }
   /* จุดบนวันเสาร์/อาทิตย์ = วันที่งบถูกใช้ */
   if(wkb>0)for(let i=0;i<nD;i++){
     const s=s0+i;if(!isWkbDay(s))continue;
@@ -5379,18 +5454,33 @@ function renderFlowTimeline(c,opts){
     g+=`<circle cx="${X(s0+iMin)}" cy="${YB(bal[iMin])}" r="3.4" fill="#e53e3e"/>`;
     g+=`<text x="${X(s0+iMin)}" y="${YB(bal[iMin])+15}" text-anchor="middle" font-size="9" font-weight="700" fill="#c53030">ต่ำสุด ${tlAmt(bal[iMin])}</text>`;
   }
-  g+=`<circle cx="${X(s1)}" cy="${YB(bal[nD-1])}" r="3.4" fill="#2b6cb0"/>`;
-  g+=`<text x="${X(s1)}" y="${YB(bal[nD-1])-8}" text-anchor="end" font-size="9.5" font-weight="700" fill="#2b6cb0">คงเหลือ ${tlAmt(bal[nD-1])}</text>`;
-  if(wkb>0){
-    g+=`<circle cx="${X(s1)}" cy="${YB(plan[nD-1])}" r="3.4" fill="${plan[nD-1]<0?'#c53030':'#805ad5'}"/>`;
-    g+=`<text x="${X(s1)}" y="${YB(plan[nD-1])+(plan[nD-1]<=bal[nD-1]?15:-9)}" text-anchor="end" font-size="9.5" font-weight="700" fill="${plan[nD-1]<0?'#c53030':'#805ad5'}">ตามงบ ${tlAmt(plan[nD-1])}</text>`;
+  /* ป้ายปลายเส้น — เส้นล่างสุดป้ายอยู่ใต้จุด เส้นอื่นป้ายอยู่เหนือจุด แล้วดันให้ห่างกันอย่างน้อย 11px
+     (สองเส้นเดิมได้ตำแหน่งเหมือนก่อนเพิ่มเส้นสลิปทุกประการ: คงเหลือ −8 · ตามงบ +15) */
+  const planCol=plan[nD-1]<0?'#c53030':'#805ad5';
+  const ends=[{v:bal[nD-1],t:`คงเหลือ ${tlAmt(bal[nD-1])}`,col:'#2b6cb0'}];
+  if(wkb>0)ends.push({v:plan[nD-1],t:`ตามงบ ${tlAmt(plan[nD-1])}`,col:planCol});
+  if(slipOn)ends.push({v:slipLn[nD-1],t:`ตามสลิป ${tlAmt(slipLn[nD-1])}`,col:TL_SLIP});
+  ends.forEach(e=>{e.y=YB(e.v);});
+  ends.sort((a,b)=>a.y-b.y);
+  ends.forEach((e,k)=>{e.ly=(k>0&&k===ends.length-1)?e.y+15:e.y-8;});
+  for(let k=1;k<ends.length;k++)if(ends[k].ly<ends[k-1].ly+11)ends[k].ly=ends[k-1].ly+11;
+  const lyMax=H-4;
+  if(ends[ends.length-1].ly>lyMax){
+    ends[ends.length-1].ly=lyMax;
+    for(let k=ends.length-2;k>=0;k--)if(ends[k].ly>ends[k+1].ly-11)ends[k].ly=ends[k+1].ly-11;
   }
+  ends.forEach(e=>{
+    g+=`<circle cx="${X(s1)}" cy="${e.y}" r="3.4" fill="${e.col}"/>`;
+    /* ขอบขาวรอบตัวอักษร — ป้ายอ่านออกแม้พาดทับเส้นอื่น/เส้นแบ่งงวด */
+    g+=`<text x="${X(s1)}" y="${e.ly}" text-anchor="end" font-size="9.5" font-weight="700" fill="${e.col}" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${e.t}</text>`;
+  });
 
   /* ── ชั้นรับเมาส์ + crosshair (วาดท้ายสุดจะได้อยู่บนสุด) ── */
   g+=`<g class="fx-cross" style="display:none;pointer-events:none">`
     +`<line class="fx-crossL" x1="0" y1="${TL.PADT}" x2="0" y2="${balTop+TL.BAL_H}" stroke="#2b6cb0" stroke-width="1" stroke-dasharray="3,3" opacity=".65"/>`
     +`<circle class="fx-crossC" cx="0" cy="0" r="4.5" fill="#fff" stroke="#2b6cb0" stroke-width="2.5"/>`
-    +`<circle class="fx-crossS" cx="0" cy="0" r="4.5" fill="#fff" stroke="#b7791f" stroke-width="2.5"/></g>`;
+    +`<circle class="fx-crossS" cx="0" cy="0" r="4.5" fill="#fff" stroke="#b7791f" stroke-width="2.5"/>`
+    +`<circle class="fx-crossR" cx="0" cy="0" r="4.5" fill="#fff" stroke="${TL_SLIP}" stroke-width="2.5" style="display:none"/></g>`;
   g+=`<rect class="fx-hit" x="0" y="0" width="${W}" height="${H}" fill="transparent" style="cursor:crosshair"/>`;
 
   /* ── กล่องรายการที่ยังไม่ระบุวันที่ + กระทบยอดกับกล่องสรุปเงิน ── */
@@ -5440,6 +5530,11 @@ function renderFlowTimeline(c,opts){
   if(offRange.length)unHtml+=`<div class="li flow-un-sum"><span>รายการที่วันที่อยู่นอกช่วง</span><span>${(fInT-fOutT)<0?'−':'+'}${fmt(Math.abs(fInT-fOutT))}</span></div>`;
   if(hasDiff)unHtml+=`<div class="li flow-un-sum flow-rec-warn"><span>⚠️ รายการที่ไม่ได้แสดงบนไทม์ไลน์</span><span>${diff<0?'−':'+'}${fmt(Math.abs(diff))}</span></div>`;
   unHtml+=`<div class="li flow-un-tot"><span>= เงินคงเหลือใช้จริง</span><span>${fmt(tlEnd+diff)}</span></div>`;
+  /* ปลายเส้นตามสลิปต่างจากปลายเส้นหลักเท่ากับส่วนต่างของสลิปที่วาดได้ — บวกไว้ให้เห็นยอดปิดงวดถ้าเงินเข้าตามสลิป */
+  if(slipOn){
+    const sd=slipLn[nD-1]-bal[nD-1];
+    unHtml+=`<div class="li flow-slip-row"><span>🧾 ถ้าคิดตามสลิปจริง <span class="flow-rec-ref">ส่วนต่างตามสลิป ${Math.abs(sd)<0.005?fmt(0):(sd<0?'−':'+')+fmt(Math.abs(sd))}</span></span><span>${fmt(tlEnd+diff+sd)}</span></div>`;
+  }
   /* ต่อยอดจนถึง "เหลือหลังหักงบ" ของตารางสรุปรายเดือน
      ต้องหักด้วยงบ "เต็มงวด" (wkFull) ไม่ใช่ wkAcc ซึ่งนับเฉพาะวันหยุดที่อยู่ในกรอบที่วาดบนแกน
      ไม่งั้นตัวเลขปิดท้ายของสองหน้าจะไม่มีทางตรงกัน — ส่วน "จบช่วงเหลือ" บนกราฟยังคงเป็นของช่วงที่วาด
@@ -5473,6 +5568,8 @@ function renderFlowTimeline(c,opts){
       <div class="flow-note">
         <strong>💧 ยอดคงเหลือสะสม</strong> — เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ<br>
         <strong style="color:#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</strong> — เส้นจำลอง: ยอดคงเหลือ หัก<strong>งบที่ตั้งไว้ทุกวันเสาร์และอาทิตย์ โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันหยุดที่อยู่ก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ 0 ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด<br>
+        ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
+        ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
         <strong style="color:#276749">▶ เส้นประเขียว</strong> — วันเงินเดือนออกของ<strong>งวดถัดไป</strong> คือเส้นแบ่งงวด แกนลากมาถึงตรงนี้เสมอเพื่อให้เห็นภาพครบทั้งงวด พื้นที่ขวาเส้นเป็นของงวดใหม่ (งบวันหยุดหยุดนับที่เส้นนี้)<br>
         <span style="color:#a0aec0">เส้นจำลองไม่กระทบตัวเลขจริงที่คำนวณไว้ · <strong>ไม่รวมบิลของงวดถัดไป</strong></span>
@@ -5488,7 +5585,9 @@ function renderFlowTimeline(c,opts){
   const _every=dated.concat(undated,offRange);
   const statAll=_every.filter(e=>STAT_KIND[e.kind]).reduce((a,e)=>a+e.v,0);
   const incAll=_every.filter(e=>e.dir==='in').reduce((a,e)=>a+e.v,0);
-  svg._fx={s0,nD,bal,plan,wkb,byDay,W,H,DAY:DAY,PADL:TL.PADL,balTop,BAL_H:TL.BAL_H,lo,span,pay:payShow,statAll,incAll};
+  svg._fx={s0,nD,bal,plan,wkb,byDay,W,H,DAY:DAY,PADL:TL.PADL,balTop,BAL_H:TL.BAL_H,lo,span,pay:payShow,statAll,incAll,
+    slip:slipOn?slipLn:null,iSlip,sSal:useS?sSal:null,slipV:useS?nf(c.slip):0,salCalc,
+    sBon:useSB?sBon:null,slipBV:useSB?nf(c.slipB):0,bonCalc};
   svg._fxPin=false;
   /* เมาส์/ปากกาเท่านั้น — บนมือถือการลากคือการเลื่อนจอ ไม่ควรเด้ง tooltip */
   svg.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')flowHover(e);});
@@ -5520,6 +5619,9 @@ function flowHover(evt){
   csC.setAttribute('cx',x);csC.setAttribute('cy',yb);
   csS.style.display=F.wkb>0?'':'none';
   csS.setAttribute('cx',x);csS.setAttribute('cy',ys);
+  /* เส้นตามสลิปเริ่มที่วันแรกที่แยกจากเส้นหลัก — ก่อนหน้านั้นไม่มีจุดให้ชี้ */
+  const csR=svg.querySelector('.fx-crossR'),onSlip=!!F.slip&&F.iSlip>=0&&i>=F.iSlip;
+  if(csR){csR.style.display=onSlip?'':'none';if(onSlip){csR.setAttribute('cx',x);csR.setAttribute('cy',YBh(F.slip[i]));}}
   cross.style.display='';
 
   const[yy,mm,dd]=dt.split('-').map(Number);
@@ -5530,6 +5632,16 @@ function flowHover(evt){
   const ckC=e=>e.dn?' ftip-dn':'';
   const ckN=e=>`${e.dn?'✓ ':''}${esc(e.n)}`;
   let h=`<div class="ftip-d">${tlThDate(dt)} (${DFULL[dow]})${s===dSer(F.pay)?' <span class="ftip-pay">วันเงินเดือนออก</span>':''}</div>`;
+  /* วันที่กรอกยอดสลิปไว้ — เทียบทีละใบแบบเดียวกับการ์ดเทียบสลิป
+     💵 เทียบ "ส่วนเงินเดือน" (ไม่นับโบนัส) · 🎁 เทียบ "โบนัส − ภาษีโบนัส"
+     แสดงทั้งวันที่มีและไม่มีรายการ (เช่นแถวโบนัสยังไม่ได้กรอกยอด) เส้นตามสลิปกระโดดตรงไหน tooltip ต้องบอกได้ */
+  const slipRow=(lbl,v,calc,cLbl)=>{
+    const d=v-calc,k=slipKind(d);
+    return`<div class="ftip-r ftip-slip"><span>🧾 ตาม${lbl}จริง</span><span>${fmt(v)}</span></div>`
+      +`<div class="ftip-r ftip-slipd ftip-slip-${k}"><span>${k==='even'?`ตรงกับ${cLbl}`:`เทียบ${cLbl} ${fmt(calc)}`}</span><span>${slipWord(d)}</span></div>`;
+  };
+  const slipRows=()=>(F.sSal!=null&&s===F.sSal?slipRow('สลิปเงินเดือน',F.slipV,F.salCalc,'ส่วนเงินเดือน'):'')
+    +(F.sBon!=null&&s===F.sBon?slipRow('สลิปโบนัส',F.slipBV,F.bonCalc,'โบนัสหลังหักภาษี'):'');
   if(gd.in.length||gd.out.length){
     gd.in.slice().sort((a,b)=>b.v-a.v).forEach(e=>{h+=`<div class="ftip-r${ckC(e)}"><span>${ckN(e)}</span><span class="ftip-in">+${fmt(e.v)}</span></div>`;});
     /* ── สรุป "ก่อนหัก → ยอดรายได้รับจริง" ──
@@ -5550,6 +5662,7 @@ function flowHover(evt){
       if(restI>=0.005)h+=`<div class="ftip-note">* มีรายได้อีก ${fmt(restI)} เข้าวันอื่นของงวดนี้</div>`;
       if(restD>=0.005)h+=`<div class="ftip-note">* ประกันสังคม/กองทุนฯ/ภาษี อีก ${fmt(restD)} ถูกหักวันอื่น</div>`;
     }
+    h+=slipRows();
     /* เงินออกจัดเป็นกลุ่มตามวิธีจ่าย หัวกลุ่มคือยอดรวมของประเภทนั้นไปในตัว
        ตัด 3 รายการตามกฎหมายออกเมื่อบล็อกข้างบนสรุปให้แล้ว จะได้ไม่อ่านซ้ำสองที่
        — แต่ตัดเฉพาะตอนที่บล็อกนั้นแสดงจริง ไม่งั้นวันที่ผู้ใช้ย้าย SSO ไปลงโดยไม่มีเงินเข้า
@@ -5581,9 +5694,13 @@ function flowHover(evt){
     }
     h+=`<div class="ftip-r ftip-net"><span>สุทธิวันนี้</span><span>${tIn-tOut<0?'−':'+'}${fmt(Math.abs(tIn-tOut))}</span></div>`;
   }else{
-    h+=`<div class="ftip-r ftip-none"><span>— ไม่มีรายการวันนี้ —</span></div>`;
+    h+=`<div class="ftip-r ftip-none"><span>— ไม่มีรายการวันนี้ —</span></div>`+slipRows();
   }
   h+=`<div class="ftip-r ftip-bal"><span>💧 ยอดคงเหลือสะสม</span><span>${fmt(F.bal[i])}</span></div>`;
+  if(onSlip){
+    const d=F.slip[i]-F.bal[i];
+    h+=`<div class="ftip-r ftip-slip"><span>🧾 ตามสลิปจริง${Math.abs(d)>=0.005?` <span class="ftip-slip-n">${d<0?'−':'+'}${fmt(Math.abs(d))}</span>`:''}</span><span>${fmt(F.slip[i])}</span></div>`;
+  }
   /* วันหยุดก่อนวันเงินเดือนออกยังไม่ถูกหักงบ — ป้ายต้องบอกให้ตรงกับเส้น ไม่งั้นดูเหมือนงบหาย */
   const wkAll=dow===0||dow===6,wk=wkAll&&s>=dSer(F.pay);
   if(F.wkb>0)h+=`<div class="ftip-r ftip-plan${wk?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${wk?' <span class="ftip-wk">หักงบวันนี้</span>':(wkAll?' <span class="ftip-wk-off">ยังไม่ถึงวันเงินเดือนออก</span>':'')}</span><span>${fmt(F.plan[i])}</span></div>`;
@@ -6632,7 +6749,7 @@ function flowCtxFromRec(ym){
     base:t.base,aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],iArr:rec.i||[],pArr:rec.p||[],
     invBase:t.invBase,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
     sso:t.sso,pvd:t.pvd,totInc:t.totInc,finalCash:t.final,
-    wkb:(rec.wkb||_wkbDef||'')};
+    wkb:(rec.wkb||_wkbDef||''),slip:rec.slip||'',slipB:rec.slipB||''};
 }
 
 /* ไทม์ไลน์ในหน้าสรุปรายปี — อ่านอย่างเดียว ไม่มีปุ่มที่แก้ข้อมูลของเดือนอื่น */
