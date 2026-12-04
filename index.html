@@ -251,6 +251,21 @@ table.stbl tr.stot td{background:#2d3748;color:white;border-color:#4a5568;font-w
 .sdx{color:#6b46c1;font-weight:600}
 .sdw{color:#805ad5;font-weight:600}
 .sdp{color:#434190;font-weight:600}
+/* ตารางสรุปรายเดือน — หัวกลุ่ม + เส้นแบ่งกลุ่ม ให้อ่านลำดับการคิดจากซ้ายไปขวาได้ */
+table.stbl.sum-tbl{min-width:1500px}
+table.stbl.sum-tbl tr.sgrp th{font-size:.72rem;letter-spacing:.02em;border-bottom:1px solid #4a5568}
+table.stbl.sum-tbl th.sg-inc{background:#2c5282}table.stbl.sum-tbl th.sg-stat{background:#9b2c2c}
+table.stbl.sum-tbl th.sg-th{background:#276749}table.stbl.sum-tbl th.sg-out{background:#553c9a}table.stbl.sum-tbl th.sg-left{background:#2a4365}
+table.stbl.sum-tbl .gs{border-left:2px solid #a0aec0}
+table.stbl.sum-tbl th.gs{border-left-color:#718096}
+.sdb{color:#b7791f;font-weight:600}.sdt{font-weight:700;color:#2d3748}
+td.sdsl{font-weight:700;cursor:help}td.sdsl.nd{cursor:help}
+td.sdsl-v{background:#fffaf0}
+/* ตารางกว้าง 19 คอลัมน์ต้องเลื่อนซ้าย-ขวา — ตรึงคอลัมน์เดือนไว้ จะได้รู้ว่ากำลังอ่านแถวไหน */
+/* หัวแถวที่สองไม่มีช่อง "เดือน" (ช่องนั้น rowspan มาจากแถวแรก) จึงตรึงเฉพาะแถวกลุ่ม ไม่งั้น "เงินเดือนฐาน" ถูกตรึงแทน */
+table.stbl.sum-tbl tr.sgrp th:first-child,table.stbl.sum-tbl tbody td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #cbd5e0}
+table.stbl.sum-tbl tr.sgrp th:first-child{background:#2d3748;z-index:2}
+table.stbl.sum-tbl tr.stot td:first-child{background:#2d3748}
 .nd{color:#a0aec0;font-style:italic;text-align:center!important}
 .stbl-note{margin-top:10px;padding:9px 11px;background:#f7fafc;border-left:3px solid #cbd5e0;border-radius:0 5px 5px 0;font-size:.72rem;line-height:1.75;color:#4a5568}
 .stbl-note strong{color:#2d3748}
@@ -526,6 +541,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .flow-rec-warn{color:#c53030}
 .flow-un-tot{border-top:2px solid #cbd5e0;font-weight:700;color:#2b6cb0;font-size:.88rem}
 .flow-slip-row{font-weight:700;color:#c05621;font-size:.84rem}
+.flow-un-tot.flow-slip-tot{color:#c05621;border-top-color:#fbd38d}
 .flow-off-h{color:#c05621}
 .flow-off-note{font-size:.7rem;color:#975a16;background:#fffaf0;border:1px solid #fbd38d;border-radius:7px;padding:6px 9px;margin-bottom:6px;line-height:1.5}
 .flow-off-dt{font-size:.68rem;color:#c05621;font-weight:700;margin-left:4px}
@@ -943,21 +959,31 @@ input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;pad
   </div>
   <button class="pdfbtn" onclick="window.print()">🖨️ Export รายงาน PDF</button>
   <div class="card">
-    <div class="ch cpu">📋 ตารางสรุปรายเดือน <span class="ch-sub">รวมงบใช้จ่ายวันหยุด</span></div>
+    <div class="ch cpu">📋 ตารางสรุปรายเดือน <span class="ch-sub">อ่านจากซ้ายไปขวาได้ครบทุกขั้น · ใช้ยอดตามสลิปเมื่อกรอกไว้ · รวมงบใช้จ่ายวันหยุด</span></div>
     <div class="cb"><div class="stw">
-      <table class="stbl">
-        <thead><tr><th>เดือน</th><th>เงินเดือนฐาน</th><th>ค่าเพิ่มเติม</th><th>OT รวม</th><th>รายได้อื่นๆ</th><th>รายได้รวม</th><th>แบ่งลงทุน</th><th>ภาษี</th><th>หักรวม</th><th>รายได้รับจริง</th><th>ผ่อน/ประกัน</th><th>ใช้จริง</th><th>งบวันหยุด</th><th>เหลือหลังหักงบ</th></tr></thead>
+      <table class="stbl sum-tbl">
+        <thead>
+          <tr class="sgrp"><th rowspan="2">เดือน</th><th colspan="6" class="sg-inc">① รายได้</th><th colspan="3" class="sg-stat">② หักตามกฎหมาย</th><th colspan="3" class="sg-th">③ รายได้รับจริง</th><th colspan="3" class="sg-out">④ จ่ายออก</th><th colspan="3" class="sg-left">⑤ คงเหลือ</th></tr>
+          <tr><th class="gs">เงินเดือนฐาน</th><th>OT รวม</th><th>ค่าเพิ่มเติม</th><th>โบนัส</th><th>รายได้อื่นๆ</th><th>= รายได้รวม</th>
+            <th class="gs">ประกันสังคม</th><th>กองทุนฯ</th><th>ภาษี</th>
+            <th class="gs">คำนวณ</th><th>ส่วนต่างสลิป</th><th>= ตามสลิป</th>
+            <th class="gs">รายการหักอื่น</th><th>ผ่อน/ประกัน</th><th>แบ่งลงทุน</th>
+            <th class="gs">= ใช้จริง</th><th>งบวันหยุด</th><th>= เหลือหลังหักงบ</th></tr>
+        </thead>
         <tbody id="sBody"></tbody>
       </table>
     </div>
     <div class="stbl-note">
-      <strong>อ่านตารางนี้อย่างไร</strong><br>
-      • <strong>ภาษี</strong> เป็นส่วนหนึ่งของ <strong>หักรวม</strong> อยู่แล้ว (หักรวม = ประกันสังคม + กองทุนฯ + รายการหักทั้งหมด รวมภาษี) — อย่านำสองคอลัมน์นี้มาบวกกัน<br>
-      • <strong>ใช้จริง</strong> = รายได้รวม − หักรวม − <strong>ผ่อน/ประกัน</strong> − แบ่งลงทุน · ส่วน <strong>รายได้รับจริง</strong> ยังไม่ได้หักรายการหักอื่น ผ่อน/ประกัน และเงินลงทุน<br>
-      • <strong>ผ่อน/ประกัน</strong> = ภาระผูกพันคงที่ของงวดนั้น (ค่าผ่อน + เงินที่กันไว้จ่ายประกัน) — <strong>Free Cash Flow = รายได้รับจริง − ผ่อน/ประกัน</strong> คือยอดที่ไฮไลท์ไว้ในกล่อง “สรุปเงิน” ของหน้าคำนวณรายเดือน (เอาเมาส์ชี้ที่ช่องนี้เพื่อดูค่า FCF ของเดือนนั้น)<br>
-      • <strong>งบวันหยุด</strong> = งบต่อวัน × เสาร์–อาทิตย์ของงวดนั้น นับตั้งแต่<strong>วันเงินเดือนออก</strong>ถึงก่อนวันเงินเดือนออกของงวดถัดไป (นิยามเดียวกับเส้นจำลองบนไทม์ไลน์)<br>
-      • เทียบกับไทม์ไลน์ได้ที่กล่อง <strong>🧾 กระทบยอดกับกล่อง “สรุปเงิน”</strong> ซึ่งมีบรรทัด <strong>“= เหลือหลังหักงบวันหยุด”</strong> ตรงกับคอลัมน์นี้เสมอ<br>
-      • ส่วนตัวเลข <strong>“จบช่วงเหลือ”</strong> บนกราฟเป็นปลายเส้นจำลอง จึงคิดเฉพาะช่วงวันที่วาดบนแกน และไม่รวมรายการที่ยังไม่ระบุวันที่/วันที่อยู่นอกช่วง — <strong>คนละตัวกับคอลัมน์นี้</strong> ปกติที่จะไม่เท่ากัน
+      <strong>อ่านตารางนี้อย่างไร</strong> — ทุกแถวคิดต่อกันจากซ้ายไปขวา ช่องที่ขึ้นต้นด้วย “=” คือผลรวมของช่องก่อนหน้า<br>
+      • <strong>① รายได้รวม</strong> = เงินเดือนฐาน + OT + ค่าเพิ่มเติม + โบนัส + รายได้อื่นๆ (ค่าเพิ่มเติมไม่รวมโบนัส — แยกไว้คอลัมน์ของตัวเอง)<br>
+      • <strong>③ คำนวณ</strong> = รายได้รวม − ประกันสังคม − กองทุนฯ − ภาษี (ภาษีรวมภาษีโบนัสแล้ว) — ตรงกับ “ยอดรายได้รับจริง” ในหน้าคำนวณรายเดือน<br>
+      • <strong>ส่วนต่างสลิป</strong> = ยอดตามสลิป − ยอดคำนวณ ของสลิปที่กรอกไว้ (💵 สลิปเงินเดือน + 🎁 สลิปโบนัส · เอาเมาส์ชี้เพื่อดูแยกใบ) · สลิปใบไหนยังไม่กรอก ใช้ยอดคำนวณไปก่อน (ส่วนต่าง 0) · <span style="color:#a0aec0">—</span> = เดือนนั้นยังไม่ได้กรอกสลิปเลย<br>
+      • <strong>= ตามสลิป</strong> = คำนวณ + ส่วนต่างสลิป → เป็นฐานของ <strong>⑤ คงเหลือ</strong> ทุกช่อง (เดือนที่ไม่ได้กรอกสลิป = ยอดคำนวณ)<br>
+      • <strong>④ รายการหักอื่น</strong> = รายการหักทั้งหมดที่ไม่ใช่ภาษี (คงที่ + ผันแปร) · <strong>ผ่อน/ประกัน</strong> = ค่าผ่อน + เงินที่กันไว้จ่ายประกัน · <strong>แบ่งลงทุน</strong> แบบ % คิดจากยอดคำนวณ ตามหน้าคำนวณรายเดือน<br>
+      • <strong>= ใช้จริง</strong> = ตามสลิป − รายการหักอื่น − ผ่อน/ประกัน − แบ่งลงทุน · เดือนที่ไม่ได้กรอกสลิป = “เงินคงเหลือใช้จริง” ในกล่อง “สรุปเงิน” · เอาเมาส์ชี้ช่องผ่อน/ประกันเพื่อดู Free Cash Flow<br>
+      • <strong>งบวันหยุด</strong> = งบต่อวัน × เสาร์–อาทิตย์ของงวดนั้น นับตั้งแต่<strong>วันเงินเดือนออก</strong>ถึงก่อนวันเงินเดือนออกของงวดถัดไป (นิยามเดียวกับเส้นจำลองบนไทม์ไลน์) · <strong>= เหลือหลังหักงบ</strong> = ใช้จริง − งบวันหยุด<br>
+      • เทียบกับไทม์ไลน์ได้ที่กล่อง <strong>🧾 กระทบยอดกับกล่อง “สรุปเงิน”</strong> ใต้กราฟ ซึ่งไล่ยอดจนถึง <strong>“= เงินคงเหลือใช้จริง”</strong> และ <strong>“= เหลือหลังหักงบวันหยุด”</strong> ตรงกับสองคอลัมน์นี้เสมอ (เดือนที่กรอกสลิปมีบรรทัด “ตามสลิป” ต่อท้าย)<br>
+      • ป้าย <strong>“คงเหลือ / ตามงบ / ตามสลิป”</strong> ที่ปลายเส้นบนกราฟ นับเฉพาะรายการที่ระบุวันที่ไว้ในช่วงที่วาด — ถ้ามีรายการไม่ระบุวันที่/วันที่นอกช่วง กราฟจะบอกยอดส่วนที่ยังไม่รวมไว้ใต้ป้ายปลายเส้น
     </div></div>
   </div>
   <div class="card">
@@ -2902,6 +2928,22 @@ function slipPartsRec(rec,ym){
     base:t.base,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
     aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],pArr:[],iArr:[],invBase:0,sso:t.sso,pvd:t.pvd});
 }
+/* ── ส่วนต่างสลิปของทั้งงวด ──
+   ใบที่กรอก: ส่วนต่าง = ยอดสลิป − ยอดคำนวณของส่วนนั้น · ใบที่ยังไม่กรอก: ส่วนต่าง 0 (ใช้ยอดคำนวณไปก่อน)
+   ตัวเดียวที่ ตารางสรุปรายเดือน · การ์ดเทียบสลิปทั้งปี · กล่องกระทบยอดของไทม์ไลน์ ใช้ ตัวเลขสามที่จึงตรงกันเสมอ */
+const bonusNetOf=(aArr,dArr)=>nf(((aArr||[]).find(x=>x&&x.id===BONUS_ID)||{}).v)-nf(((dArr||[]).find(x=>x&&x.id===BONUS_TAX_ID)||{}).v);
+function slipDiffs(slip,slipB,salC,bonC){
+  const hs=slipHas(slip),hb=slipHas(slipB);
+  const dS=hs?nf(slip)-salC:0,dB=hb?nf(slipB)-bonC:0;
+  return{hs,hb,has:hs||hb,salC,bonC,dS,dB,d:dS+dB};
+}
+/* จาก record ที่บันทึกไว้ (หน้าสรุปรายปี) — t = computeRec() ของเดือนนั้น ถ้ามีอยู่แล้ว */
+function slipMonth(rec,ym,t){
+  t=t||computeRec(rec,ym);
+  return slipDiffs(rec.slip,rec.slipB,slipPartsRec(rec,ym).sal,t.bonusNet);
+}
+/* "+฿1,234.00" / "−฿1,234.00" — ส่วนต่างต้องโชว์เครื่องหมายเสมอ (fmt ใส่ให้เฉพาะค่าติดลบ) */
+const fmtSg=v=>(v<0?'':'+')+fmt(v);
 /* ตาราง "ที่มาของยอดคำนวณ" ของสลิปเงินเดือน + เงินที่เข้า/หักวันอื่น + จุดที่มักไม่ตรงกับสลิป */
 function salBreakdownHtml(sp,slipRaw){
   if(!sp)return'<div class="slip-bk"><div class="slip-bk-h">🔎 ที่มาของยอดคำนวณ</div><div style="color:#a0aec0;font-size:.76rem">— กรอกเงินเดือนฐานก่อน —</div></div>';
@@ -5250,7 +5292,12 @@ function renderFlowTimeline(c,opts){
   const yAxis=TL.PADT+UP_H;                      /* เส้นแกนหลัก */
   const DN_H=LANE0+nLaneOut*TL.LANE+10;
   const balTop=yAxis+TL.AXIS_H+DN_H+16;
-  const H=balTop+TL.BAL_H+30;
+  /* ปลายเส้นนับเฉพาะรายการที่มีวันที่อยู่ในกรอบ — รายการไม่ระบุวันที่/นอกช่วงบอกยอดไว้ใต้ป้ายปลายเส้น
+     (เผื่อพื้นที่อีก 1 บรรทัดเมื่อมี) คนอ่านจะได้ไม่เข้าใจว่าปลายเส้นคือ "เงินคงเหลือใช้จริง" ทั้งที่ยังขาดส่วนนี้ */
+  const netOf=arr=>arr.reduce((a,e)=>a+(e.dir==='in'?e.v:-e.v),0);
+  const gapEnd=netOf(undated)+netOf(offRange),hasGap=Math.abs(gapEnd)>=0.005;
+  const GAP_H=hasGap?14:0;
+  const H=balTop+TL.BAL_H+30+GAP_H;
 
   const COL={in:'#38a169',inBg:'#c6f6d5',out:'#e53e3e',outBg:'#fed7d7',
              inv:'#2c7a7b',invBg:'#b2f5ea',axis:'#cbd5e0',txt:'#2d3748',mut:'#718096'};
@@ -5461,19 +5508,20 @@ function renderFlowTimeline(c,opts){
   const iMin=bal.indexOf(Math.min(...bal));
   if(bal[iMin]<hi){
     g+=`<circle cx="${X(s0+iMin)}" cy="${YB(bal[iMin])}" r="3.4" fill="#e53e3e"/>`;
-    g+=`<text x="${X(s0+iMin)}" y="${YB(bal[iMin])+15}" text-anchor="middle" font-size="9" font-weight="700" fill="#c53030">ต่ำสุด ${tlAmt(bal[iMin])}</text>`;
+    g+=`<text x="${X(s0+iMin)}" y="${YB(bal[iMin])+15}" text-anchor="middle" font-size="9" font-weight="700" fill="#c53030">ต่ำสุด ${fmt(bal[iMin])}</text>`;
   }
   /* ป้ายปลายเส้น — เส้นล่างสุดป้ายอยู่ใต้จุด เส้นอื่นป้ายอยู่เหนือจุด แล้วดันให้ห่างกันอย่างน้อย 11px
      (สองเส้นเดิมได้ตำแหน่งเหมือนก่อนเพิ่มเส้นสลิปทุกประการ: คงเหลือ −8 · ตามงบ +15) */
   const planCol=plan[nD-1]<0?'#c53030':'#805ad5';
-  const ends=[{v:bal[nD-1],t:`คงเหลือ ${tlAmt(bal[nD-1])}`,col:'#2b6cb0'}];
-  if(wkb>0)ends.push({v:plan[nD-1],t:`ตามงบ ${tlAmt(plan[nD-1])}`,col:planCol});
-  if(slipOn)ends.push({v:slipLn[nD-1],t:`ตามสลิป ${tlAmt(slipLn[nD-1])}`,col:TL_SLIP});
+  /* ยอดเต็มถึงสตางค์ — ตรงกับตัวเลขในกล่องกระทบยอดและ tooltip (เดิมปัดเป็นบาทเต็ม ดูเหมือนไม่ตรงกัน) */
+  const ends=[{v:bal[nD-1],t:`คงเหลือ ${fmt(bal[nD-1])}`,col:'#2b6cb0'}];
+  if(wkb>0)ends.push({v:plan[nD-1],t:`ตามงบ ${fmt(plan[nD-1])}`,col:planCol});
+  if(slipOn)ends.push({v:slipLn[nD-1],t:`ตามสลิป ${fmt(slipLn[nD-1])}`,col:TL_SLIP});
   ends.forEach(e=>{e.y=YB(e.v);});
   ends.sort((a,b)=>a.y-b.y);
   ends.forEach((e,k)=>{e.ly=(k>0&&k===ends.length-1)?e.y+15:e.y-8;});
   for(let k=1;k<ends.length;k++)if(ends[k].ly<ends[k-1].ly+11)ends[k].ly=ends[k-1].ly+11;
-  const lyMax=H-4;
+  const lyMax=H-4-GAP_H;
   if(ends[ends.length-1].ly>lyMax){
     ends[ends.length-1].ly=lyMax;
     for(let k=ends.length-2;k>=0;k--)if(ends[k].ly>ends[k+1].ly-11)ends[k].ly=ends[k+1].ly-11;
@@ -5483,6 +5531,7 @@ function renderFlowTimeline(c,opts){
     /* ขอบขาวรอบตัวอักษร — ป้ายอ่านออกแม้พาดทับเส้นอื่น/เส้นแบ่งงวด */
     g+=`<text x="${X(s1)}" y="${e.ly}" text-anchor="end" font-size="9.5" font-weight="700" fill="${e.col}" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${e.t}</text>`;
   });
+  if(hasGap)g+=`<text x="${X(s1)}" y="${H-5}" text-anchor="end" font-size="9" fill="#718096">* ปลายเส้นยังไม่รวมรายการไม่ระบุวันที่/วันที่นอกช่วง ${fmtSg(gapEnd)} — ยอดครบอยู่ในกล่องกระทบยอดด้านล่าง</text>`;
 
   /* ── ชั้นรับเมาส์ + crosshair (วาดท้ายสุดจะได้อยู่บนสุด) ── */
   g+=`<g class="fx-cross" style="display:none;pointer-events:none">`
@@ -5538,20 +5587,26 @@ function renderFlowTimeline(c,opts){
   if(undated.length)unHtml+=`<div class="li flow-un-sum"><span>รายการที่ยังไม่ระบุวันที่</span><span>${(uInT-uOutT)<0?'−':'+'}${fmt(Math.abs(uInT-uOutT))}</span></div>`;
   if(offRange.length)unHtml+=`<div class="li flow-un-sum"><span>รายการที่วันที่อยู่นอกช่วง</span><span>${(fInT-fOutT)<0?'−':'+'}${fmt(Math.abs(fInT-fOutT))}</span></div>`;
   if(hasDiff)unHtml+=`<div class="li flow-un-sum flow-rec-warn"><span>⚠️ รายการที่ไม่ได้แสดงบนไทม์ไลน์</span><span>${diff<0?'−':'+'}${fmt(Math.abs(diff))}</span></div>`;
-  unHtml+=`<div class="li flow-un-tot"><span>= เงินคงเหลือใช้จริง</span><span>${fmt(tlEnd+diff)}</span></div>`;
-  /* ปลายเส้นตามสลิปต่างจากปลายเส้นหลักเท่ากับส่วนต่างของสลิปที่วาดได้ — บวกไว้ให้เห็นยอดปิดงวดถ้าเงินเข้าตามสลิป */
-  if(slipOn){
-    const sd=slipLn[nD-1]-bal[nD-1];
-    unHtml+=`<div class="li flow-slip-row"><span>🧾 ถ้าคิดตามสลิปจริง <span class="flow-rec-ref">ส่วนต่างตามสลิป ${Math.abs(sd)<0.005?fmt(0):(sd<0?'−':'+')+fmt(Math.abs(sd))}</span></span><span>${fmt(tlEnd+diff+sd)}</span></div>`;
+  /* เดือนที่กรอกสลิป: ต่อจากยอดคำนวณด้วยส่วนต่างสลิป → ยอดตามสลิป ซึ่งเป็นตัวที่ตารางสรุปรายเดือนใช้
+     ส่วนต่างมาจาก slipDiffs() ตัวเดียวกับตาราง (ไม่ใช่ระยะห่างของเส้น ซึ่งนับเฉพาะสลิปที่วาดได้) */
+  const finCalc=tlEnd+diff;
+  const smo=slipDiffs(c.slip,c.slipB,(slipOn?_sp:slipPartsFromCtx(c)).sal,bonusNetOf(c.aArr,c.dArr));
+  const tblRef=col=>`<span class="flow-rec-ref">= คอลัมน์ “${col}” ในตารางสรุปรายเดือน</span>`;
+  unHtml+=`<div class="li flow-un-tot"><span>= เงินคงเหลือใช้จริง${smo.has?' (คำนวณ) <span class="flow-rec-ref">= กล่อง “สรุปเงิน”</span>':' '+tblRef('ใช้จริง')}</span><span>${fmt(finCalc)}</span></div>`;
+  if(smo.has){
+    const parts=[smo.hs?`💵 สลิปเงินเดือน ${fmtSg(smo.dS)}`:'',smo.hb?`🎁 สลิปโบนัส ${fmtSg(smo.dB)}`:''].filter(Boolean).join(' · ');
+    unHtml+=`<div class="li flow-slip-row"><span>${smo.d<0?'−':'+'} ส่วนต่างตามสลิป <span class="flow-rec-ref">${parts}</span></span><span>${fmtSg(smo.d)}</span></div>`
+      +`<div class="li flow-un-tot flow-slip-tot"><span>= เงินคงเหลือใช้จริง ตามสลิป ${tblRef('ใช้จริง')}</span><span>${fmt(finCalc+smo.d)}</span></div>`;
   }
+  const finUse=finCalc+smo.d;
   /* ต่อยอดจนถึง "เหลือหลังหักงบ" ของตารางสรุปรายเดือน
      ต้องหักด้วยงบ "เต็มงวด" (wkFull) ไม่ใช่ wkAcc ซึ่งนับเฉพาะวันหยุดที่อยู่ในกรอบที่วาดบนแกน
-     ไม่งั้นตัวเลขปิดท้ายของสองหน้าจะไม่มีทางตรงกัน — ส่วน "จบช่วงเหลือ" บนกราฟยังคงเป็นของช่วงที่วาด
-     เพราะเป็นปลายเส้นจำลองจริงๆ จึงตอบคนละคำถามกัน */
+     ไม่งั้นตัวเลขปิดท้ายของสองหน้าจะไม่มีทางตรงกัน — ส่วนป้าย "ตามงบ" ที่ปลายเส้นจำลองยังไม่รวม
+     รายการไม่ระบุวันที่/นอกช่วง (บอกไว้ใต้ป้ายปลายเส้นแล้ว) · เดือนที่กรอกสลิปต่อจากยอดตามสลิป */
   if(wkb>0){
-    const leftFull=(tlEnd+diff)-wkFull;
+    const leftFull=finUse-wkFull;
     unHtml+=`<div class="li"><span>− งบใช้จ่ายวันหยุดทั้งงวด <span class="flow-rec-ref">${wkFullD} วันหยุด × ${tlAmt(wkb)} · ทั้งงวด ไม่ใช่เฉพาะช่วงที่วาด</span></span><span class="vad">−${fmt(wkFull)}</span></div>
-    <div class="li flow-un-tot"><span>= เหลือหลังหักงบวันหยุด <span class="flow-rec-ref">= คอลัมน์ “เหลือหลังหักงบ” ในตารางสรุปรายเดือน</span></span><span${leftFull<0?' class="vad"':''}>${fmt(leftFull)}</span></div>`;
+    <div class="li flow-un-tot${smo.has?' flow-slip-tot':''}"><span>= เหลือหลังหักงบวันหยุด${smo.has?' ตามสลิป':''} ${tblRef('เหลือหลังหักงบ')}</span><span${leftFull<0?' class="vad"':''}>${fmt(leftFull)}</span></div>`;
   }
   unHtml+=`</div>`;
 
@@ -6705,7 +6760,7 @@ function slipYearData(pt){
       if(!has&&!(t&&(bonRow||t.bonusAmt>0)))continue;   /* เดือนที่ไม่มีโบนัส — ไม่ต้องโชว์ในตารางโบนัส */
     }
     if(!t){rows.push({mi:i,t:null});continue;}
-    const c=pt==='bon'?t.bonusNet:slipPartsRec(rec,ym).sal;
+    const sm=slipMonth(rec,ym,t),c=pt==='bon'?sm.bonC:sm.salC;
     if(!has){rows.push({mi:i,t,c,has:false});missing.push(i);continue;}
     const s=nf(rec[fld]),d=s-c,k=slipKind(d);
     nSlip++;calc+=c;slip+=s;
@@ -6810,28 +6865,56 @@ function renderSum(){
      (_chartFail กันไม่ให้วนโหลดซ้ำไม่รู้จบตอนออฟไลน์ — switchTab(12) ล้างธงให้ลองใหม่ทุกครั้งที่เข้าหน้านี้) */
   if(typeof Chart==='undefined'&&!_chartFail)loadChartLib().then(()=>{if(CT===12)renderSum();});
   ge('sTitle').textContent=`สรุปรายได้ปี ${CY} (พ.ศ. ${CY+543})`;ge('sYr').textContent=CY;updAge();
-  let tb=0,ta=0,tot=0,to=0,ti=0,tiv=0,td=0,tth=0,tf=0,ttx=0,twk=0,tlf=0,tpl=0;
+  /* ยอดรวมทั้งปีของทุกคอลัมน์ — บวกจากค่าเดียวกับที่โชว์ในแต่ละแถว แถวรวมจึงเท่ากับผลบวกของคอลัมน์เสมอ */
+  const T={base:0,ot:0,a:0,bon:0,o:0,inc:0,sso:0,pvd:0,tax:0,th:0,sd:0,thS:0,oth:0,plan:0,inv:0,fin:0,wk:0,lft:0};
+  let nSd=0;
   let lbs=[],dInc=[],dTH=[],dFin=[],dDed=[],dH15=[],dH20=[],dH30=[],dAcc=[],run=0;let html='';
   for(let i=0;i<12;i++){
     const t=compM(ymk(i));lbs.push(MS[i]);
     if(t){
-      tb+=t.base;ta+=t.totA;tot+=t.totOT;to+=t.totO;ti+=t.totInc;tiv+=t.totInv;td+=t.totDed;tth+=t.takeHome;tf+=t.final;ttx+=t.taxDed;tpl+=t.totPlan;
+      const rec=DB[ymk(i)];
+      /* ส่วนต่างสลิปของเดือนนี้ — ใบที่ยังไม่กรอก = 0 (ใช้ยอดคำนวณ) · slipMonth() ตัวเดียวกับการ์ดเทียบสลิป/ไทม์ไลน์ */
+      const sm=slipMonth(rec,ymk(i),t);
+      const aExB=t.totA-t.bonusAmt;                    /* ค่าเพิ่มเติมไม่รวมโบนัส */
+      const thS=t.takeHome+sm.d,finS=t.final+sm.d;     /* รายได้รับจริง / ใช้จริง ตามสลิป */
       run+=t.totInv;
       /* งบใช้จ่ายวันหยุดของงวดนี้ = งบต่อวัน × วันเสาร์/อาทิตย์ของงวด (นับตั้งแต่วันเงินเดือนออก)
          wkDaysIn() เป็นตัวเดียวกับที่กล่องสรุปรายปีใช้ และตรงนิยามกับเส้นจำลองบนไทม์ไลน์ */
-      const wkd=nf((DB[ymk(i)]||{}).wkb||_wkbDef),wkm=wkd>0?wkd*wkDaysIn(ymk(i)):0,lft=t.final-wkm;
+      const wkd=nf((rec||{}).wkb||_wkbDef),wkm=wkd>0?wkd*wkDaysIn(ymk(i)):0,lft=finS-wkm;
       /* เดือนที่ไม่ได้ตั้งงบ = ไม่มีอะไรถูกหัก "เหลือหลังหักงบ" จึงเท่ากับเงินใช้จริง และต้องแสดงตัวเลขนั้น
          ไม่ใช่ '—' ไม่งั้นบวกทั้งคอลัมน์แล้วจะไม่เท่าแถวรวมทั้งปี (tlf บวก lft ของทุกเดือนอยู่แล้ว) */
-      twk+=wkm;tlf+=lft;
-      dInc.push(+t.totInc.toFixed(2));dTH.push(+t.takeHome.toFixed(2));dFin.push(+t.final.toFixed(2));dDed.push(+t.totDed.toFixed(2));
+      const add={base:t.base,ot:t.totOT,a:aExB,bon:t.bonusAmt,o:t.totO,inc:t.totInc,sso:t.sso,pvd:t.pvd,tax:t.taxDed,
+        th:t.takeHome,sd:sm.d,thS,oth:t.otherDed,plan:t.totPlan,inv:t.totInv,fin:finS,wk:wkm,lft};
+      Object.keys(add).forEach(k=>{T[k]+=add[k];});
+      if(sm.has)nSd++;
+      /* กราฟรายได้ใช้ยอดเดียวกับตาราง: รับจริง/ใช้จริง ตามสลิปเมื่อกรอก */
+      dInc.push(+t.totInc.toFixed(2));dTH.push(+thS.toFixed(2));dFin.push(+finS.toFixed(2));dDed.push(+t.totDed.toFixed(2));
       dH15.push(+t.h15.toFixed(2));dH20.push(+t.h20.toFixed(2));dH30.push(+t.h30.toFixed(2));dAcc.push(+run.toFixed(2));
-      html+=`<tr><td>${MF[i]}</td><td>${fN(t.base)}</td><td>${fN(t.totA)}</td><td class="sdo">${fN(t.totOT)}</td><td class="sdx">${fN(t.totO)}</td><td>${fN(t.totInc)}</td><td class="sdi">${fN(t.totInv)}</td><td class="sdd">${fN(t.taxDed)}</td><td class="sdd">${fN(t.totDed)}</td><td class="sdn">${fN(t.takeHome)}</td><td class="sdp"${(t.totPlan||t.fixDed)?` title="Free Cash Flow = ${fN(t.fcf)}  (รับจริง − ผ่อน/ประกัน − หักคงที่ ${fN(t.fixDed)} − แบ่งลงทุน)"`:''}>${t.totPlan?fN(t.totPlan):'—'}</td><td style="color:#2b6cb0;font-weight:600">${fN(t.final)}</td><td class="sdw">${wkm?fN(wkm):'—'}</td><td class="${lft<0?'sdd':'sdn'}"${wkm?'':' title="เดือนนี้ยังไม่ได้ตั้งงบวันหยุด — จึงเท่ากับเงินใช้จริง"'}>${fN(lft)}</td></tr>`;
+      const sdTitle=sm.has?[sm.hs?`💵 สลิปเงินเดือน ${fN(nf(rec.slip))} − คำนวณ ${fN(sm.salC)} = ${fmtSg(sm.dS)}`:'💵 สลิปเงินเดือน: ยังไม่กรอก (ใช้ยอดคำนวณ)',
+        (sm.hb||t.bonusAmt)?(sm.hb?`🎁 สลิปโบนัส ${fN(nf(rec.slipB))} − คำนวณ ${fN(sm.bonC)} = ${fmtSg(sm.dB)}`:'🎁 สลิปโบนัส: ยังไม่กรอก (ใช้ยอดคำนวณ)'):''].filter(Boolean).join('&#10;'):'';
+      const fcfS=t.fcf+sm.d;
+      html+=`<tr><td>${MF[i]}</td>`
+        +`<td class="gs">${fN(t.base)}</td><td class="sdo">${fN(t.totOT)}</td><td>${fN(aExB)}</td><td class="sdb">${t.bonusAmt?fN(t.bonusAmt):'—'}</td><td class="sdx">${fN(t.totO)}</td><td class="sdt">${fN(t.totInc)}</td>`
+        +`<td class="gs sdd">${fN(t.sso)}</td><td class="sdd">${fN(t.pvd)}</td><td class="sdd">${fN(t.taxDed)}</td>`
+        +`<td class="gs sdn">${fN(t.takeHome)}</td>`
+        +(sm.has?`<td class="${sm.d<-0.004?'sdd':'sdn'} sdsl" title="${sdTitle}">${Math.abs(sm.d)<0.005?'0.00':(sm.d<0?'−':'+')+fN(Math.abs(sm.d))}</td>`:`<td class="nd sdsl" title="ยังไม่ได้กรอกสลิปของเดือนนี้ — ใช้ยอดคำนวณ">—</td>`)
+        +`<td class="sdn${sm.has?' sdsl-v':''}"${sm.has?'':' title="ยังไม่ได้กรอกสลิป — เท่ากับยอดคำนวณ"'}>${fN(thS)}</td>`
+        +`<td class="gs sdd">${t.otherDed?fN(t.otherDed):'—'}</td>`
+        +`<td class="sdp"${(t.totPlan||t.fixDed)?` title="Free Cash Flow${sm.has?' (ตามสลิป)':''} = ${fN(fcfS)}&#10;= รับจริง${sm.has?'ตามสลิป':''} − ผ่อน/ประกัน − หักคงที่ ${fN(t.fixDed)} − แบ่งลงทุน"`:''}>${t.totPlan?fN(t.totPlan):'—'}</td>`
+        +`<td class="sdi">${t.totInv?fN(t.totInv):'—'}</td>`
+        +`<td class="gs" style="color:#2b6cb0;font-weight:700"${sm.has?` title="ยอดคำนวณ (ก่อนใช้ยอดสลิป) = ${fN(t.final)}"`:''}>${fN(finS)}</td>`
+        +`<td class="sdw">${wkm?fN(wkm):'—'}</td><td class="${lft<0?'sdd':'sdn'}"${wkm?'':' title="เดือนนี้ยังไม่ได้ตั้งงบวันหยุด — จึงเท่ากับเงินใช้จริง"'}>${fN(lft)}</td></tr>`;
     }else{
       [dInc,dTH,dFin,dDed,dH15,dH20,dH30].forEach(a=>a.push(0));dAcc.push(+run.toFixed(2));
-      html+=`<tr><td>${MF[i]}</td><td class="nd" colspan="13">— ยังไม่มีข้อมูล —</td></tr>`;
+      html+=`<tr><td>${MF[i]}</td><td class="nd" colspan="18">— ยังไม่มีข้อมูล —</td></tr>`;
     }
   }
-  html+=`<tr class="stot"><td>รวมทั้งปี</td><td>${fN(tb)}</td><td>${fN(ta)}</td><td>${fN(tot)}</td><td>${fN(to)}</td><td>${fN(ti)}</td><td>${fN(tiv)}</td><td>${fN(ttx)}</td><td>${fN(td)}</td><td>${fN(tth)}</td><td>${tpl?fN(tpl):'—'}</td><td>${fN(tf)}</td><td>${twk?fN(twk):'—'}</td><td>${fN(tlf)}</td></tr>`;
+  const tz=v=>Math.abs(v)<0.005?'—':fN(v);
+  html+=`<tr class="stot"><td>รวมทั้งปี</td><td>${fN(T.base)}</td><td>${fN(T.ot)}</td><td>${fN(T.a)}</td><td>${tz(T.bon)}</td><td>${fN(T.o)}</td><td>${fN(T.inc)}</td>`
+    +`<td>${fN(T.sso)}</td><td>${fN(T.pvd)}</td><td>${fN(T.tax)}</td>`
+    +`<td>${fN(T.th)}</td><td${nSd?` title="ผลรวมส่วนต่างของ ${nSd} เดือนที่กรอกสลิป"`:''}>${nSd?(T.sd<0?'−':'+')+fN(Math.abs(T.sd)):'—'}</td><td>${fN(T.thS)}</td>`
+    +`<td>${tz(T.oth)}</td><td>${tz(T.plan)}</td><td>${tz(T.inv)}</td>`
+    +`<td>${fN(T.fin)}</td><td>${tz(T.wk)}</td><td>${fN(T.lft)}</td></tr>`;
   ge('sBody').innerHTML=html;
   const filled=[];for(let i=0;i<12;i++){const t=compM(ymk(i));if(t)filled.push({mi:i,amt:t.totInv});}
   const last=filled.length?filled[filled.length-1]:null;
