@@ -350,6 +350,10 @@ table.stbl tr.stot td{background:#2d3748;color:white;border-color:#4a5568;font-w
 .slip-bk-h{font-size:.78rem;font-weight:700;color:#4a5568;margin-bottom:4px}
 .slip-bk-sub{font-size:.66rem;font-weight:500;color:#a0aec0}
 .slip-tag{font-size:.6rem;font-weight:600;color:#718096;background:#edf2f7;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.slip-oth{margin-top:9px;border-top:1px dashed #cbd5e0;padding-top:7px}
+.slip-oth-h{font-size:.74rem;font-weight:700;color:#718096;margin-bottom:2px}
+.slip-oth .li{opacity:.8}
+.slip-oth-n{font-size:.68rem;color:#718096;margin-top:4px;line-height:1.5}
 .slip-tips{margin-top:9px;font-size:.72rem;color:#975a16;background:#fffaf0;border:1px solid #feebc8;border-radius:6px;padding:7px 10px;line-height:1.6}
 .slip-tips-h{font-weight:700;margin-bottom:2px}
 .slip-tips ul{margin:0;padding-left:18px}
@@ -2813,9 +2817,7 @@ function calcBase(){return Math.max(0,liveTakeHome());}
      💵 สลิปเงินเดือน (เข้าวันที่ 5)  → rec.slip
      🎁 สลิปโบนัส   (เข้าวันที่ 15) → rec.slipB  (เฉพาะเดือนที่มีแถวโบนัส: พ.ค. / พ.ย.)
    '' (หรือไม่มีฟิลด์) = ยังไม่กรอก ซึ่งต่างจาก '0'
-   ยอดคำนวณแบ่งจาก takeHome ก้อนเดียว ไม่มีสูตรที่สอง:
-     โบนัสสุทธิ  = แถวโบนัส − แถวภาษีโบนัส
-     ส่วนเงินเดือน = takeHome − โบนัสสุทธิ   → สองส่วนบวกกันเท่ากับยอดรายได้รับจริงเสมอ
+   ยอดคำนวณของแต่ละสลิปดู slipPartsFromCtx() — สลิปเงินเดือนนับตามวันที่ (ตรงกับไทม์ไลน์)
    ส่วนต่าง = ตามสลิป − ยอดคำนวณของส่วนนั้น
      ติดลบ = ได้จริงน้อยกว่าที่คำนวณ → "ขาด" · บวก = ได้จริงมากกว่าที่คำนวณ → "เกิน"
    ════════════════════════════════════════════════════ */
@@ -2832,9 +2834,6 @@ const SLIP_PART={
 };
 /* "🔻 ขาด ฿500.00" · "✅ ตรงกัน" */
 const slipWord=diff=>{const k=slipKind(diff),t=SLIP_TXT[k];return k==='even'?`${t.ico} ${t.w}`:`${t.ico} ${t.w} ${fmt(Math.abs(diff))}`;};
-/* แบ่ง takeHome เป็นส่วนเงินเดือน/ส่วนโบนัส — bonus/btax = ยอดในแถวโบนัส/แถวภาษีโบนัส
-   (แถวภาษีโบนัสนับเป็นภาษีเสมอใน isTaxRow() จึงถูกหักอยู่ใน takeHome แน่นอน) */
-const slipSplit=(takeHome,bonus,btax)=>{const bon=bonus-btax;return{sal:takeHome-bon,bon,bonus,btax};};
 /* โบนัส/ภาษีโบนัสจากฟอร์มสด — fallback ไปที่ array แบบเดียวกับ liveTakeHome()/liveDRows() */
 function liveBonus(){
   const a=A.find(x=>x.id===BONUS_ID),d=D.find(x=>x.id===BONUS_TAX_ID);
@@ -2856,81 +2855,98 @@ function slipResHtml(calc,calcLbl,calcSub,slipRaw,note){
   const n=has&&note?note(diff,k):'';
   return h+(n?`<div class="slip-note">${n}</div>`:'');
 }
-/* ── ที่มาของ "ยอดรับจริงส่วนเงินเดือน" ทีละบรรทัด ──
-   สูตรถูกต้องอยู่แล้ว (= liveTakeHome() − โบนัสสุทธิ) แต่การ์ดเคยโชว์แค่ยอดรวม ผู้ใช้จึงหาไม่เจอว่าไม่ตรงสลิปตรงไหน
-   ไล่ทุกบรรทัดจากแหล่งเดียวกับ liveTakeHome() (ช่องบนจอ → fallback ค่าใน array) ผลรวมจึงเท่ากับยอดในการ์ดเสมอ
-   และติดป้ายค่าที่ "แอปคิดให้เอง/ประมาณการ" ซึ่งเป็นจุดที่มักไม่ตรงกับสลิปจริง */
-function salBreakdown(){
-  const base=num('fBase');
-  if(!base)return null;
-  const hr=base/23/8,{h15,h20,h30}=getOTs();
-  const inc=[],ded=[];
-  inc.push({l:'เงินเดือนฐาน',v:base});
-  A.forEach(a=>{
-    if(a.id===BONUS_ID)return;                       /* โบนัสอยู่สลิปวันที่ 15 */
-    const v=nf(ge(`av_${a.id}`)?.value??a.v);if(!v)return;
-    inc.push({l:esc(gv(`an_${a.id}`)||a.n)||'(ค่าเพิ่มเติมไม่ระบุชื่อ)',v});
-  });
-  [[h15,1.5],[h20,2.0],[h30,3.0]].forEach(([h,r])=>{
-    if(h>0)inc.push({l:`ค่า OT ×${r.toFixed(1)} (${h.toFixed(2)} ชม. × ฿${fN(hr*r)})`,v:hr*r*h,tag:'คิดจากฐาน÷23÷8'});
-  });
-  O.forEach(o=>{
-    const v=nf(ge(`ov_${o.id}`)?.value??o.v);if(!v)return;
-    inc.push({l:esc(gv(`on_${o.id}`)||o.n)||'(รายได้อื่นๆ ไม่ระบุชื่อ)',v,tag:'รายได้อื่นๆ',oth:true});
-  });
-  liveDRows().forEach(d=>{
-    if(d.id===BONUS_TAX_ID||!isTaxRow(d))return;    /* ภาษีโบนัสอยู่สลิปวันที่ 15 */
-    const v=nf(d.v);if(!v)return;
-    ded.push({l:esc(d.n)||'ภาษีหัก ณ ที่จ่าย',v,tag:'ตามที่กรอกในรายการหัก'});
-  });
-  const ssoAutoOn=gv('fSso')==='',pvdAutoOn=gv('fPvd')==='';
-  ded.push({l:'ประกันสังคม',v:getSso(),tag:ssoAutoOn?`อัตโนมัติ 5% สูงสุด ${ssoMax(gv('fPrd')).toLocaleString('en-US')}`:'กรอกเอง'});
-  ded.push({l:'กองทุนสำรองเลี้ยงชีพ',v:getPvd(),tag:pvdAutoOn?'อัตโนมัติ 7% ของฐาน':'กรอกเอง'});
-  const tot=inc.reduce((s,x)=>s+x.v,0)-ded.reduce((s,x)=>s+x.v,0);
-  const tax=ded.filter(x=>x.tag==='ตามที่กรอกในรายการหัก').reduce((s,x)=>s+x.v,0);
-  return{inc,ded,tot,hr,ot:h15+h20+h30,tax,ssoAutoOn,pvdAutoOn,oth:inc.filter(x=>x.oth).reduce((s,x)=>s+x.v,0)};
+/* ── แยกเงินของงวดตาม "สลิป" ──
+   💵 สลิปเงินเดือน = เงินที่เข้า "วันเงินเดือนออก" − ประกันสังคม/กองทุนฯ/ภาษี ที่หักวันนั้น (ไม่นับแถวโบนัส/ภาษีโบนัส)
+   🎁 สลิปโบนัส   = แถวโบนัส − แถวภาษีโบนัส
+   📅 อื่นๆ        = รายได้/รายการหักตามกฎหมายที่ลงวันที่อื่น (หรือยังไม่ระบุวันที่) — ไม่อยู่ในสลิปทั้งสองใบ
+   ใช้ buildFlowEvents() ตัวเดียวกับไทม์ไลน์ ยอดสลิปเงินเดือนจึงเท่ากับ "= ยอดรายได้รับจริง"
+   ใน tooltip วันเงินเดือนออกเสมอ (เดิมใช้ ยอดรับจริงทั้งงวด − โบนัส ซึ่งยังรวมรายได้ที่เข้าวันอื่นไว้
+   การ์ดกับไทม์ไลน์จึงบอกคนละเลข) · สามส่วนรวมกัน = ยอดรายได้รับจริงทั้งงวด */
+function slipPartsFromCtx(c){
+  const{dated,undated,pay}=buildFlowEvents(c);
+  const all=dated.concat(undated);
+  const isBon=e=>e.id===BONUS_ID||e.id===BONUS_TAX_ID;
+  const onPay=e=>e.dt===pay&&!isBon(e);
+  const inc=e=>e.dir==='in',stat=e=>!!STAT_KIND[e.kind];
+  const sum=a=>a.reduce((t,e)=>t+e.v,0);
+  const salIn=all.filter(e=>inc(e)&&onPay(e)),salDed=all.filter(e=>stat(e)&&onPay(e));
+  const othIn=all.filter(e=>inc(e)&&!onPay(e)&&!isBon(e)),othDed=all.filter(e=>stat(e)&&!onPay(e)&&!isBon(e));
+  const bonus=sum(all.filter(e=>inc(e)&&e.id===BONUS_ID)),btax=sum(all.filter(e=>stat(e)&&e.id===BONUS_TAX_ID));
+  return{pay,salIn,salDed,othIn,othDed,sal:sum(salIn)-sum(salDed),oth:sum(othIn)-sum(othDed),bonus,btax,bon:bonus-btax};
 }
-/* ตาราง "ที่มาของยอดคำนวณ" + จุดที่มักไม่ตรงกับสลิป (โชว์เฉพาะตอนกรอกสลิปแล้วยังไม่ตรง) */
-function salBreakdownHtml(bk,slipRaw,calc){
-  if(!bk)return'<div class="slip-bk"><div class="slip-bk-h">🔎 ที่มาของยอดคำนวณ</div><div class="slip-nd" style="color:#a0aec0;font-size:.76rem">— กรอกเงินเดือนฐานก่อน —</div></div>';
+/* จากฟอร์มสด — ใช้ col*() ที่อ่านช่องบนจอ (fallback ไปค่าใน array) แบบเดียวกับ doCalc()
+   ผ่อน/ลงทุนไม่เกี่ยวกับสลิป (ไม่ใช่รายได้หรือรายการหักตามกฎหมาย) จึงไม่ต้องส่ง */
+function liveSlipParts(){
+  const base=num('fBase');if(!base)return null;
+  const hr=base/23/8,{h15,h20,h30}=getOTs();
+  return slipPartsFromCtx({ym:gv('fPrd'),baseDt:gv('fBaseDt'),ssoDt:gv('fSsoDt'),pvdDt:gv('fPvdDt'),
+    base,totOT:hr*1.5*h15+hr*2*h20+hr*3*h30,h15,h20,h30,
+    aArr:colA(),oArr:colO(),dArr:colD(),pArr:[],iArr:[],invBase:0,sso:getSso(),pvd:getPvd()});
+}
+/* จาก record ที่บันทึกไว้ — หน้าสรุปรายปี/ผู้ช่วย AI (ตัวเลขมาจาก computeRec() ตัวเดียวกับตารางสรุป) */
+function slipPartsRec(rec,ym){
+  if(!rec)return null;
+  const t=computeRec(rec,ym);
+  return slipPartsFromCtx({ym,baseDt:rec.baseDt,ssoDt:rec.ssoDt,pvdDt:rec.pvdDt,
+    base:t.base,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
+    aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],pArr:[],iArr:[],invBase:0,sso:t.sso,pvd:t.pvd});
+}
+/* ตาราง "ที่มาของยอดคำนวณ" ของสลิปเงินเดือน + เงินที่เข้า/หักวันอื่น + จุดที่มักไม่ตรงกับสลิป */
+function salBreakdownHtml(sp,slipRaw){
+  if(!sp)return'<div class="slip-bk"><div class="slip-bk-h">🔎 ที่มาของยอดคำนวณ</div><div style="color:#a0aec0;font-size:.76rem">— กรอกเงินเดือนฐานก่อน —</div></div>';
+  const base=num('fBase'),hr=base/23/8;
+  const ssoAutoOn=gv('fSso')==='',pvdAutoOn=gv('fPvd')==='';
+  const tagOf=e=>({ot:`ค่าแรง/ชม. ${fmt(hr)} (ฐาน÷23÷8)`,o:'รายได้อื่นๆ',tax:'ตามที่กรอกในรายการหัก',
+    sso:ssoAutoOn?`อัตโนมัติ 5% สูงสุด ${ssoMax(gv('fPrd')).toLocaleString('en-US')}`:'กรอกเอง',
+    pvd:pvdAutoOn?'อัตโนมัติ 7% ของฐาน':'กรอกเอง'})[e.kind]||'';
   const tg=t=>t?` <span class="slip-tag">${t}</span>`:'';
-  const row=(x,neg)=>`<div class="li"><span>${neg?'− ':''}${x.l}${tg(x.tag)}</span><span class="${neg?'vad':'vai'}">${neg?'−':''}${fmt(x.v)}</span></div>`;
-  let h='<div class="slip-bk"><div class="slip-bk-h">🔎 ที่มาของยอดคำนวณ <span class="slip-bk-sub">เทียบกับสลิปทีละบรรทัด</span></div>'
-    +bk.inc.map(x=>row(x,false)).join('')+bk.ded.map(x=>row(x,true)).join('')
-    +`<div class="tline"><span>= ยอดรับจริงส่วนเงินเดือน</span><span>${fmt(calc)}</span></div>`;
-  const has=slipHas(slipRaw),k=has?slipKind(nf(slipRaw)-calc):'';
+  const when=e=>e.dt?tlThDate(e.dt):'ยังไม่ระบุวันที่';
+  const row=(e,neg,dt)=>`<div class="li"><span>${neg?'− ':''}${esc(e.n)}${tg(dt?when(e):tagOf(e))}</span><span class="${neg?'vad':'vai'}">${neg?'−':''}${fmt(e.v)}</span></div>`;
+  let h=`<div class="slip-bk"><div class="slip-bk-h">🔎 ที่มาของยอดคำนวณ <span class="slip-bk-sub">เงินที่เข้าวันเงินเดือนออก ${tlThDate(sp.pay)} — เทียบกับสลิปทีละบรรทัด</span></div>`
+    +sp.salIn.map(e=>row(e,false)).join('')+sp.salDed.map(e=>row(e,true)).join('')
+    +`<div class="tline"><span>= ยอดรับจริงส่วนเงินเดือน</span><span>${fmt(sp.sal)}</span></div>`;
+  /* รายได้/รายการหักที่ลงวันที่อื่น — ไม่อยู่ในสลิปวันเงินเดือนออก แต่ยังอยู่ใน "ยอดรายได้รับจริง" ทั้งงวด */
+  if(sp.othIn.length||sp.othDed.length){
+    h+=`<div class="slip-oth"><div class="slip-oth-h">📅 เข้า/หักวันอื่น — ไม่นับในสลิปนี้ <span class="slip-bk-sub">(ไม่ใช่โบนัส)</span></div>`
+      +sp.othIn.map(e=>row(e,false,true)).join('')+sp.othDed.map(e=>row(e,true,true)).join('')
+      +`<div class="slip-oth-n">รวม ${fmt(sp.oth)} — ยังนับอยู่ใน “ยอดรายได้รับจริง” ทั้งงวด · ถ้ารายการไหนจ่ายมาในสลิปเงินเดือนจริง ให้แก้วันที่ของรายการนั้นเป็นวันเงินเดือนออก</div></div>`;
+  }
+  const has=slipHas(slipRaw),k=has?slipKind(nf(slipRaw)-sp.sal):'';
   if(has&&k!=='even'){
+    const tax=sp.salDed.filter(e=>e.kind==='tax').reduce((t,e)=>t+e.v,0);
+    const ot=sp.salIn.some(e=>e.kind==='ot');
     const tips=[];
-    if(!bk.tax)tips.push('<strong>ยังไม่มียอดภาษี</strong> ในกล่องรายการหัก — ถ้าสลิปหักภาษีไว้ ให้ใส่ยอดภาษีตามสลิปในแถว “ภาษีหัก ณ ที่จ่าย”');
+    if(!tax)tips.push('<strong>ยังไม่มียอดภาษี</strong> ในวันเงินเดือนออก — ถ้าสลิปหักภาษีไว้ ให้ใส่ยอดภาษีตามสลิปในแถว “ภาษีหัก ณ ที่จ่าย”');
     else tips.push('<strong>ภาษี</strong> ใช้ยอดที่กรอก/กด “ใช้ค่านี้” จากกล่องคำนวณภาษี ซึ่งเป็นค่าประมาณการ — ถ้าสลิปหักไม่เท่านี้ ให้แก้เป็นยอดตามสลิป');
-    if(bk.ssoAutoOn||bk.pvdAutoOn)tips.push(`<strong>${[bk.ssoAutoOn?'ประกันสังคม':'',bk.pvdAutoOn?'กองทุนฯ':''].filter(Boolean).join(' / ')}</strong> ที่ขึ้นป้าย “อัตโนมัติ” แอปคิดให้เอง — ถ้าสลิปไม่เท่านี้ กรอกยอดจริงลงช่องนั้นในกล่องรายการหัก`);
-    if(bk.ot>0)tips.push(`<strong>ค่า OT</strong> แอปคิดค่าแรงชั่วโมงละ ฐาน ÷ 23 ÷ 8 = ${fmt(bk.hr)} และนับ OT ที่กรอกในเดือนนี้ — บริษัทอาจหารด้วยตัวอื่น (เช่น ÷30) หรือตัดรอบ OT คนละช่วง`);
-    if(bk.oth>0)tips.push(`<strong>รายได้อื่นๆ ${fmt(bk.oth)}</strong> ถูกนับรวมไว้ — ถ้าไม่ได้จ่ายผ่านสลิปเงินเดือน ส่วนต่างที่แท้จริงคือ ${slipWord(nf(slipRaw)-calc+bk.oth)}`);
+    if(ssoAutoOn||pvdAutoOn)tips.push(`<strong>${[ssoAutoOn?'ประกันสังคม':'',pvdAutoOn?'กองทุนฯ':''].filter(Boolean).join(' / ')}</strong> ที่ขึ้นป้าย “อัตโนมัติ” แอปคิดให้เอง — ถ้าสลิปไม่เท่านี้ กรอกยอดจริงลงช่องนั้นในกล่องรายการหัก`);
+    if(ot)tips.push(`<strong>ค่า OT</strong> แอปคิดค่าแรงชั่วโมงละ ฐาน ÷ 23 ÷ 8 = ${fmt(hr)} และนับ OT ที่กรอกในเดือนนี้ — บริษัทอาจหารด้วยตัวอื่น (เช่น ÷30) หรือตัดรอบ OT คนละช่วง`);
+    tips.push('<strong>วันที่ของรายการ</strong> — สลิปนี้นับเฉพาะรายการที่ลงวันที่ตรงกับวันเงินเดือนออก รายการที่จ่ายมาในสลิปแต่ลงวันที่อื่นไว้จะไปอยู่ในกล่อง “เข้า/หักวันอื่น”');
     h+=`<div class="slip-tips"><div class="slip-tips-h">💡 จุดที่มักทำให้ไม่ตรงกับสลิป</div><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
   }
   return h+'</div>';
 }
 /* อัปเดตสดทุกครั้งที่ยอดรับจริงหรือช่องสลิปเปลี่ยน — เรียกจาก updCkBars() ซึ่งเป็นปลายทางร่วมของ
    updInv() และการวาดรายการทุกกล่องใหม่ (เพิ่ม/ลบ/เรียงแถว) จึงตามทันทุกทางที่ยอดขยับได้
+   (ช่องวันเงินเดือนออก/วันตัด SSO-PVD เรียกผ่าน listener ของ #mv ท้ายไฟล์)
    ข้ามระหว่าง loadM() เพราะ DOM ยังเป็นของเดือนก่อน — loadM() เรียกให้อีกครั้งตอนจบ */
 function updSlip(){
   if(_loadingM)return;
   const box=ge('slipRes');if(!box)return;
-  const lb=liveBonus(),sp=slipSplit(liveTakeHome(),lb.bonus,lb.btax);
-  const raw=gv('fSlip'),rawB=gv('fSlipB'),oth=getOth();
+  const sp=liveSlipParts(),lb=liveBonus();
+  const salC=sp?sp.sal:0,bonC=lb.bonus-lb.btax;
+  const raw=gv('fSlip'),rawB=gv('fSlipB');
   /* ส่วนโบนัสโผล่เฉพาะเดือนที่มีแถวโบนัส — หรือมียอดสลิปโบนัสค้างอยู่ (เช่นจากไฟล์ Import) ให้เห็นและลบได้ */
   const showB=lb.row||slipHas(rawB);
-  const bonMonth=lb.row||lb.bonus>0;
-  /* ── 💵 สลิปเงินเดือน ── ยอดรวม + ที่มาทีละบรรทัด (รวมคำแนะนำเรื่องรายได้อื่นๆ ที่อาจไม่ได้จ่ายผ่านสลิป) */
-  box.innerHTML=slipResHtml(sp.sal,'ยอดรับจริงส่วนเงินเดือน (คำนวณ)',
-    'รายได้รวม − ภาษี − ประกันสังคม − กองทุนฯ'+(bonMonth?' · ไม่รวมโบนัส':''),raw,null)
-    +salBreakdownHtml(salBreakdown(),raw,sp.sal);
+  /* ── 💵 สลิปเงินเดือน ── ยอดรวม + ที่มาทีละบรรทัด */
+  box.innerHTML=slipResHtml(salC,'ยอดรับจริงส่วนเงินเดือน (คำนวณ)',
+    sp?`เงินที่เข้า ${tlThDate(sp.pay)} − ภาษี − ประกันสังคม − กองทุนฯ · ตรงกับไทม์ไลน์วันเงินเดือนออก`:'ยังไม่ได้กรอกเงินเดือนฐาน',raw,null)
+    +salBreakdownHtml(sp,raw);
   /* ── 🎁 สลิปโบนัส ── */
   const pB=ge('slipPartBon'),none=ge('slipBonNone'),boxB=ge('slipResB');
   if(pB)pB.style.display=showB?'':'none';
   if(none)none.style.display=showB?'none':'';
-  if(boxB)boxB.innerHTML=showB?slipResHtml(sp.bon,'โบนัสหลังหักภาษี (คำนวณ)',
-    sp.bonus>0?`โบนัส ${fmt(sp.bonus)} − ภาษีโบนัส ${fmt(sp.btax)}`:'ยังไม่ได้กรอกโบนัสในกล่องค่าเพิ่มเติม',rawB,
+  if(boxB)boxB.innerHTML=showB?slipResHtml(bonC,'โบนัสหลังหักภาษี (คำนวณ)',
+    lb.bonus>0?`โบนัส ${fmt(lb.bonus)} − ภาษีโบนัส ${fmt(lb.btax)}`:'ยังไม่ได้กรอกโบนัสในกล่องค่าเพิ่มเติม',rawB,
     ()=>!lb.row?'⚠️ เดือนนี้ไม่มีแถวโบนัส (โบนัสมีเฉพาะ พ.ค. และ พ.ย.) — ถ้ากรอกไว้ผิดเดือน ล้างช่องนี้ได้เลย':''):'';
   /* บรรทัดในกล่องรายได้ของหน้าผลคำนวณ (ถ้าเปิดอยู่) — แยกบรรทัดละสลิป */
   const r=ge('rSlip');
@@ -2940,7 +2956,7 @@ function updSlip(){
       const diff=nf(v)-calc,k=slipKind(diff),P=SLIP_PART[pt];
       return`<div class="li slip-li"><span>${P.ico} ตาม${P.name} ${fmt(nf(v))}</span><span class="slip-${k}-t">${slipWord(diff)}</span></div>`;
     };
-    r.innerHTML=line('sal',raw,sp.sal)+(showB?line('bon',rawB,sp.bon):'');
+    r.innerHTML=line('sal',raw,salC)+(showB?line('bon',rawB,bonC):'');
   }
 }
 function updOth(){
@@ -5077,8 +5093,9 @@ function buildFlowEvents(c){
   const dated=[],undated=[];
   /* dn = ติ๊ก "จัดการแล้ว" ของรายการนั้น — ใช้ขีดฆ่าบนไทม์ไลน์เท่านั้น ไม่แตะยอดใดๆ
      เงินเดือน/OT ไม่มีช่องติ๊ก จึงเป็น false เสมอ */
-  const push=(dt,dir,kind,n,v,pm,dn)=>{v=+v||0;if(v<=0)return;
-    (isDt(dt)?dated:undated).push({dt:isDt(dt)?dt:'',dir,kind,n,v,pm,dn:!!dn});};
+  /* id = id ของแถวต้นทาง (ถ้ามี) — การ์ดเทียบสลิปใช้แยกแถวโบนัส/ภาษีโบนัสออกจากสลิปเงินเดือน */
+  const push=(dt,dir,kind,n,v,pm,dn,id)=>{v=+v||0;if(v<=0)return;
+    (isDt(dt)?dated:undated).push({dt:isDt(dt)?dt:'',dir,kind,n,v,pm,dn:!!dn,id:id||''});};
 
   /* หมายเหตุสำคัญ: doCalc() รวมยอดโดย "ไม่กรองชื่อ" (totA/custDed/totInv ใช้ reduce ล้วน)
      ถ้าตรงนี้กรอง x.n ทิ้ง รายการที่กรอกเงินไว้แต่ยังไม่ตั้งชื่อจะถูกนับใน "เงินคงเหลือใช้จริง"
@@ -5088,8 +5105,8 @@ function buildFlowEvents(c){
   /* ── เงินเข้า ── */
   push(pay,'in','base','เงินเดือนฐาน',c.base);
   if(c.totOT>0)push(pay,'in','ot',`OT รวม (${(c.h15+c.h20+c.h30).toFixed(2)} ชม.)`,c.totOT);
-  c.aArr.forEach(x=>push(isDt(x.dt)?x.dt:pay,'in','a',x.n||NN,nf(x.v),null,x.dn));
-  c.oArr.forEach(x=>push(x.dt,'in','o',x.n||NN,nf(x.v),null,x.dn));
+  c.aArr.forEach(x=>push(isDt(x.dt)?x.dt:pay,'in','a',x.n||NN,nf(x.v),null,x.dn,x.id));
+  c.oArr.forEach(x=>push(x.dt,'in','o',x.n||NN,nf(x.v),null,x.dn,x.id));
 
   /* ── เงินออก ── */
   /* SSO/PVD ไม่มีฟิลด์วิธีจ่าย แต่ getPaySummary() นับเป็น "บัญชี" มาตลอด — ยึดตามนั้น */
@@ -5101,7 +5118,7 @@ function buildFlowEvents(c){
     /* แยก kind ของแถวภาษีไว้ เพื่อให้ tooltip สรุป "ก่อนหัก → หลังหัก" ได้
        ใช้ isTaxRow() ตัวเดียวกับที่ getTaxFromD() ใช้ ยอดจึงตรงกับ takeHome เสมอ
        (ครอบคลุมแถวภาษีโบนัสด้วย ทั้งจาก BONUS_TAX_ID และจากชื่อที่มีคำว่า "ภาษี") */
-    push(at,'out',isTaxRow(x)?'tax':'d',x.n||NN,nf(x.v),PM_META[x.pm]?x.pm:'bank',x.dn);
+    push(at,'out',isTaxRow(x)?'tax':'d',x.n||NN,nf(x.v),PM_META[x.pm]?x.pm:'bank',x.dn,x.id);
   });
   /* ผ่อน/ประกัน — วันที่ยังว่างให้ถือว่าตัดวันเงินเดือนออก (กติกาเดียวกับรายการหัก)
      ไม่งั้นยอดจะหล่นไปกองใน "ยังไม่ระบุวันที่" ทั้งที่เป็นภาระที่ตัดแน่นอนทุกเดือน */
@@ -6158,12 +6175,12 @@ function computeRec(rec,ym){
   const totPlan=planTotal(rec.p);
   const fcf=takeHome-totPlan-fixDed-totInv;
   const final=fcf-varDed;
-  /* แบ่งยอดรับจริงเป็นส่วนเงินเดือน/ส่วนโบนัส — ใช้เทียบกับสลิปสองใบ (ดู slipSplit) */
-  const sp=slipSplit(takeHome,nf(((rec.a||[]).find(x=>x&&x.id===BONUS_ID)||{}).v),
-                              nf((dArr.find(x=>x&&x.id===BONUS_TAX_ID)||{}).v));
-  const bonusAmt=sp.bonus,bonusTax=sp.btax,bonusNet=sp.bon,salNet=sp.sal;
+  /* โบนัสสุทธิ (แถวโบนัส − แถวภาษีโบนัส) — ยอดที่เทียบกับสลิปโบนัส (ดู slipPartsFromCtx) */
+  const bonusAmt=nf(((rec.a||[]).find(x=>x&&x.id===BONUS_ID)||{}).v);
+  const bonusTax=nf((dArr.find(x=>x&&x.id===BONUS_TAX_ID)||{}).v);
+  const bonusNet=bonusAmt-bonusTax;
   return{base,hr,totA,totO,ot15,ot20,ot30,totOT,totInc,totDed,takeHome,totInv,final,totPlan,fcf,
-    bonusAmt,bonusTax,bonusNet,salNet,
+    bonusAmt,bonusTax,bonusNet,
     h15,h20,h30,m15,m20,m30,sso,pvd,custDed,taxDed,otherDed,fixDed,varDed,invBase};
 }
 function compM(ym){
@@ -6527,7 +6544,7 @@ function renderTaxYear(){
 
 /* ── เทียบสลิปเงินเดือนจริง ทั้งปี — สรุปแยก 💵 สลิปเงินเดือน กับ 🎁 สลิปโบนัส ──
    ยอดรวมของแต่ละส่วนคิดเฉพาะเดือนที่กรอกสลิปนั้นไว้ — เดือนที่ยังไม่กรอกไม่ถูกนับเป็น "ขาดทั้งก้อน"
-   ยอดคำนวณมาจาก computeRec() (salNet / bonusNet) ตัวเดียวกับตารางสรุปรายเดือน
+   ส่วนเงินเดือนมาจาก slipPartsRec() (ตามวันที่ ตรงกับไทม์ไลน์) · ส่วนโบนัสมาจาก computeRec().bonusNet
    เดือนที่กรอกสลิปแต่ยังไม่มีเงินเดือนฐาน (compM คืน null) ยังคิดให้ได้จาก record ตรงๆ
    pt='sal' → ทุกเดือนที่มีข้อมูล · pt='bon' → เฉพาะเดือนโบนัส (มีแถวโบนัส/ยอดโบนัส) หรือเดือนที่กรอกสลิปโบนัสไว้ */
 function slipYearData(pt){
@@ -6541,7 +6558,7 @@ function slipYearData(pt){
       if(!has&&!(t&&(bonRow||t.bonusAmt>0)))continue;   /* เดือนที่ไม่มีโบนัส — ไม่ต้องโชว์ในตารางโบนัส */
     }
     if(!t){rows.push({mi:i,t:null});continue;}
-    const c=pt==='bon'?t.bonusNet:t.salNet;
+    const c=pt==='bon'?t.bonusNet:slipPartsRec(rec,ym).sal;
     if(!has){rows.push({mi:i,t,c,has:false});missing.push(i);continue;}
     const s=nf(rec[fld]),d=s-c,k=slipKind(d);
     nSlip++;calc+=c;slip+=s;
@@ -6602,7 +6619,8 @@ function renderSlipYear(){
   const all=both?`<div class="slip-yr-all"><span>รวมทั้งสองสลิป (เงินเดือน + โบนัส)</span><span class="slip-${slipKind(ys.diff+yb.diff)}-t">${slipWord(ys.diff+yb.diff)}</span></div>`:'';
   box.innerHTML=slipYearSec('sal',ys)+slipYearSec('bon',yb)+all
     +`<div class="tyr-note">• <strong>ขาด</strong> = ได้จริงตามสลิปน้อยกว่าที่คำนวณ · <strong>เกิน</strong> = ได้จริงมากกว่าที่คำนวณ · ยอดรวมทั้งปี = ผลรวมของทุกเดือน (เดือนที่ขาดกับเดือนที่เกินหักลบกันแล้ว)`
-    +`<br>• ส่วนเงินเดือน = ยอดรายได้รับจริง − โบนัสหลังหักภาษี · ส่วนโบนัส = โบนัส − ภาษีโบนัส — สองส่วนรวมกันเท่ากับคอลัมน์ “รายได้รับจริง” ในตารางสรุปรายเดือน</div>`;
+    +`<br>• ส่วนเงินเดือน = เงินที่เข้าวันเงินเดือนออก − ภาษี/ประกันสังคม/กองทุนฯ ของวันนั้น (ตรงกับไทม์ไลน์) · ส่วนโบนัส = โบนัส − ภาษีโบนัส`
+    +`<br>• รายได้ที่ลงวันที่อื่นไม่อยู่ในสลิปทั้งสองใบ สองส่วนนี้รวมกันจึงอาจน้อยกว่าคอลัมน์ “รายได้รับจริง” ในตารางสรุปรายเดือน</div>`;
 }
 
 /* ประกอบ context ของไทม์ไลน์จากข้อมูลที่บันทึกไว้ ไม่ใช่จากฟอร์มที่เปิดอยู่
@@ -6744,6 +6762,8 @@ window.addEventListener('beforeunload',e=>{
     if(CT===12)return;
     const t=e.target;
     if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')){formDirty=true;_blankYm=null;autoSaveSoon();}
+    /* ช่องวันที่สามช่องนี้ไม่มี handler ของตัวเอง แต่กำหนดว่าอะไรอยู่ในสลิปเงินเดือน */
+    if(t&&(t.id==='fBaseDt'||t.id==='fSsoDt'||t.id==='fPvdDt'))updSlip();
   });
 });
 
@@ -7359,7 +7379,7 @@ init();
   ภาษี = ผลรวมรายการหักที่ "ประเภทต้นทุน = ภาษี" (ฟิลด์ ct="tax" ซึ่งติดมากับแต่ละแถวใน context; แถวเก่าที่ยังไม่มีธงจะเดาจากชื่อที่มีคำว่า ภาษี ให้ครั้งเดียว) · อื่นๆ = รายการหักที่เหลือ แยกเป็น คงที่ (fix) กับ ผันแปร (var)
   ★ การเปลี่ยน "ชื่อ" แถวไม่เปลี่ยนการคำนวณ — ตัวตัดสินคือธงประเภทต้นทุน ไม่ใช่ชื่อ
   รับจริง (takeHome) = รายได้รวม − ประกันสังคม − กองทุนฯ − ภาษี
-  เทียบสลิปจริง (แยก 2 ใบ): 💵 สลิปเงินเดือน เข้าวันที่ 5 เทียบกับ "ส่วนเงินเดือน" = รับจริง − โบนัสสุทธิ · 🎁 สลิปโบนัส เข้าวันที่ 15 (เฉพาะ พ.ค./พ.ย.) เทียบกับ "โบนัสสุทธิ" = แถวโบนัส − ภาษีโบนัส
+  เทียบสลิปจริง (แยก 2 ใบ): 💵 สลิปเงินเดือน เข้าวันที่ 5 เทียบกับ "ส่วนเงินเดือน" = รายได้ที่ลงวันที่ตรงวันเงินเดือนออก − ภาษี/ประกันสังคม/กองทุนฯ ของวันนั้น (ไม่นับโบนัส · รายได้ที่ลงวันอื่นไม่นับ) · 🎁 สลิปโบนัส เข้าวันที่ 15 (เฉพาะ พ.ค./พ.ย.) เทียบกับ "โบนัสสุทธิ" = แถวโบนัส − ภาษีโบนัส
     ส่วนต่าง = ตามสลิป − ยอดคำนวณของส่วนนั้น (ติดลบ = ขาด ได้จริงน้อยกว่าที่คำนวณ · บวก = เกิน) · ยอดทั้งปีรวมเฉพาะเดือนที่กรอกสลิปนั้น และสรุปแยกกันสองใบ
   ฐานคิดลงทุน  invBase = max(0, รับจริง)
   ยอดลงทุน     = Σ(รายการ % → invBase×%/100) + Σ(รายการ ฿ → ค่านั้นตรงๆ)
@@ -7662,7 +7682,7 @@ init();
       const row={เดือน:MS[i],ฐาน:r(t.base),OTชม:+otH.toFixed(1),รายได้รวม:r(t.totInc),หัก:r(t.totDed),รับจริง:r(t.takeHome),ลงทุน:r(t.totInv),ใช้จริง:r(t.final)};
       if(t.totO)row.รายได้อื่นๆไม่คิดภาษี=r(t.totO);
       if(t.totPlan){row.ผ่อนประกัน=r(t.totPlan);row.FreeCashFlow=r(t.fcf);}
-      if(slipHas((DB[ym]||{}).slip)){const sl=nf(DB[ym].slip);row.ตามสลิปเงินเดือน=r(sl);row.สลิปเงินเดือนลบส่วนเงินเดือน=r(sl-t.salNet);}
+      if(slipHas((DB[ym]||{}).slip)){const sl=nf(DB[ym].slip);row.ตามสลิปเงินเดือน=r(sl);row.สลิปเงินเดือนลบส่วนเงินเดือน=r(sl-slipPartsRec(DB[ym],ym).sal);}
       if(slipHas((DB[ym]||{}).slipB)){const sl=nf(DB[ym].slipB);row.ตามสลิปโบนัส=r(sl);row.สลิปโบนัสลบโบนัสสุทธิ=r(sl-t.bonusNet);}
       const dow=otDowSummary(DB[ym],ym);
       if(Object.keys(dow).length)row.OTแยกตามวันในสัปดาห์=dow;
