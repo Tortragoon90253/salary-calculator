@@ -5398,7 +5398,8 @@ function renderFlowTimeline(c,opts){
     const dw=new Date(qy,qm-1,qd).getDay();
     return dw===0||dw===6;
   };
-  const plan=[];let wkAcc=0,wkDays=0,wkSkip=0;
+  /* wkAt[i] = งบวันหยุดสะสมถึงวันนั้น — เส้นจำลองคิดทีหลัง เพราะต้องรู้ก่อนว่ามีเส้นตามสลิปหรือไม่ */
+  const wkAt=[];let wkAcc=0,wkDays=0,wkSkip=0;
   for(let i=0;i<nD;i++){
     const s=s0+i,[qy,qm,qd]=serDt(s).split('-').map(Number);
     const dw=new Date(qy,qm-1,qd).getDay();
@@ -5407,9 +5408,8 @@ function renderFlowTimeline(c,opts){
       else if((dw===0||dw===6)&&s<sPay)wkSkip++;      /* วันหยุดก่อนเงินเดือนออก — ยังไม่เริ่มนับ
                                                         (วันหยุดของงวดถัดไปไม่นับเป็น "ข้าม" เพราะเป็นคนละงวด) */
     }
-    plan.push(bal[i]-wkAcc);
+    wkAt.push(wkAcc);
   }
-  if(wkb>0)plan.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});   /* สเกลแกน y ต้องครอบทั้งสองเส้น */
   /* ── เส้น "ตามสลิปจริง" ──
      ยอดคงเหลือสะสมแบบเดียวกับเส้นหลัก แต่แทนยอดคำนวณของแต่ละสลิปด้วยยอดที่กรอกจากสลิปจริง
        💵 วันเงินเดือนออก: เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี ของวันนั้น (ไม่นับโบนัส) → ยอดสลิปเงินเดือน
@@ -5446,6 +5446,13 @@ function renderFlowTimeline(c,opts){
     }
     slipLn.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});
   }
+  /* เส้นจำลอง "ถ้าใช้ตามงบวันหยุด" = ยอดคงเหลือ − งบวันหยุดสะสม
+     เดือนที่กรอกสลิปแล้ว คิดต่อจากเส้นตามสลิป (เงินที่ได้จริง) — ตรงกับกล่องสรุปรายวัน กล่องกระทบยอด
+     และคอลัมน์ "เหลือหลังหักงบ" ในตารางสรุปรายเดือน ซึ่งใช้ยอดตามสลิปทั้งหมด
+     (เดิมคิดจากเส้นฟ้าเสมอ ป้ายปลายเส้น "ตามงบ" จึงไม่เท่ากับ "ถ้าใช้ตามงบ" ในกล่องสรุปรายวัน) */
+  const planBase=slipOn?slipLn:bal;
+  const plan=planBase.map((v,i)=>v-wkAt[i]);
+  if(wkb>0)plan.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});   /* สเกลแกน y ต้องครอบทุกเส้น */
   /* ยอดคำนวณของแต่ละสลิป — ใช้ใน tooltip และจุดบนเส้น (ตัวเดียวกับการ์ดเทียบสลิป) */
   const _sp=slipOn?slipPartsFromCtx(c):null;
   const salCalc=useS?_sp.sal:0,bonCalc=useSB?_sp.bon:0;
@@ -5631,7 +5638,7 @@ function renderFlowTimeline(c,opts){
       <div class="flow-scroll"><div class="flow-inner"><svg class="fx-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"></svg><div class="flow-tip fx-tip"></div></div></div>
       <div class="flow-note">
         <strong>💧 ยอดคงเหลือสะสม</strong> — เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ<br>
-        <strong style="color:#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</strong> — เส้นจำลอง: ยอดคงเหลือ หัก<strong>งบที่ตั้งไว้ทุกวันเสาร์และอาทิตย์ โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันหยุดที่อยู่ก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ 0 ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด<br>
+        <strong style="color:#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</strong> — เส้นจำลอง: ยอดคงเหลือ หัก<strong>งบที่ตั้งไว้ทุกวันเสาร์และอาทิตย์ โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันหยุดที่อยู่ก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ 0 ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด${slipOn?` · <strong>เดือนนี้กรอกสลิปแล้ว เส้นนี้จึงคิดต่อจาก<span style="color:${TL_SLIP}">เส้นตามสลิป</span></strong> (เงินที่ได้จริง)`:''}<br>
         ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
         ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
@@ -5683,9 +5690,7 @@ function flowHover(evt){
   csC.setAttribute('cx',x);csC.setAttribute('cy',yb);
   /* เส้นตามสลิปเริ่มที่วันแรกที่แยกจากเส้นหลัก — ก่อนหน้านั้นไม่มีจุดให้ชี้ */
   const csR=svg.querySelector('.fx-crossR'),onSlip=!!F.slip&&F.iSlip>=0&&i>=F.iSlip;
-  /* จุดบนเส้นงบวันหยุด (คิดจากยอดคำนวณ) — ซ่อนเมื่อ tooltip ใช้ยอดตามสลิปที่ต่างจากเส้นนั้น ไม่ให้จุดกับตัวเลขขัดกัน */
-  const planOff=onSlip&&Math.abs(F.slip[i]-F.bal[i])>=0.005;
-  csS.style.display=F.wkb>0&&!planOff?'':'none';
+  csS.style.display=F.wkb>0?'':'none';
   csS.setAttribute('cx',x);csS.setAttribute('cy',ys);
   if(csR){csR.style.display=onSlip?'':'none';if(onSlip){csR.setAttribute('cx',x);csR.setAttribute('cy',YBh(F.slip[i]));}}
   cross.style.display='';
@@ -5786,9 +5791,9 @@ function flowHover(evt){
     h+=`<div class="ftip-r ftip-bal"><span>💧 ยอดคงเหลือสะสม</span><span>${fmt(F.bal[i])}</span></div>`;
   }
   /* วันหยุดก่อนวันเงินเดือนออกยังไม่ถูกหักงบ — ป้ายต้องบอกให้ตรงกับเส้น ไม่งั้นดูเหมือนงบหาย
-     ถ้าใช้ตามงบ = ยอดคงเหลือสะสม (ตามสลิป ถ้ามี) − งบวันหยุดสะสม */
+     ถ้าใช้ตามงบ = ค่าบนเส้นจำลองตรงๆ (เส้นคิดจากยอดตามสลิปอยู่แล้วเมื่อกรอกสลิป) */
   const wkAll=dow===0||dow===6,wk=wkAll&&s>=dSer(F.pay);
-  if(F.wkb>0)h+=`<div class="ftip-r ftip-plan${wk?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${onSlip?sTag:''}${wk?' <span class="ftip-wk">หักงบวันนี้</span>':(wkAll?' <span class="ftip-wk-off">ยังไม่ถึงวันเงินเดือนออก</span>':'')}</span><span>${fmt(F.plan[i]+balD)}</span></div>`;
+  if(F.wkb>0)h+=`<div class="ftip-r ftip-plan${wk?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${onSlip?sTag:''}${wk?' <span class="ftip-wk">หักงบวันนี้</span>':(wkAll?' <span class="ftip-wk-off">ยังไม่ถึงวันเงินเดือนออก</span>':'')}</span><span>${fmt(F.plan[i])}</span></div>`;
   tip.innerHTML=h;
   tip.style.display='block';
   /* วางกล่องโดยไม่ให้ล้นขอบกราฟ */
