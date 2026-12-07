@@ -5229,19 +5229,21 @@ function resetWkbToDefault(){setWkb(_wkbDef);}
    (การบันทึกปกติส่งขึ้น cloud ทีละเดือน ค่าที่เก็บนอกข้อมูลรายเดือนจะไม่ตามไปเครื่องอื่น)
    ════════════════════════════════════════════════════ */
 const CFG_KEY='sol_cfg';
-const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:'',obOff:''};   /* obOff '1' = กราฟไทม์ไลน์ไม่รวมยอดยกมา (เริ่มที่ 0) */
+const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:''};
+/* หยิบเฉพาะคีย์ที่รู้จัก — คีย์อื่นที่ติดมากับเรคคอร์ด/ไฟล์ (เช่น obOff ของเวอร์ชันก่อน) ไม่ถูกเขียนต่อขึ้น cloud */
+const cfgPick=o=>{const r={...CFG_DEF};if(isPlainObj(o))Object.keys(CFG_DEF).forEach(k=>{if(o[k]!=null)r[k]=String(o[k]);});return r;};
 let _cfg={...CFG_DEF};
-try{const o=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(isPlainObj(o))_cfg={...CFG_DEF,...o};}catch(e){}
+let _cfgLs0=null;
+try{_cfgLs0=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(isPlainObj(_cfgLs0))_cfg=cfgPick(_cfgLs0);}catch(e){}
 function adoptCfg(){
   const keys=Object.keys(DB).filter(k=>/^\d{4}-\d{2}$/.test(k)&&DB[k]&&isPlainObj(DB[k].cfg)).sort();
   if(!keys.length)return;
-  _cfg={...CFG_DEF,...DB[keys[keys.length-1]].cfg};
+  _cfg=cfgPick(DB[keys[keys.length-1]].cfg);
   lsSet(CFG_KEY,JSON.stringify(_cfg));
 }
 /* ค่าที่ใช้ได้จริงของแต่ละช่อง — วันที่ต้องอยู่ 1–31 · จำนวนเงินต้องไม่ติดลบ · ว่าง = ปิด */
 function cfgClean(k,v){
   v=String(v??'').trim().replace(/,/g,'');
-  if(k==='obOff')return(v==='1'||v==='true')?'1':'';
   if(k==='ccCut'||k==='ccDue'){const n=parseInt(v,10);return(n>=1&&n<=31)?String(n):'';}
   if(v==='')return'';
   const n=parseFloat(v);return(isFinite(n)&&n>0)?String(+n.toFixed(2)):'';
@@ -5266,10 +5268,26 @@ function cfgRefresh(){
   },0);
 }
 const cfgNum=k=>nf(_cfg[k]);
-/* สวิตช์ “รวมยอดยกมาในกราฟ” — ค่าตั้งเดียวกันทุกเดือนและทุกเครื่อง (เหมือนเงินสำรอง/งบวันธรรมดา) */
+/* สวิตช์ “รวมยอดยกมาในกราฟ” — เป็นแค่มุมมองของกราฟ ไม่เปลี่ยนตัวเลขใดในข้อมูล
+   จึงจำไว้เฉพาะเครื่องนี้ (localStorage) ไม่เขียนขึ้น Firebase เลย
+   เดิมเก็บรวมกับค่าตั้ง (setCfg) — กดหนึ่งครั้ง = เขียนทุกเดือนขึ้น cloud ทีละเดือน + บันทึกเดือนที่เปิดอยู่อีกรอบ
+   ทั้งที่ไม่มีข้อมูลการเงินเปลี่ยนเลย ช้า เปลืองโควตา และเครื่องอื่นต้องรับการอัปเดตทุกเดือนตามไปด้วย */
+const OBOFF_KEY='sol_ob_off';
+let _obOff='';
+try{
+  const v=localStorage.getItem(OBOFF_KEY);
+  if(v!==null)_obOff=v==='1'?'1':'';
+  else if(_cfgLs0&&_cfgLs0.obOff==='1'){_obOff='1';lsSet(OBOFF_KEY,'1');}   /* ย้ายค่าที่เคยตั้งไว้ในเวอร์ชันก่อน */
+}catch(e){}
+function setObOff(off){
+  const v=off?'1':'';
+  if(_obOff===v)return;
+  _obOff=v;lsSet(OBOFF_KEY,v);
+  cfgRefresh();                     /* วาดใหม่อย่างเดียว — ไม่มีการบันทึก/ซิงค์ */
+}
 function obSwHtml(on){
-  return`<label class="ob-sw" title="เปิด = เส้นบนกราฟเริ่มจากยอดยกมาต้นงวด (ยอดเงินในบัญชีจริง) · ปิด = เริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้ (ยอดยกไปงวดถัดไปยังนับยอดยกมาเหมือนเดิม)">`
-    +`<input type="checkbox" role="switch"${on?' checked':''} onchange="setCfg('obOff',this.checked?'':'1')"><span class="ob-sw-tr"></span><span class="ob-sw-l">${on?'รวมในกราฟ':'เริ่มที่ 0'}</span></label>`;
+  return`<label class="ob-sw" data-nosave="1" title="เปิด = เส้นบนกราฟเริ่มจากยอดยกมาต้นงวด (ยอดเงินในบัญชีจริง) · ปิด = เริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้ (ยอดยกไปงวดถัดไปยังนับยอดยกมาเหมือนเดิม) · จำแยกตามเครื่อง ไม่บันทึกขึ้น cloud">`
+    +`<input type="checkbox" role="switch"${on?' checked':''} onchange="setObOff(!this.checked)"><span class="ob-sw-tr"></span><span class="ob-sw-l">${on?'รวมในกราฟ':'เริ่มที่ 0'}</span></label>`;
 }
 /* ── ยอดยกมาต้นงวด (เดือนที่เปิดอยู่) — '' = อัตโนมัติ (ยกมาจากงวดก่อน) · ตัวเลข = ยอดในบัญชีจริงที่กรอกเอง ── */
 let _ob='';
@@ -5522,10 +5540,10 @@ function renderFlowTimeline(c,opts){
   const ccInV=ccIn.reduce((a,e)=>a+e.v,0);
   /* ── 🏦 ยอดยกมาต้นงวด — ทุกเส้นเริ่มจากยอดนี้ (กรอกเอง หรือยกมาจากยอดยกไปของงวดก่อน) ── */
   const obInfo=slipHas(c.ob)?{v:nf(c.ob),src:'set'}:ledBatch(()=>openingAuto(c.ym));
-  /* สวิตช์ “รวมยอดยกมาในกราฟ” (ค่าตั้ง obOff) — ปิด = ทุกเส้นเริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้
+  /* สวิตช์ “รวมยอดยกมาในกราฟ” (_obOff · เฉพาะเครื่องนี้) — ปิด = ทุกเส้นเริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้
      obReal = ยอดยกมาจริง ใช้ต่อยอด “ยอดยกไปงวดถัดไป” เสมอ (ตารางสรุปรายปีไม่ขึ้นกับสวิตช์นี้)
      ob = จุดเริ่มของเส้นบนกราฟ · เงินสำรองเทียบได้เฉพาะเมื่อเส้นเป็นยอดเงินในบัญชีจริง จึงซ่อนตอนปิด */
-  const obOn=_cfg.obOff!=='1',obReal=obInfo.v;
+  const obOn=_obOff!=='1',obReal=obInfo.v;
   const ob=obOn?obReal:0;
   const obSrcTxt=obInfo.src==='set'?'กรอกเอง (ยอดในบัญชีจริง)':obInfo.src==='auto'?`ยกมาอัตโนมัติจากยอดยกไปของงวด ${ymLabel(obInfo.from)}`:'งวดก่อนไม่มีข้อมูล — เริ่มที่ 0';
   const floorReal=cfgNum('floor'),floorV=obOn?floorReal:0;
@@ -6719,7 +6737,7 @@ function doImport(input){
       for(let li=si;li<lines.length;li++){
         const c=parseCSV(lines[li]);if(c.length<6)continue;
         const[type,yr,m,key,name,val,extra,extra2,extra3,extra4,extra5,extra6,extra7,extra8,extra9]=c;
-        if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg={...CFG_DEF,...o};}catch(e){}continue;}
+        if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg=cfgPick(o);}catch(e){}continue;}
         if(type.toUpperCase()==='TAX'){
           try{const o=JSON.parse(val);if(/^\d{4}$/.test(yr)&&o&&typeof o==='object'&&!Array.isArray(o))tmpTax[yr]={...TAX_DEF,...o};}catch(e){}
           continue;
@@ -7742,6 +7760,7 @@ window.addEventListener('beforeunload',e=>{
   ge('mv')?.addEventListener(ev,e=>{
     if(CT===12)return;
     const t=e.target;
+    if(t&&t.closest&&t.closest('[data-nosave]'))return;   /* ตัวเลือกมุมมอง (เช่นสวิตช์ยอดยกมาในกราฟ) ไม่ใช่การแก้ข้อมูล */
     if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')){formDirty=true;_blankYm=null;autoSaveSoon();}
     /* ช่องวันที่สามช่องนี้ไม่มี handler ของตัวเอง แต่กำหนดว่าอะไรอยู่ในสลิปเงินเดือน */
     if(t&&(t.id==='fBaseDt'||t.id==='fSsoDt'||t.id==='fPvdDt'))updSlip();
