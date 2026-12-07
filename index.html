@@ -560,6 +560,14 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .flow-ctl2 .fc-it{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .flow-ctl2 .fc-sub{font-weight:600;color:#718096;font-size:.7rem}
 .flow-ctl2 .fx-ob{width:150px}
+.ob-sw{display:inline-flex;align-items:center;gap:5px;cursor:pointer;vertical-align:middle;user-select:none;margin:0 2px}
+.ob-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.ob-sw-tr{position:relative;width:32px;height:18px;border-radius:9px;background:#cbd5e0;transition:background .15s;flex:none}
+.ob-sw-tr::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.ob-sw input:checked+.ob-sw-tr{background:#2b6cb0}
+.ob-sw input:checked+.ob-sw-tr::after{transform:translateX(14px)}
+.ob-sw input:focus-visible+.ob-sw-tr{outline:2px solid #90cdf4;outline-offset:1px}
+.ob-sw-l{font-size:.68rem;font-weight:700;color:#4a5568;white-space:nowrap}
 .flow-ctl2 .fx-day{width:48px;text-align:center}
 .flow-ctl2 input{border-color:#cbd5e0}
 /* KPI ของงวด — การ์ดเล็กเรียงแถว ห่อบรรทัดเองบนจอแคบ */
@@ -5221,7 +5229,7 @@ function resetWkbToDefault(){setWkb(_wkbDef);}
    (การบันทึกปกติส่งขึ้น cloud ทีละเดือน ค่าที่เก็บนอกข้อมูลรายเดือนจะไม่ตามไปเครื่องอื่น)
    ════════════════════════════════════════════════════ */
 const CFG_KEY='sol_cfg';
-const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:''};
+const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:'',obOff:''};   /* obOff '1' = กราฟไทม์ไลน์ไม่รวมยอดยกมา (เริ่มที่ 0) */
 let _cfg={...CFG_DEF};
 try{const o=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(isPlainObj(o))_cfg={...CFG_DEF,...o};}catch(e){}
 function adoptCfg(){
@@ -5233,6 +5241,7 @@ function adoptCfg(){
 /* ค่าที่ใช้ได้จริงของแต่ละช่อง — วันที่ต้องอยู่ 1–31 · จำนวนเงินต้องไม่ติดลบ · ว่าง = ปิด */
 function cfgClean(k,v){
   v=String(v??'').trim().replace(/,/g,'');
+  if(k==='obOff')return(v==='1'||v==='true')?'1':'';
   if(k==='ccCut'||k==='ccDue'){const n=parseInt(v,10);return(n>=1&&n<=31)?String(n):'';}
   if(v==='')return'';
   const n=parseFloat(v);return(isFinite(n)&&n>0)?String(+n.toFixed(2)):'';
@@ -5257,6 +5266,11 @@ function cfgRefresh(){
   },0);
 }
 const cfgNum=k=>nf(_cfg[k]);
+/* สวิตช์ “รวมยอดยกมาในกราฟ” — ค่าตั้งเดียวกันทุกเดือนและทุกเครื่อง (เหมือนเงินสำรอง/งบวันธรรมดา) */
+function obSwHtml(on){
+  return`<label class="ob-sw" title="เปิด = เส้นบนกราฟเริ่มจากยอดยกมาต้นงวด (ยอดเงินในบัญชีจริง) · ปิด = เริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้ (ยอดยกไปงวดถัดไปยังนับยอดยกมาเหมือนเดิม)">`
+    +`<input type="checkbox" role="switch"${on?' checked':''} onchange="setCfg('obOff',this.checked?'':'1')"><span class="ob-sw-tr"></span><span class="ob-sw-l">${on?'รวมในกราฟ':'เริ่มที่ 0'}</span></label>`;
+}
 /* ── ยอดยกมาต้นงวด (เดือนที่เปิดอยู่) — '' = อัตโนมัติ (ยกมาจากงวดก่อน) · ตัวเลข = ยอดในบัญชีจริงที่กรอกเอง ── */
 let _ob='';
 function setOb(v){
@@ -5508,9 +5522,13 @@ function renderFlowTimeline(c,opts){
   const ccInV=ccIn.reduce((a,e)=>a+e.v,0);
   /* ── 🏦 ยอดยกมาต้นงวด — ทุกเส้นเริ่มจากยอดนี้ (กรอกเอง หรือยกมาจากยอดยกไปของงวดก่อน) ── */
   const obInfo=slipHas(c.ob)?{v:nf(c.ob),src:'set'}:ledBatch(()=>openingAuto(c.ym));
-  const ob=obInfo.v;
+  /* สวิตช์ “รวมยอดยกมาในกราฟ” (ค่าตั้ง obOff) — ปิด = ทุกเส้นเริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้
+     obReal = ยอดยกมาจริง ใช้ต่อยอด “ยอดยกไปงวดถัดไป” เสมอ (ตารางสรุปรายปีไม่ขึ้นกับสวิตช์นี้)
+     ob = จุดเริ่มของเส้นบนกราฟ · เงินสำรองเทียบได้เฉพาะเมื่อเส้นเป็นยอดเงินในบัญชีจริง จึงซ่อนตอนปิด */
+  const obOn=_cfg.obOff!=='1',obReal=obInfo.v;
+  const ob=obOn?obReal:0;
   const obSrcTxt=obInfo.src==='set'?'กรอกเอง (ยอดในบัญชีจริง)':obInfo.src==='auto'?`ยกมาอัตโนมัติจากยอดยกไปของงวด ${ymLabel(obInfo.from)}`:'งวดก่อนไม่มีข้อมูล — เริ่มที่ 0';
-  const floorV=cfgNum('floor');
+  const floorReal=cfgNum('floor'),floorV=obOn?floorReal:0;
   const wdb=cfgNum('wdb');
 
   /* ป้ายบอกงวด — ไม่มีตรงไหนบนไทม์ไลน์บอกเดือน/ปีมาก่อนเลย งวดคนละปีจึงหน้าตาเหมือนกันเป๊ะ */
@@ -5960,12 +5978,12 @@ function renderFlowTimeline(c,opts){
     unHtml+=`<div class="li flow-un-tot${adjN?' flow-slip-tot':''}"><span>= เหลือหลังหักงบ${wdb>0?'รายวัน':'วันหยุด'}${lnTag} ${tblRef('เหลือหลังหักงบ')}</span><span${leftFull<0?' class="vad"':''}>${fmt(leftFull)}</span></div>`;
   }
   /* 🏦 ยอดยกไปงวดถัดไป = ยอดยกมา + เหลือหลังหักงบ ± จังหวะบัตรเครดิต — ตัวเดียวกับ closingOf() ของตารางสรุปรายปี */
-  const ccAdjA=ccDefA-ccInV,closeV=ob+leftFull+ccAdjA;
-  if(ob||ccAdjA){
-    if(ob)unHtml+=`<div class="li"><span>+ ยอดยกมาต้นงวด <span class="flow-rec-ref">${obSrcTxt}</span></span><span class="${ob<0?'vad':'vai'}">${fmtSg(ob)}</span></div>`;
+  const ccAdjA=ccDefA-ccInV,closeV=obReal+leftFull+ccAdjA;
+  if(obReal||ccAdjA){
+    if(obReal)unHtml+=`<div class="li"><span>+ ยอดยกมาต้นงวด <span class="flow-rec-ref">${obSrcTxt}${obOn?'':' · ไม่ได้รวมในกราฟ แต่ยังนับในยอดยกไป'}</span></span><span class="${obReal<0?'vad':'vai'}">${fmtSg(obReal)}</span></div>`;
     if(ccDefA)unHtml+=`<div class="li"><span>+ 💳 บัตรที่ยังไม่ครบกำหนด <span class="flow-rec-ref">ยกไปออกงวดหน้า</span></span><span class="vai">+${fmt(ccDefA)}</span></div>`;
     if(ccInV)unHtml+=`<div class="li"><span>− 💳 บัตรของงวดก่อนที่ออกงวดนี้</span><span class="vad">−${fmt(ccInV)}</span></div>`;
-    unHtml+=`<div class="li flow-un-tot flow-close-tot"><span>= 🏦 ยอดยกไปงวดถัดไป ${tblRef('ยอดยกไป')}</span><span${closeV<floorV?' class="vad"':''}>${fmt(closeV)}${closeV<floorV?' ⚠️':''}</span></div>`;
+    unHtml+=`<div class="li flow-un-tot flow-close-tot"><span>= 🏦 ยอดยกไปงวดถัดไป ${tblRef('ยอดยกไป')}</span><span${closeV<floorReal?' class="vad"':''}>${fmt(closeV)}${closeV<floorReal?' ⚠️':''}</span></div>`;
   }
   unHtml+=`</div>`;
 
@@ -5981,7 +5999,7 @@ function renderFlowTimeline(c,opts){
      ไม่รู้ยอดยกมา (งวดแรกของข้อมูล) → ข้ามช่วงก่อนเงินเดือนออก ที่ติดลบชั่วคราวเพราะเริ่มนับจาก 0 */
   const runLn=bud?plan:lnUse,thr=floorV>0?floorV:0;
   let iRun=-1;
-  for(let i=(obInfo.src==='none'?Math.max(0,sPay-s0):0);i<nD;i++)if(runLn[i]<thr-0.005){iRun=i;break;}
+  for(let i=((obInfo.src==='none'||!obOn)?Math.max(0,sPay-s0):0);i<nD;i++)if(runLn[i]<thr-0.005){iRun=i;break;}
   const perDays=Math.max(1,sPayNext-sPay),burn=(budFull+dsp.vari+(av.vari||0))/perDays;
   const extraD=(iRun<0&&burn>0)?Math.floor((runLn[nD-1]-thr)/burn):null;
   const pctK=v=>v==null?'—':(v*100).toFixed(1)+'%';
@@ -5994,7 +6012,7 @@ function renderFlowTimeline(c,opts){
     +kpi('✍️','จ่ายจริงต่างแผน',av.n?fmtSg(av.d):'—',av.n?avParts:'ติ๊ก ☑ แล้วกรอกยอดจ่ายจริงใต้รายการ',
         av.n?(av.d>0.005?'bad':'good'):'','บวก = จ่ายเกินแผน · ลบ = จ่ายน้อยกว่าแผน (เฉพาะรายการที่กรอกยอดจ่ายจริง)')
     +kpi('📉','จุดต่ำสุด',fmt(lowV),`${tlThDate(lowDt)}${floorV>0?(lowV<floorV?' · ⚠️ ต่ำกว่าเงินสำรอง':' · เหนือเงินสำรอง'):''}`,
-        lowV<thr?'bad':(floorV>0&&lowV<floorV*1.2)?'warn':'good',`ยอดต่ำสุดบนเส้น${lnOn?lnLbl:'ยอดคงเหลือ'} (รวมยอดยกมา) ในช่วงที่วาด`)
+        lowV<thr?'bad':(floorV>0&&lowV<floorV*1.2)?'warn':'good',`ยอดต่ำสุดบนเส้น${lnOn?lnLbl:'ยอดคงเหลือ'} (${obOn?'รวมยอดยกมา':'ไม่รวมยอดยกมา — เริ่มที่ 0'}) ในช่วงที่วาด`)
     +kpi('⏳','เงินพอใช้',iRun>=0?`ถึง ${tlThDate(serDt(s0+iRun))}`:'ถึงงวดหน้า ✓',
         iRun>=0?`${bud?'เส้นตามงบ':'ยอดคงเหลือ'}ต่ำกว่า${floorV>0?'เงินสำรอง':' 0'} ตั้งแต่วันนี้`
           :(extraD!=null?`เหลือพอใช้ต่ออีก ≈ ${Math.max(0,extraD)} วัน (อัตรา ${tlAmt(burn)}/วัน)`:'ยังไม่มีรายจ่ายรายวันให้คิดอัตรา'),
@@ -6004,18 +6022,18 @@ function renderFlowTimeline(c,opts){
   /* ── ⚙️ แถวตั้งค่า: งบวันธรรมดา · ยอดยกมา · เงินสำรอง · บัตรเครดิต ── */
   let ctl2='';
   if(interactive){
-    const obAutoV=obInfo.src==='set'?ledBatch(()=>openingAuto(c.ym)).v:ob;
+    const obAutoV=obInfo.src==='set'?ledBatch(()=>openingAuto(c.ym)).v:obReal;
     ctl2=`<div class="flow-ctl flow-ctl2">`
       +`<span class="fc-it">🗓️ งบวันธรรมดา <input type="number" class="fx-wkb" value="${esc(_cfg.wdb)}" min="0" placeholder="0" onchange="setCfg('wdb',this.value)"> บาท/วัน <span class="fc-sub">จ.–ศ. ตั้งแต่วันเงินเดือนออก · ใช้ทุกเดือน${wdb>0?` · ${wdDays} วัน = ${tlAmt(wdAcc)}`:''}</span></span>`
-      +`<span class="fc-it">🏦 ยอดยกมาต้นงวด <input type="number" class="fx-ob" value="${esc(_ob)}" placeholder="อัตโนมัติ ${fN(obAutoV)}" onchange="setOb(this.value)" title="ยอดเงินในบัญชี ณ ต้นงวด — ว่างไว้ = ยกมาจากยอดยกไปของงวดก่อน">`
+      +`<span class="fc-it">🏦 ยอดยกมาต้นงวด ${obSwHtml(obOn)} <input type="number" class="fx-ob" value="${esc(_ob)}" placeholder="อัตโนมัติ ${fN(obAutoV)}" onchange="setOb(this.value)" title="ยอดเงินในบัญชี ณ ต้นงวด — ว่างไว้ = ยกมาจากยอดยกไปของงวดก่อน">`
         +(obInfo.src==='set'?`<button class="wkb-btn gh" onclick="setOb('')">↩︎ อัตโนมัติ ${tlAmt(obAutoV)}</button>`:` <span class="fc-sub">${obSrcTxt}</span>`)+`</span>`
-      +`<span class="fc-it">🛟 เงินสำรองขั้นต่ำ <input type="number" class="fx-wkb" value="${esc(_cfg.floor)}" min="0" placeholder="0" onchange="setCfg('floor',this.value)"> บาท <span class="fc-sub">ใช้ทุกเดือน</span></span>`
+      +`<span class="fc-it">🛟 เงินสำรองขั้นต่ำ <input type="number" class="fx-wkb" value="${esc(_cfg.floor)}" min="0" placeholder="0" onchange="setCfg('floor',this.value)"> บาท <span class="fc-sub">ใช้ทุกเดือน${obOn?'':' · ซ่อนบนกราฟขณะไม่รวมยอดยกมา'}</span></span>`
       +`<span class="fc-it">💳 บัตรเครดิต ตัดรอบวันที่ <input type="number" class="fx-day" value="${esc(_cfg.ccCut)}" min="1" max="31" placeholder="–" onchange="setCfg('ccCut',this.value)"> ชำระวันที่ <input type="number" class="fx-day" value="${esc(_cfg.ccDue)}" min="1" max="31" placeholder="–" onchange="setCfg('ccDue',this.value)">`
         +` <span class="fc-sub">${ccMode?`เงินออกวันครบกำหนดชำระ${ccDef.length?` · ยกไปงวดหน้า ${ccDef.length} รายการ`:''}${ccIn.length?` · ยกมาจากงวดก่อน ${ccIn.length} รายการ`:''}`:'ว่าง = ลงวันที่รูดตามเดิม'}</span></span>`
       +`</div>`;
   }else{
-    const bits=[ob?`🏦 ยอดยกมา <strong>${fmt(ob)}</strong> <span class="fc-sub">(${obSrcTxt})</span>`:'',
-      wdb>0?`🗓️ งบวันธรรมดา <strong>${tlAmt(wdb)}</strong>/วัน`:'',floorV>0?`🛟 เงินสำรอง <strong>${tlAmt(floorV)}</strong>`:'',
+    const bits=[`🏦 ยอดยกมา ${obSwHtml(obOn)} <strong>${fmt(obReal)}</strong> <span class="fc-sub">(${obOn?obSrcTxt:'ไม่รวมในกราฟ — เส้นเริ่มที่ 0'})</span>`,
+      wdb>0?`🗓️ งบวันธรรมดา <strong>${tlAmt(wdb)}</strong>/วัน`:'',floorReal>0?`🛟 เงินสำรอง <strong>${tlAmt(floorReal)}</strong>${obOn?'':' <span class="fc-sub">(ซ่อนบนกราฟ)</span>'}`:'',
       ccMode?`💳 บัตรเครดิต ตัดรอบวันที่ ${esc(_cfg.ccCut)} · ชำระวันที่ ${esc(_cfg.ccDue)}`:''].filter(Boolean);
     if(bits.length)ctl2=`<div class="flow-ctl flow-ctl2">${bits.join(' · ')}</div>`;
   }
@@ -6042,7 +6060,7 @@ function renderFlowTimeline(c,opts){
       <div class="flow-hint">← เลื่อนซ้าย-ขวาเพื่อดูทั้งช่วง →</div>
       <div class="flow-scroll"><div class="flow-inner"><svg class="fx-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"></svg><div class="flow-tip fx-tip"></div></div></div>
       <div class="flow-note">
-        <strong>💧 ยอดคงเหลือสะสม</strong> — ${ob?`เริ่มจาก<strong>ยอดยกมาต้นงวด ${fmt(ob)}</strong> (${obSrcTxt}) แล้วบวก/หักรายการของงวดนี้ตามวันที่ (ยอดตามแผน)`:`เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ · กรอก <strong>🏦 ยอดยกมาต้นงวด</strong> ด้านบนเพื่อให้เส้นเป็นยอดเงินในบัญชีจริง`}<br>
+        <strong>💧 ยอดคงเหลือสะสม</strong> — ${ob?`เริ่มจาก<strong>ยอดยกมาต้นงวด ${fmt(ob)}</strong> (${obSrcTxt}) แล้วบวก/หักรายการของงวดนี้ตามวันที่ (ยอดตามแผน)`:`เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ · ${obOn?'กรอก <strong>🏦 ยอดยกมาต้นงวด</strong> ด้านบนเพื่อให้เส้นเป็นยอดเงินในบัญชีจริง':`สวิตช์ <strong>🏦 ยอดยกมา</strong> ปิดอยู่ (ยอดยกมาจริง ${fmt(obReal)} ไม่ได้รวมในกราฟ) — เปิดเพื่อให้เส้นเป็นยอดเงินในบัญชีจริง`}`}<br>
         ${bud?`<strong style="color:#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</strong> — เส้นจำลอง: ยอดคงเหลือ หัก${wkb>0?`<strong>งบวันหยุดทุกวันเสาร์และอาทิตย์</strong>`:''}${wkb>0&&wdb>0?' และ':''}${wdb>0?`<strong>งบวันธรรมดาทุกวันจันทร์–ศุกร์</strong>`:''} <strong>โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันหยุดที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ${floorV>0?'เงินสำรอง':' 0'}ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด${lnOn?` · <strong>เส้นนี้คิดต่อจาก<span style="color:${TL_SLIP}">เส้น${lnLbl}</span></strong> (เงินที่ได้/จ่ายจริง)`:''}<br>`:''}
         ${floorV>0?`<strong style="color:#c53030">🛟 เส้นประแดง</strong> — เงินสำรองขั้นต่ำ ${fmt(floorV)} ยอดที่ต่ำกว่าเส้นนี้ = เริ่มกินเงินสำรองฉุกเฉิน (KPI “จุดต่ำสุด” และ “เงินพอใช้” เตือนให้)<br>`:''}
         ${hasAct?`<strong style="color:${TL_SLIP}">✍️ ยอดจ่ายจริง</strong> — รายการที่ติ๊ก ☑ แล้วกรอกยอด/วันที่จ่ายจริง: เส้นสีส้มถอดยอดแผนออกจากวันเดิม แล้วหักยอดจริงในวันที่จ่ายจริง ${actEv.length} รายการ (เส้นฟ้ายังเป็นยอดตามแผน จึงเห็นส่วนต่างได้)<br>`:''}
