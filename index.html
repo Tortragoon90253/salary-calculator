@@ -522,6 +522,8 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ftip-pmrow{color:#cbd5e0;font-weight:600}
 .ftip-gi>span:first-child,.ftip-sd>span:first-child{padding-left:11px;opacity:.92}
 .ftip-pmrow>span:last-child{font-weight:600}
+.ftip-owe{color:#fbd38d;font-weight:700;margin-top:2px}
+.ftip-owe-ok{color:#9ae6b4}
 .ftip-dedsum{border-top:1px dashed rgba(255,255,255,.28);margin-top:3px;padding-top:3px;font-weight:700;color:#e2e8f0}
 .ftip-bal{border-top:1px solid rgba(255,255,255,.22);margin-top:3px;padding-top:3px;font-weight:700;color:#90cdf4}
 .ftip-plan{font-weight:700;color:#d6bcfa}
@@ -549,7 +551,8 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .flow-un .li.li-dn>span{text-decoration:line-through;opacity:.62}
 .flow-ck{background:#c6f6d5;color:#276749;border-radius:8px;padding:2px 9px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-left:6px}
 .flow-ck.full{background:#9ae6b4}
-.fl-lg{font-weight:700;margin-left:6px}
+.flow-owe{background:#feebc8;color:#9c4221;border-radius:8px;padding:2px 9px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-left:6px}
+.fl-lg{font-weight:700;margin-left:6px;white-space:nowrap}
 .fl-in{color:#276749}
 .fl-out{color:#c53030}
 .flow-note{font-size:.72rem;color:#718096;margin-top:8px;line-height:1.5}
@@ -5563,7 +5566,8 @@ function renderFlowTimeline(c,opts){
       const ne={...e,dt0,dt:ccDueOf(dt0),da:''};
       (ne.dt>=lim?ccDef:keepD).push(ne);
     });
-    ccIn=ledBatch(()=>ccDueInOf(c.ym)).list.map(e=>({...e,n:`↪︎ ${e.n} (บัตรงวด ${ymLabel(e.src)})`,dn:false}));
+    /* cin = ติ๊กจากงวดนี้ไม่ได้ (ช่องติ๊กอยู่ที่แถวของงวดต้นทาง) — ไม่นับเป็น "ค้าง" ใต้ก้านสีแดง */
+    ccIn=ledBatch(()=>ccDueInOf(c.ym)).list.map(e=>({...e,n:`↪︎ ${e.n} (บัตรงวด ${ymLabel(e.src)})`,dn:false,cin:true}));
     dated=keepD.concat(ccIn);undated=keepU;
     dated.sort((a,b)=>a.dt<b.dt?-1:a.dt>b.dt?1:b.v-a.v);
   }
@@ -5629,6 +5633,8 @@ function renderFlowTimeline(c,opts){
   const chipLabel=e=>`${e.dn?'✓ ':''}${tlShort(e.n,14)} ${tlAmt(e.v)}`;
   const chipW=e=>Math.max(64,chipLabel(e).length*5.6+12);
   const totLabel=(dir,t)=>`${dir==='in'?'+':'−'}${tlAmt(t)}`;
+  /* รายจ่ายที่ติ๊ก ☑ จัดการแล้วได้ — ตัวเดียวกับที่ตัวนับ ✅ จัดการแล้ว ใช้ (ยกเว้นยอดบัตรงวดก่อน ↪︎ ที่ติ๊กจากงวดนี้ไม่ได้) */
+  const ckOut=e=>e.dir==='out'&&CK_KIND[e.kind]&&!e.cin;
   const chips={in:[],out:[]},tots={in:[],out:[]};
   days.forEach(s=>{
     const x=TL.PADL+(s-s0)*DAY;
@@ -5644,13 +5650,20 @@ function renderFlowTimeline(c,opts){
       const wDay=Math.max(...ord.map(chipW));
       ord.forEach(e=>chips[dir].push({s,x,w:wDay,e}));
       const t=list.reduce((a,z)=>a+z.v,0);
-      tots[dir].push({s,x,w:Math.max(52,totLabel(dir,t).length*5.6+8),t});
+      /* บรรทัดที่สองใต้ยอดรวมฝั่งเงินออก: ยอดที่ยังไม่ได้ติ๊ก ☑ จัดการแล้ว (ยอดตามแผน แบบเดียวกับยอดรวม)
+         ติ๊กครบทุกรายการแล้ว = "✓ ครบ" · วันที่ไม่มีรายการให้ติ๊กเลย (มีแต่ ↪︎) = ไม่มีบรรทัดนี้ */
+      const ckL=dir==='out'?list.filter(ckOut):[];
+      const owe=ckL.filter(z=>!z.dn).reduce((a,z)=>a+z.v,0);
+      const oweTxt=!ckL.length?'':owe>=0.005?`ค้าง ${tlAmt(owe)}`:'✓ ครบ';
+      tots[dir].push({s,x,w:Math.max(52,totLabel(dir,t).length*5.6+8,oweTxt.length*5.2+8),t,oweTxt,owe});
     });
   });
   /* ชิปก่อน แล้วป้ายยอดรวมของวันไปอยู่ชั้นนอกสุดถัดจากชิปทั้งหมด */
   const nChipIn=packLanes(chips.in),nChipOut=packLanes(chips.out);
-  const nLaneIn=nChipIn+packLanes(tots.in),nLaneOut=nChipOut+packLanes(tots.out);
-  tots.in.forEach(it=>it.lane+=nChipIn);tots.out.forEach(it=>it.lane+=nChipOut);
+  /* ป้ายยอดรวมฝั่งเงินออกที่มีบรรทัด "ค้าง" ใช้ความสูง 2 เลน — บรรทัดล่างจะได้ไม่ทับป้ายยอดรวมของวันข้างเคียงในเลนถัดไป */
+  const totRowOut=tots.out.some(it=>it.oweTxt)?2:1;
+  const nLaneIn=nChipIn+packLanes(tots.in),nLaneOut=nChipOut+packLanes(tots.out)*totRowOut;
+  tots.in.forEach(it=>it.lane+=nChipIn);tots.out.forEach(it=>it.lane=nChipOut+it.lane*totRowOut);
 
   const LANE0=TL.STEM_MIN+9;                     /* ระยะจากแกนถึงเลนแรก */
   const UP_H=LANE0+nLaneIn*TL.LANE+10;
@@ -5739,6 +5752,7 @@ function renderFlowTimeline(c,opts){
     chips[dir].forEach(it=>{g+=chip(it.e,it.x,laneY(dir,it.lane),dir);});
     tots[dir].forEach(it=>{
       g+=`<text class="ft" x="${it.x}" y="${laneY(dir,it.lane)+3.4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}">${totLabel(dir,it.t)}</text>`;
+      if(it.oweTxt)g+=`<text class="ft-owe" x="${it.x}" y="${laneY(dir,it.lane)+15.4}" text-anchor="middle" font-size="8.6" font-weight="700" fill="${it.owe>=0.005?'#c05621':'#2f855a'}">${it.oweTxt}</text>`;
     });
   });
 
@@ -5970,8 +5984,13 @@ function renderFlowTimeline(c,opts){
   /* ── สรุปจำนวนรายการที่ติ๊ก "จัดการแล้ว" — นับทุกรายการของงวด รวมที่ยังไม่ระบุวันที่/นอกช่วง ── */
   const ckAllEv=evPlanAll.filter(e=>CK_KIND[e.kind]);
   const ckDone=ckAllEv.filter(e=>e.dn).length;
+  /* รายจ่ายที่ยังไม่ติ๊กทั้งงวด — ขอบเขตเดียวกับตัวนับ (รวมที่ยังไม่ระบุวันที่/นอกช่วง/บัตรที่ยกไปงวดหน้า)
+     ผลรวมบรรทัด "ค้าง" ใต้ก้านสีแดงจึงอาจน้อยกว่านี้ได้ เพราะใต้ก้านนับเฉพาะรายการที่วาดบนแกน */
+  const oweEv=ckAllEv.filter(e=>e.dir==='out'&&!e.dn);
+  const oweAll=oweEv.reduce((a,e)=>a+e.v,0);
   const ckTag=ckAllEv.length
     ? ` <span class="flow-ck${ckDone===ckAllEv.length?' full':''}" title="ติ๊ก ☑ จัดการแล้ว ในตารางรายการ แล้วรายการนั้นจะถูกขีดฆ่าบนไทม์ไลน์">✅ จัดการแล้ว ${ckDone}/${ckAllEv.length}</span>`
+      +(oweEv.length?`<span class="flow-owe" title="รายจ่ายของงวดนี้ที่ยังไม่ได้ติ๊ก ☑ จัดการแล้ว (ยอดตามแผน) — นับทุกรายการของงวด รวมที่ยังไม่ระบุวันที่/นอกช่วง">⏳ ค้างจ่าย ${tlAmt(oweAll)} · ${oweEv.length} รายการ</span>`:'')
     : '';
 
   let unHtml='<div class="flow-un">';
@@ -6117,6 +6136,7 @@ function renderFlowTimeline(c,opts){
         ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
         ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
+        ${totRowOut>1?`<strong style="color:#c05621">⏳ ค้าง ฿…</strong> — บรรทัดใต้ยอดรวมเงินออกของแต่ละวัน: ยอดรายจ่ายวันนั้นที่<strong>ยังไม่ได้ติ๊ก ☑ จัดการแล้ว</strong> · <span style="color:#2f855a;font-weight:700">✓ ครบ</span> = ติ๊กครบทุกรายการของวันนั้นแล้ว${ccIn.length?' (ยอดบัตรงวดก่อน ↪︎ ติ๊กที่แถวของงวดต้นทาง จึงไม่นับในบรรทัดนี้)':''}<br>`:''}
         <strong style="color:#276749">▶ เส้นประเขียว</strong> — วันเงินเดือนออกของ<strong>งวดถัดไป</strong> คือเส้นแบ่งงวด แกนลากมาถึงตรงนี้เสมอเพื่อให้เห็นภาพครบทั้งงวด พื้นที่ขวาเส้นเป็นของงวดใหม่ (งบวันหยุดหยุดนับที่เส้นนี้)<br>
         <span style="color:#a0aec0">เส้นจำลองไม่กระทบตัวเลขจริงที่คำนวณไว้ · <strong>ไม่รวมบิลของงวดถัดไป</strong></span>
       </div>
@@ -6262,6 +6282,11 @@ function flowHover(evt){
         h+=`<div class="ftip-note">* รวมกับประกันสังคม/กองทุนฯ/ภาษี เป็นเงินออกวันนี้ทั้งหมด ${fmt(outSum+statSum)}</div>`;
       }
     }
+    /* ยอดที่ยังไม่ติ๊ก ☑ จัดการแล้ว — ตรงกับบรรทัด "ค้าง" ใต้ก้านสีแดงของวันนี้ */
+    const ckL=gd.out.filter(e=>CK_KIND[e.kind]&&!e.cin),oweL=ckL.filter(e=>!e.dn);
+    if(ckL.length)h+=oweL.length
+      ?`<div class="ftip-r ftip-owe"><span>⏳ ค้าง (ยังไม่ติ๊ก ${oweL.length}/${ckL.length} รายการ)</span><span>−${fmt(oweL.reduce((a,e)=>a+e.v,0))}</span></div>`
+      :`<div class="ftip-r ftip-owe ftip-owe-ok"><span>✓ ติ๊กจัดการแล้วครบทุกรายการ</span></div>`;
     actMovedIn.forEach(e=>{h+=`<div class="ftip-r ftip-act"><span>✍️ ${esc(e.n)} จ่ายจริงวันนี้ <span class="ftip-calc">แผน ${tlThDate(e.dt)} ${fmt(e.v)}</span></span><span class="ftip-out">−${fmt(e.va)}</span></div>`;});
     const net=tIn-tOut+adj+aDel;
     h+=`<div class="ftip-r ftip-net"><span>สุทธิวันนี้${bySlip?sTag:''}</span><span>${net<0?'−':'+'}${fmt(Math.abs(net))}</span></div>`;
