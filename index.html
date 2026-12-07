@@ -2592,7 +2592,12 @@ function bindDrag(listId,kind){
    ฟิลด์ ok ยังถูกอ่าน/เขียน/export ตามเดิม ข้อมูลเก่าจึงไม่หาย และเอาปุ่มกลับมาได้ทุกเมื่อ
    dirt* เหลือหน้าที่อัปเดตตัวเลขสรุป — ห้ามแตะ dn ซึ่งต้องคงอยู่แม้แก้ตัวเลข */
 function dirtA(id){updCkBars();}
-function dirtD(id){updPlan();updCkBars();}
+function dirtD(id){updPlan();updCkBars();actDiffRefresh('D',id);}
+/* ป้าย “เกินแผน/ต่ำกว่าแผน” ใต้รายการ — แก้ยอดตามแผนแล้วต้องคิดใหม่ด้วย ไม่ใช่เฉพาะตอนแก้ยอดจ่ายจริง */
+function actDiffRefresh(k,id){
+  const el=ge(`${ACT_PRE[k]}ad_${id}`);if(!el)return;
+  el.innerHTML=actDiffHtml(nf(ge(_CKV[k]+id)?.value),ge(`${ACT_PRE[k]}va_${id}`)?.value??'');
+}
 function dirtO(id){updCkBars();}
 
 /* ════════════════════════════════════════════════════
@@ -2648,7 +2653,9 @@ function actChg(k,id){
   const el=ge(`${ACT_PRE[k]}ad_${id}`);if(el)el.innerHTML=actDiffHtml(pl,it.va);
   /* ผลคำนวณเปิดอยู่ — วาดเส้นตามจริง/KPI ใหม่หลังหยุดพิมพ์ (ไม่เลื่อนจอ) */
   clearTimeout(_actSt);
-  if(ge('res')?.style.display==='block')_actSt=setTimeout(()=>doCalc(true),700);
+  /* ผูกกับเดือนที่พิมพ์อยู่ — สลับเดือนก่อนครบ 700 ms ต้องไม่ไปคำนวณ/บันทึกเดือนใหม่ (loadMonth ยกเลิกให้ด้วย) */
+  const ym0=ymk(CT);
+  if(ge('res')?.style.display==='block')_actSt=setTimeout(()=>{if(CT!==12&&ymk(CT)===ym0&&ge('res')?.style.display==='block')doCalc(true);},700);
 }
 function ckAll(k,on){_CKL[k]().forEach(x=>x.dn=!!on);if(k==='D')setStatDn(!!on,!!on);_CKR[k]();refreshFlowTL();ckAutoSave();}
 
@@ -2796,7 +2803,7 @@ function dirtP(id){
   const it=P.find(x=>x.id===id);
   if(it)[['pn_','name'],['pv_','amount'],['pnote_','note'],['pp_','pm'],['pdt_','dt']]
     .forEach(([pre,f])=>{const el=ge(pre+id);if(el)it[f]=el.value;});
-  formDirty=true;updPlan();updCkBars();
+  formDirty=true;updPlan();updCkBars();actDiffRefresh('P',id);
 }
 /* ป้ายสรุปงวด — ใช้ทั้งตอน render และตอนอัปเดตในที่ ข้อความจึงตรงกันเสมอ */
 function planLeftTxt(cur,tot){
@@ -3084,8 +3091,6 @@ function ccDueOf(dt){
   if(!(due>cut))nx();
   return`${y}-${p2(m)}-${p2(Math.min(due,dim(y,m)))}`;
 }
-/* วันที่รูด/จ่ายจริง → วันที่เงินออกจากบัญชี ของเหตุการณ์หนึ่ง (เฉพาะบัตรเครดิต) */
-const ccCashDt=(e,dt)=>(e.pm==='credit'&&ccOn())?ccDueOf(dt):dt;
 /* รายการบัตรเครดิตของงวด ym ที่ครบกำหนดชำระ "หลังวันเงินเดือนออกงวดถัดไป" = เงินยังไม่ออกในงวดนี้
    ยกไปออกในงวดถัดไป — ใช้ทั้งไทม์ไลน์ (กล่องกระทบยอด/รายการยกมา) และยอดยกไปของตารางสรุปรายปี
    ยอดจ่ายจริงมีผลเหมือนบนเส้นตามจริง: รายการที่กรอกยอดจริงไว้ใช้ยอดนั้นและวันที่จ่ายจริง */
@@ -3101,6 +3106,29 @@ function ccDeferredOf(ym,ctx){
     const due=ccDueOf(dt0);
     if(due>=lim){out.sum+=v;out.list.push({...e,v,dt:due,dt0,va:null,da:'',kind:'cc',src:ym});}
   });
+  return out;
+}
+
+/* รายการบัตรที่ยกไปของงวด ym (แคชในรอบเดียวกับสมุดบัญชี) */
+function ccDefList(ym){
+  const k='ccl:'+ym;
+  if(_ledC&&(k in _ledC))return _ledC[k];
+  const r=ccDeferredOf(ym);
+  if(_ledC)_ledC[k]=r;
+  return r;
+}
+/* บัตรของงวดก่อนๆ ที่ “ครบกำหนดในงวด ym” — เงินออกจากบัญชีจริงในงวดนี้
+   ไม่ใช่แค่งวดก่อนหน้างวดเดียว: ตัดรอบ 25 · ชำระวันที่ 5 → รูดวันที่ 28 ธ.ค. ครบกำหนด 5 ก.พ. = ยกไปสองงวด
+   เดิมหักออกในงวดถัดไปทันที ยอดยกไปของงวดกลางจึงต่ำไป และงวดถัดจากนั้นสูงไปเท่ากัน
+   ย้อนดู CC_BACK งวด — รายการที่ลงวันที่ล่วงหน้าไกล (เช่นเบี้ยประกันรายปีที่ตั้งไว้) ก็ยังถูกหักในงวดที่ครบกำหนด */
+const CC_BACK=12;
+function ccDueInOf(ym){
+  const out={sum:0,list:[]};
+  if(!ccOn())return out;
+  const a=payDate(ym),b=payDate(ymNext(ym));
+  for(let k=1;k<=CC_BACK;k++){
+    ccDefList(ymAdd(ym,-k)).list.forEach(e=>{if(e.dt>=a&&e.dt<b){out.sum+=e.v;out.list.push(e);}});
+  }
   return out;
 }
 
@@ -3133,7 +3161,7 @@ function monthLedger(ym){
     L={ym,rec,t,sm,av,thS,finS,finA,wkd,wkN,wkm,wdd,wdN,wdm,bud,
        lft:finA-bud,               /* เหลือหลังหักงบ ตามจริง (สลิป + ยอดจ่ายจริง) */
        planLft:t.final-bud,        /* เหลือหลังหักงบ ตามแผน (ยอดคำนวณล้วน) */
-       ccD:ccDeferredOf(ym).sum};  /* บัตรเครดิตที่ยกไปออกงวดถัดไป */
+       ccD:ccDefList(ym).sum};     /* บัตรเครดิตที่ยกไปออกงวดหลังจากนี้ */
   }
   if(_ledC)_ledC[ym]=L;
   return L;
@@ -3159,7 +3187,7 @@ function closingOf(ym,depth){
   const L=monthLedger(ym);
   const o=openingOf(ym,depth);
   if(!L)return{v:o.v,o,L:null,ccIn:0};
-  const ccIn=ccOn()?(monthLedger(ymAdd(ym,-1))?.ccD||0):0;
+  const ccIn=ccOn()?ccDueInOf(ym).sum:0;   /* บัตรของงวดก่อนๆ ที่ครบกำหนดจ่ายในงวดนี้ */
   return{v:o.v+L.lft+L.ccD-ccIn,o,L,ccIn};
 }
 /* ตาราง "ที่มาของยอดคำนวณ" ของสลิปเงินเดือน + เงินที่เข้า/หักวันอื่น + จุดที่มักไม่ตรงกับสลิป */
@@ -3609,8 +3637,9 @@ function loadMonth(mi){
   /* ยกเลิก autosave ที่ตั้งค้างไว้จากเดือนก่อน (ckAutoSave หน่วง 800 ms)
      ถ้าปล่อยไว้ มันจะยิง saveM() หลัง CT เปลี่ยนแล้ว = บันทึก "เดือนใหม่" แทนเดือนที่แก้
      ซึ่งเขียน record ให้เดือนเปล่าที่ผู้ใช้แค่คลิกผ่าน (จุดบนแท็บติด + ถูก sync ขึ้น cloud)
-     ส่วนเดือนที่แก้จริงไม่ต้องห่วง — switchTab() เรียก saveM() ให้ก่อนหน้านี้แล้ว */
-  clearTimeout(_ckSt);
+     ส่วนเดือนที่แก้จริงไม่ต้องห่วง — switchTab() เรียก saveM() ให้ก่อนหน้านี้แล้ว
+     _actSt (วาดใหม่หลังพิมพ์ยอดจ่ายจริง) ก็เช่นกัน — doCalc() ลงท้ายด้วย saveM() */
+  clearTimeout(_ckSt);clearTimeout(_actSt);
   const ym=ymk(mi);sv('fPrd',ym);buildOT();
   if(_blankYm&&_blankYm!==ym)_blankYm=null;   /* ย้ายเดือนแล้ว — สถานะ "เพิ่งล้าง" หมดอายุ */
   sortResetAll();                            /* ลำดับเดิมของเดือนก่อนใช้กับเดือนนี้ไม่ได้ */
@@ -3758,7 +3787,7 @@ function recHasData(rec){
 function recHasUserData(rec){
   if(!rec||typeof rec!=='object')return false;
   /* ยอดตามสลิปจริงก็คือสิ่งที่ผู้ใช้กรอกเอง — ลอกทั้งปีต้องไม่ทับ */
-  return nf(rec.sso)>0||nf(rec.pvd)>0||slipHas(rec.slip)||slipHas(rec.slipB)||recHasEntries(rec);
+  return nf(rec.sso)>0||nf(rec.pvd)>0||slipHas(rec.slip)||slipHas(rec.slipB)||slipHas(rec.ob)||recHasEntries(rec);
 }
 
 /* clone รายการ — ล้างสถานะยืนยัน/checkpoint เสมอ (เป็นของเดือนนั้นๆ ไม่ใช่ของต้นแบบ)
@@ -4764,6 +4793,8 @@ function buildCopyRec(src,mi,srcYm,keepAmt){
     /* สลิปจริงเป็นของเดือนนั้นๆ — ไม่ลอกจากต้นแบบ แต่ถ้าเดือนปลายทางกรอกไว้แล้วต้องเก็บไว้ */
     slip:(dst&&slipHas(dst.slip))?dst.slip:'',
     slipB:(dst&&slipHas(dst.slipB))?dst.slipB:'',
+    /* ยอดยกมาต้นงวดที่กรอกเอง = ยอดในบัญชีจริงของเดือนนั้น — ไม่ลอกจากต้นแบบ และห้ามหายเมื่อลอกทับ */
+    ob:(dst&&slipHas(dst.ob))?dst.ob:'',
     a:anc((src.a||defA()).filter(x=>x.id!==BONUS_ID),true),
     d:anc((src.d||defD()).filter(x=>x.id!==BONUS_TAX_ID),true),
     i:anc(src.i||defI(),false),
@@ -5521,7 +5552,7 @@ function renderFlowTimeline(c,opts){
   const evPlanAll=dated.concat(undated);
   /* ── 💳 บัตรเครดิตตามวันครบกำหนดชำระ (เมื่อตั้งวันตัดรอบ + วันชำระไว้) ──
      รายการที่รูดบัตร → ย้ายไปวันที่เงินออกจากบัญชีจริง · ครบกำหนดหลังงวดนี้ = ยกไปงวดหน้า (ccDef)
-     ยอดบัตรของงวดก่อนที่มาครบกำหนดงวดนี้ = ccIn · กติกาเดียวกับ ccDeferredOf() ที่ตารางสรุปรายปีใช้ */
+     ยอดบัตรของงวดก่อนๆ ที่มาครบกำหนดงวดนี้ = ccIn · กติกาเดียวกับ ccDueInOf() ที่ตารางสรุปรายปีใช้ */
   const ccMode=ccOn();
   let ccDef=[],ccIn=[];
   if(ccMode){
@@ -5532,7 +5563,7 @@ function renderFlowTimeline(c,opts){
       const ne={...e,dt0,dt:ccDueOf(dt0),da:''};
       (ne.dt>=lim?ccDef:keepD).push(ne);
     });
-    ccIn=ccDeferredOf(ymAdd(c.ym,-1)).list.map(e=>({...e,n:`↪︎ ${e.n} (บัตรงวดก่อน)`,dn:false}));
+    ccIn=ledBatch(()=>ccDueInOf(c.ym)).list.map(e=>({...e,n:`↪︎ ${e.n} (บัตรงวด ${ymLabel(e.src)})`,dn:false}));
     dated=keepD.concat(ccIn);undated=keepU;
     dated.sort((a,b)=>a.dt<b.dt?-1:a.dt>b.dt?1:b.v-a.v);
   }
@@ -6297,7 +6328,7 @@ function resetM(){
   if(formDirty)saveM();          /* สรุปที่โชว์ต้องตรงกับของที่จะถูกลบจริง */
   const ym=ymk(CT),rec=DB[ym];
   ge('rmHead').innerHTML=`ล้างข้อมูล ${ymFull(ym)}`;
-  if(!recHasData(rec)&&!slipHas(rec&&rec.slip)&&!slipHas(rec&&rec.slipB)){
+  if(!recHasData(rec)&&!slipHas(rec&&rec.slip)&&!slipHas(rec&&rec.slipB)&&!slipHas(rec&&rec.ob)){
     ge('rmBody').innerHTML='<div style="font-weight:700;color:#718096">เดือนนี้ยังไม่มีข้อมูลที่กรอกไว้ — ล้างได้แต่ไม่มีอะไรหาย</div>';
   }else{
     const cnt=(k,fld)=>((rec[k]||[]).filter(x=>x&&nf(x[fld])>0)).length;
@@ -6306,6 +6337,7 @@ function resetM(){
     if(nf(rec.base)>0)bits.push(`เงินเดือนฐาน ${fmt(nf(rec.base))}`);
     if(slipHas(rec.slip))bits.push(`ยอดตามสลิปเงินเดือน ${fmt(nf(rec.slip))}`);
     if(slipHas(rec.slipB))bits.push(`ยอดตามสลิปโบนัส ${fmt(nf(rec.slipB))}`);
+    if(slipHas(rec.ob))bits.push(`ยอดยกมาต้นงวดที่กรอกเอง ${fmt(nf(rec.ob))}`);
     [['a','v','ค่าเพิ่มเติม'],['o','v','รายได้อื่นๆ'],['d','v','รายการหัก'],['i','v','แบ่งเงินลงทุน'],['p','amount','แผนผ่อน & ประกัน']]
       .forEach(([k,f,label])=>{const n=cnt(k,f);if(n)bits.push(`${label} ${n} รายการ`);});
     if(otMin>0)bits.push(`OT รวม ${(otMin/60).toFixed(2)} ชม.`);
@@ -6322,6 +6354,7 @@ function doResetM(){
   ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));
   setStatDn(false,false);
   _wkb=_wkbDef;
+  _ob='';clearTimeout(_actSt);      /* ยอดยกมาที่กรอกเองเป็นของเดือนนี้ — ล้างไปด้วย ไม่งั้นคำนวณครั้งถัดไปเขียนกลับเข้า record */
   ge('otBody').innerHTML='';ge('res').style.display='none';
   const _tl=ge('flowTL');if(_tl)_tl.innerHTML='';
   delete DB[ym];
@@ -6764,8 +6797,14 @@ function doImport(input){
       }
       const cnt=Object.keys(tmp).length;if(!cnt)throw new Error('ไม่พบข้อมูลในไฟล์');
       Object.keys(tmp).forEach(ym=>normDays(tmp[ym]));
-      if(tmpCfg)Object.keys(tmp).forEach(ym=>{tmp[ym].cfg={...tmpCfg};});   /* adoptCfg() หยิบจากเดือนล่าสุด */
+      if(tmpCfg)Object.keys(tmp).forEach(ym=>{tmp[ym].cfg={...tmpCfg};});
       Object.assign(DB,tmp);
+      /* ค่าตั้งในไฟล์ (เงินสำรอง · งบวันธรรมดา · บัตรเครดิต) ต้องมีผลจริง — adoptCfg() หยิบจากเดือนล่าสุดใน DB
+         ซึ่งอาจเป็นเดือนที่ไม่อยู่ในไฟล์ (เช่นมีปีถัดไปอยู่แล้ว) จึงประทับให้เดือนอื่นที่ค่ายังต่างด้วย แล้วซิงค์ไปพร้อมกัน */
+      const cfgExtra=[];
+      if(tmpCfg)Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&DB[m]&&!tmp[m]).forEach(m=>{
+        if(stableStr(cfgPick(DB[m].cfg))!==stableStr(tmpCfg)){DB[m].cfg={...tmpCfg};cfgExtra.push(m);}
+      });
       if(Object.keys(tmpTax).length){
         Object.assign(TAXSET,tmpTax);lsSet(SKT,JSON.stringify(TAXSET));
         Object.keys(tmpTax).forEach(y=>{if(fbDb)taxPendSet(y,true);});   /* taxPendFlush() ด้านล่างพาขึ้น cloud ไปด้วย */
@@ -6789,7 +6828,7 @@ function doImport(input){
         }else{
           /* เขียนเฉพาะเดือนที่อยู่ในไฟล์ ทีละเดือนผ่านคิวเดียวกับการบันทึกปกติ — เดิมใช้ .set() แทนที่ทั้ง document
              ซึ่งเอาทุกเดือนในเครื่องนี้ (ที่อาจเก่ากว่า cloud) ไปทับของเครื่องอื่นด้วย */
-          syncMonths(Object.keys(tmp).sort(),'import').then(fail=>{
+          syncMonths(Object.keys(tmp).concat(cfgExtra).sort(),'import').then(fail=>{
             taxPendFlush();
             if(!fail)setBadge(fbTs(),'fb');
             toast(fail?`⚠️ Import ลงเครื่องแล้ว แต่ซิงค์ขึ้น cloud ไม่สำเร็จ ${fail} เดือน — เช็คการเชื่อมต่อแล้วสั่งซ้ำ`
