@@ -71,6 +71,14 @@ input:focus,select:focus{outline:none;border-color:#4299e1;background:white}
 /* ── Checkpoint: ติ๊กเมื่อ "จัดการรายการนี้จริงแล้ว" — ตัวติดตามเดียวของแถว ── */
 .ckpt{width:17px;height:17px;cursor:pointer;accent-color:#38a169;margin:0;justify-self:center;flex-shrink:0}
 .dr.done,.ir.done{opacity:.72}
+/* ✍️ ยอดจ่ายจริง — แถวย่อยใต้รายการ โผล่เมื่อ ☑ จัดการแล้ว */
+.act-row{grid-column:1/-1;display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0 1px 40px;font-size:.74rem;color:#4a5568}
+.dr.done>.act-row,.pl.done>.act-row{display:flex}
+.act-row .act-lbl{font-weight:700;color:#2c5282}
+.act-row .act-v{width:110px;flex:0 0 110px;text-align:right;font-size:.78rem;padding:3px 6px;border:1px solid #90cdf4;border-radius:4px;background:#fff}
+.act-row .act-d{flex:0 0 132px;width:132px;font-size:.74rem;padding:2px 4px;border:1px solid #cbd5e0;border-radius:4px;background:#fff}
+.act-diff.over{color:#c53030;font-weight:700}.act-diff.under{color:#276749;font-weight:700}.act-diff.even{color:#718096}
+@media(max-width:500px){.act-row{padding-left:4px}.act-row .act-v{width:96px;flex-basis:96px}}
 .dr.done input[type=text],.ir.done input[type=text]{text-decoration:line-through;color:#718096}
 .ckbar{background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin-bottom:10px}
 .ckbar:empty{display:none}
@@ -252,10 +260,11 @@ table.stbl tr.stot td{background:#2d3748;color:white;border-color:#4a5568;font-w
 .sdw{color:#805ad5;font-weight:600}
 .sdp{color:#434190;font-weight:600}
 /* ตารางสรุปรายเดือน — หัวกลุ่ม + เส้นแบ่งกลุ่ม ให้อ่านลำดับการคิดจากซ้ายไปขวาได้ */
-table.stbl.sum-tbl{min-width:1500px}
+table.stbl.sum-tbl{min-width:1720px}
+table.stbl.sum-tbl td.sbal{background:#f0fdfa;color:#234e52;font-weight:700}
 table.stbl.sum-tbl tr.sgrp th{font-size:.72rem;letter-spacing:.02em;border-bottom:1px solid #4a5568}
 table.stbl.sum-tbl th.sg-inc{background:#2c5282}table.stbl.sum-tbl th.sg-stat{background:#9b2c2c}
-table.stbl.sum-tbl th.sg-th{background:#276749}table.stbl.sum-tbl th.sg-out{background:#553c9a}table.stbl.sum-tbl th.sg-left{background:#2a4365}
+table.stbl.sum-tbl th.sg-th{background:#276749}table.stbl.sum-tbl th.sg-out{background:#553c9a}table.stbl.sum-tbl th.sg-left{background:#2a4365}table.stbl.sum-tbl th.sg-bal{background:#285e61}
 table.stbl.sum-tbl .gs{border-left:2px solid #a0aec0}
 table.stbl.sum-tbl th.gs{border-left-color:#718096}
 .sdb{color:#b7791f;font-weight:600}.sdt{font-weight:700;color:#2d3748}
@@ -269,6 +278,21 @@ table.stbl.sum-tbl tr.stot td:first-child{background:#2d3748}
 .nd{color:#a0aec0;font-style:italic;text-align:center!important}
 .stbl-note{margin-top:10px;padding:9px 11px;background:#f7fafc;border-left:3px solid #cbd5e0;border-radius:0 5px 5px 0;font-size:.72rem;line-height:1.75;color:#4a5568}
 .stbl-note strong{color:#2d3748}
+.yr-an-box{margin-top:8px}
+.yr-an-box h3{font-size:.84rem;color:#2d3748;margin-bottom:4px}
+.yr-svg{width:100%;height:auto;display:block}
+.yr-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.7rem;color:#4a5568;margin:2px 0 4px}
+.yr-lg .yl-i{display:inline-flex;align-items:center;gap:5px}
+.yr-lg i{display:inline-block;width:12px;height:10px;border-radius:2px}
+.yr-lg i.ln{width:18px;height:0;border-top:2.5px solid;border-radius:0;background:none}
+.yr-an-note{font-size:.7rem;color:#718096;margin-top:4px;line-height:1.5}
+table.stbl.yr-var-tbl{min-width:520px}
+table.stbl.fc-tbl{min-width:960px}
+table.stbl.fc-tbl .gs{border-left:2px solid #a0aec0}
+td.sbal{background:#f0fdfa;color:#234e52;font-weight:700}
+.fc-src{font-size:.68rem;border-radius:9px;padding:1px 7px;white-space:nowrap}.fc-src.rec{background:#ebf8ff;color:#2b6cb0}.fc-src.proj{background:#e6fffa;color:#234e52}
+td.fc-rng{color:#4a5568;white-space:nowrap}
+td.fc-notes{text-align:left!important;font-size:.68rem;color:#4a5568;min-width:190px;white-space:normal!important;line-height:1.45}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 @media(max-width:700px){.cg{grid-template-columns:1fr}}
 .cbx{background:white;border-radius:10px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
@@ -393,6 +417,8 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 @media(max-width:700px){.ded-charts-wrap{grid-template-columns:1fr}}
 @media print{
   header,.ynav,.tabs,.toast,.modal-overlay,.pdfbtn,.prbtn{display:none!important}
+  /* ปุ่มลอย (เครื่องคิดเลข · ผู้ช่วย AI) ไม่ต้องติดไปบนกระดาษ — เดิมพิมพ์ทับเนื้อหามุมล่างทุกหน้า */
+  #calc-fab,#calc-panel,#ai-fab,#ai-panel{display:none!important}
   #mv{display:none!important}
   #sv{display:block!important}
   .wrap{padding:4px;max-width:100%}
@@ -402,7 +428,16 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
   .stw{overflow-x:visible!important}
   table.stbl{min-width:0!important;font-size:.62rem}
   table.stbl th,table.stbl td{padding:4px 3px}
+  /* 22 คอลัมน์ — ย่ออีกขั้นให้พอดีหน้ากระดาษ */
+  table.stbl.sum-tbl{font-size:.5rem}
+  table.stbl.sum-tbl th,table.stbl.sum-tbl td{padding:3px 1.5px}
+  .yr-an-btn{display:none!important}
+  table.stbl.fc-tbl{font-size:.55rem}
+  /* หน้าสรุปรายปีพิมพ์แนวนอน — ตาราง 22 คอลัมน์กว้างเกิน A4 แนวตั้ง
+     ตั้งที่ body ทั้งก้อน (ตั้งที่ #sv จะเกิดหน้าเปล่าคั่นก่อนหน้าแรก) · พิมพ์จากหน้าเดือน (print-monthly) ยังเป็นแนวตั้งตามเดิม */
+  body:not(.print-monthly){page:yrsum}
 }
+@page yrsum{size:A4 landscape;margin:8mm}
 @media print{
   body.print-monthly #mv{display:block!important}
   body.print-monthly #sv{display:none!important}
@@ -521,6 +556,24 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .flow-ctl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.78rem;font-weight:700;color:#553c9a;background:#faf5ff;border:1px solid #e9d8fd;border-radius:8px;padding:8px 12px;margin-bottom:6px}
 .flow-ctl input,.flow-ctl .fx-wkb{width:96px;padding:4px 7px;border:1px solid #d6bcfa;border-radius:6px;font-size:.8rem;text-align:right;background:#fff}
 .flow-ctl-sum{font-weight:600;color:#718096;font-size:.74rem}
+.flow-ctl2{color:#2c5282;background:#f7fafc;border-color:#e2e8f0;gap:6px 16px}
+.flow-ctl2 .fc-it{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.flow-ctl2 .fc-sub{font-weight:600;color:#718096;font-size:.7rem}
+.flow-ctl2 .fx-ob{width:150px}
+.flow-ctl2 .fx-day{width:48px;text-align:center}
+.flow-ctl2 input{border-color:#cbd5e0}
+/* KPI ของงวด — การ์ดเล็กเรียงแถว ห่อบรรทัดเองบนจอแคบ */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:2px 0 8px}
+.kpi{border:1px solid #e2e8f0;border-left:4px solid #a0aec0;border-radius:8px;padding:6px 9px;background:#fff;min-width:0}
+.kpi.good{border-left-color:#38a169;background:#f0fff4}.kpi.warn{border-left-color:#d69e2e;background:#fffff0}.kpi.bad{border-left-color:#e53e3e;background:#fff5f5}
+.kpi-l{font-size:.68rem;font-weight:700;color:#4a5568}
+.kpi-v{font-size:1.02rem;font-weight:800;color:#2d3748;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.good .kpi-v{color:#276749}.kpi.warn .kpi-v{color:#975a16}.kpi.bad .kpi-v{color:#c53030}
+.kpi-s{font-size:.64rem;color:#718096;line-height:1.3}
+.ftip-act{font-size:.66rem;color:#fbd38d;padding-left:10px;white-space:normal;align-items:flex-start}
+.ftip-bal.ftip-low>span:last-child{color:#feb2b2}
+.ftip-note.ftip-warn{color:#feb2b2;font-style:normal;font-weight:700}
+.flow-un-tot.flow-close-tot{color:#2c5282;border-top-color:#90cdf4;background:#ebf8ff}
 .wkb-skip{color:#a0aec0;font-weight:600}
 .wkb-full{display:block;margin-top:3px;color:#805ad5;font-weight:600;font-size:.72rem}
 .wkb-full strong{color:#6b46c1}
@@ -959,16 +1012,17 @@ input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;pad
   </div>
   <button class="pdfbtn" onclick="window.print()">🖨️ Export รายงาน PDF</button>
   <div class="card">
-    <div class="ch cpu">📋 ตารางสรุปรายเดือน <span class="ch-sub">อ่านจากซ้ายไปขวาได้ครบทุกขั้น · ใช้ยอดตามสลิปเมื่อกรอกไว้ · รวมงบใช้จ่ายวันหยุด</span></div>
+    <div class="ch cpu">📋 ตารางสรุปรายเดือน <span class="ch-sub">อ่านจากซ้ายไปขวาได้ครบทุกขั้น · ใช้ยอดตามสลิป/ยอดจ่ายจริงเมื่อกรอกไว้ · รวมงบใช้จ่ายรายวัน · ต่อยอดเงินในบัญชี</span></div>
     <div class="cb"><div class="stw">
       <table class="stbl sum-tbl">
         <thead>
-          <tr class="sgrp"><th rowspan="2">เดือน</th><th colspan="6" class="sg-inc">① รายได้</th><th colspan="3" class="sg-stat">② หักตามกฎหมาย</th><th colspan="3" class="sg-th">③ รายได้รับจริง</th><th colspan="3" class="sg-out">④ จ่ายออก</th><th colspan="3" class="sg-left">⑤ คงเหลือ</th></tr>
+          <tr class="sgrp"><th rowspan="2">เดือน</th><th colspan="6" class="sg-inc">① รายได้</th><th colspan="3" class="sg-stat">② หักตามกฎหมาย</th><th colspan="3" class="sg-th">③ รายได้รับจริง</th><th colspan="4" class="sg-out">④ จ่ายออก</th><th colspan="3" class="sg-left">⑤ คงเหลือ</th><th colspan="2" class="sg-bal">⑥ ยอดเงินในบัญชี</th></tr>
           <tr><th class="gs">เงินเดือนฐาน</th><th>OT รวม</th><th>ค่าเพิ่มเติม</th><th>โบนัส</th><th>รายได้อื่นๆ</th><th>= รายได้รวม</th>
             <th class="gs">ประกันสังคม</th><th>กองทุนฯ</th><th>ภาษี</th>
             <th class="gs">คำนวณ</th><th>ส่วนต่างสลิป</th><th>= ตามสลิป</th>
-            <th class="gs">รายการหักอื่น</th><th>ผ่อน/ประกัน</th><th>แบ่งลงทุน</th>
-            <th class="gs">= ใช้จริง</th><th>งบวันหยุด</th><th>= เหลือหลังหักงบ</th></tr>
+            <th class="gs">รายการหักอื่น</th><th>ผ่อน/ประกัน</th><th>แบ่งลงทุน</th><th>± จ่ายจริงต่างแผน</th>
+            <th class="gs">= ใช้จริง</th><th>งบรายวัน</th><th>= เหลือหลังหักงบ</th>
+            <th class="gs">ยอดยกมา</th><th>= ยอดยกไป</th></tr>
         </thead>
         <tbody id="sBody"></tbody>
       </table>
@@ -980,11 +1034,21 @@ input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;pad
       • <strong>ส่วนต่างสลิป</strong> = ยอดตามสลิป − ยอดคำนวณ ของสลิปที่กรอกไว้ (💵 สลิปเงินเดือน + 🎁 สลิปโบนัส · เอาเมาส์ชี้เพื่อดูแยกใบ) · สลิปใบไหนยังไม่กรอก ใช้ยอดคำนวณไปก่อน (ส่วนต่าง 0) · <span style="color:#a0aec0">—</span> = เดือนนั้นยังไม่ได้กรอกสลิปเลย<br>
       • <strong>= ตามสลิป</strong> = คำนวณ + ส่วนต่างสลิป → เป็นฐานของ <strong>⑤ คงเหลือ</strong> ทุกช่อง (เดือนที่ไม่ได้กรอกสลิป = ยอดคำนวณ)<br>
       • <strong>④ รายการหักอื่น</strong> = รายการหักทั้งหมดที่ไม่ใช่ภาษี (คงที่ + ผันแปร) · <strong>ผ่อน/ประกัน</strong> = ค่าผ่อน + เงินที่กันไว้จ่ายประกัน · <strong>แบ่งลงทุน</strong> แบบ % คิดจากยอดคำนวณ ตามหน้าคำนวณรายเดือน<br>
-      • <strong>= ใช้จริง</strong> = ตามสลิป − รายการหักอื่น − ผ่อน/ประกัน − แบ่งลงทุน · เดือนที่ไม่ได้กรอกสลิป = “เงินคงเหลือใช้จริง” ในกล่อง “สรุปเงิน” · เอาเมาส์ชี้ช่องผ่อน/ประกันเพื่อดู Free Cash Flow<br>
-      • <strong>งบวันหยุด</strong> = งบต่อวัน × เสาร์–อาทิตย์ของงวดนั้น นับตั้งแต่<strong>วันเงินเดือนออก</strong>ถึงก่อนวันเงินเดือนออกของงวดถัดไป (นิยามเดียวกับเส้นจำลองบนไทม์ไลน์) · <strong>= เหลือหลังหักงบ</strong> = ใช้จริง − งบวันหยุด<br>
-      • เทียบกับไทม์ไลน์ได้ที่กล่อง <strong>🧾 กระทบยอดกับกล่อง “สรุปเงิน”</strong> ใต้กราฟ ซึ่งไล่ยอดจนถึง <strong>“= เงินคงเหลือใช้จริง”</strong> และ <strong>“= เหลือหลังหักงบวันหยุด”</strong> ตรงกับสองคอลัมน์นี้เสมอ (เดือนที่กรอกสลิปมีบรรทัด “ตามสลิป” ต่อท้าย)<br>
+      • <strong>± จ่ายจริงต่างแผน</strong> = ยอดจ่ายจริง − ยอดแผน ของรายการหัก/ผ่อนที่ติ๊ก ☑ แล้วกรอกยอดจ่ายจริงไว้ (บวก = จ่ายเกินแผน · เอาเมาส์ชี้เพื่อดูแยกรายการ) · <span style="color:#a0aec0">—</span> = ยังไม่ได้กรอกยอดจ่ายจริงเลย<br>
+      • <strong>= ใช้จริง</strong> = ตามสลิป − รายการหักอื่น − ผ่อน/ประกัน − แบ่งลงทุน − ส่วนต่างจ่ายจริง · เดือนที่ไม่ได้กรอกสลิป/ยอดจริง = “เงินคงเหลือใช้จริง” ในกล่อง “สรุปเงิน” · เอาเมาส์ชี้ช่องผ่อน/ประกันเพื่อดู Free Cash Flow<br>
+      • <strong>งบรายวัน</strong> = งบวันหยุด × เสาร์–อาทิตย์ + งบวันธรรมดา × จันทร์–ศุกร์ ของงวดนั้น นับตั้งแต่<strong>วันเงินเดือนออก</strong>ถึงก่อนวันเงินเดือนออกของงวดถัดไป (นิยามเดียวกับเส้นจำลองบนไทม์ไลน์) · <strong>= เหลือหลังหักงบ</strong> = ใช้จริง − งบรายวัน<br>
+      • <strong>⑥ ยอดยกมา</strong> = ยอดเงินในบัญชีต้นงวด: กรอกเองในการ์ดไทม์ไลน์ หรือยกมาอัตโนมัติจากยอดยกไปของเดือนก่อน (เดือนก่อนไม่มีข้อมูล = เริ่มที่ 0) · <strong>= ยอดยกไป</strong> = ยอดยกมา + เหลือหลังหักงบ ± จังหวะบัตรเครดิต (เมื่อตั้งวันตัดรอบ/ชำระ) · <span style="color:#c53030">สีแดง ⚠️</span> = ต่ำกว่าเงินสำรองขั้นต่ำ<br>
+      • เทียบกับไทม์ไลน์ได้ที่กล่อง <strong>🧾 กระทบยอดกับกล่อง “สรุปเงิน”</strong> ใต้กราฟ ซึ่งไล่ยอดจนถึง <strong>“= เงินคงเหลือใช้จริง”</strong> · <strong>“= เหลือหลังหักงบ…”</strong> และ <strong>“= 🏦 ยอดยกไปงวดถัดไป”</strong> ตรงกับคอลัมน์ ใช้จริง · เหลือหลังหักงบ · ยอดยกไป เสมอ (เดือนที่กรอกสลิป/ยอดจ่ายจริงมีบรรทัด “ตามสลิป/ตามจริง” ต่อท้าย)<br>
       • ป้าย <strong>“คงเหลือ / ตามงบ / ตามสลิป”</strong> ที่ปลายเส้นบนกราฟ นับเฉพาะรายการที่ระบุวันที่ไว้ในช่วงที่วาด — ถ้ามีรายการไม่ระบุวันที่/วันที่นอกช่วง กราฟจะบอกยอดส่วนที่ยังไม่รวมไว้ใต้ป้ายปลายเส้น
     </div></div>
+  </div>
+  <div class="card">
+    <div class="ch cgr">📊 ตัวชี้วัด (KPI) · แผน vs จริง · แนวโน้ม <span class="ch-sub">ตัวเลขชุดเดียวกับตารางด้านบน — ตามจริง = สลิป + ยอดจ่ายจริง</span></div>
+    <div class="cb"><div id="yrKpi"></div><div id="yrPva"></div></div>
+  </div>
+  <div class="card">
+    <div class="ch cte">🔮 คาดการณ์กระแสเงินล่วงหน้า <span class="ch-sub">รายการประจำ · งวดผ่อนที่เหลือ · เดือนโบนัส · รายการรายปี · ช่วงดี/ปกติ/แย่ จากประวัติ 3–6 เดือน</span></div>
+    <div class="cb"><div id="yrFc"></div></div>
   </div>
   <div class="card">
     <div class="ch cor">🧾 เทียบสลิปเงินเดือนจริง ทั้งปี <span class="ch-sub">สรุปแยก สลิปเงินเดือน (วันที่ 5) · สลิปโบนัส (วันที่ 15)</span></div>
@@ -2325,7 +2389,7 @@ function rA(){
   updCkBars();
 }
 function rD(){
-  D.forEach(d=>{const nEl=ge(`dn_${d.id}`);const vEl=ge(`dv_${d.id}`);const pEl=ge(`dp_${d.id}`);const tEl=ge(`ddt_${d.id}`);const cEl=ge(`dc_${d.id}`);if(nEl)d.n=nEl.value;if(vEl)d.v=vEl.value;if(pEl)d.pm=pEl.value;if(tEl)d.dt=tEl.value;if(cEl)d.ct=cEl.value;});
+  D.forEach(d=>{const nEl=ge(`dn_${d.id}`);const vEl=ge(`dv_${d.id}`);const pEl=ge(`dp_${d.id}`);const tEl=ge(`ddt_${d.id}`);const cEl=ge(`dc_${d.id}`);if(nEl)d.n=nEl.value;if(vEl)d.v=vEl.value;if(pEl)d.pm=pEl.value;if(tEl)d.dt=tEl.value;if(cEl)d.ct=cEl.value;actPull('D',d);});
   if(!D.length){ge('dList').innerHTML='<div class="empty-hint">ยังไม่มีรายการหัก<br>กด ＋ เพิ่มรายการหัก ด้านล่าง</div>';updPaySummary();updCkBars();return;}
   ge('dList').innerHTML=D.map(d=>{
     const isBTax=d.id===BONUS_TAX_ID;
@@ -2348,6 +2412,7 @@ function rD(){
         ?`<button class="fwdbtn" disabled title="ภาษีโบนัส — มีเฉพาะเดือนโบนัส ส่งต่อไม่ได้">📤</button>`
         :`<button class="fwdbtn" onclick="openRowFwd('d','${d.id}')" title="ส่งรายการนี้ไปเดือนถัดๆ ไป">📤</button>`}
       <button class="delbtn" onclick="delD('${d.id}')">✕</button>
+      ${isTaxRow(d)?'':actRowHtml('D',d,nf(d.v))}
     </div>`;
   }).join('');
   bindDrag('dList','d');
@@ -2406,6 +2471,7 @@ function rP(){
      ['py_','type'],['pnote_','note'],['pp_','pm'],['pdt_','dt']].forEach(([pre,f])=>{
       const el=ge(pre+x.id);if(el)x[f]=el.value;
     });
+    actPull('P',x);
   });
   const box=ge('pList');if(!box)return;
   if(!P.length){
@@ -2442,6 +2508,7 @@ function rP(){
         <input type="text" class="pl-note" id="pnote_${x.id}" value="${esc(x.note||'')}" placeholder="โน้ต เช่น หักอัตโนมัติ" oninput="dirtP('${x.id}')">
       </div>
       <div class="pl-row3">${prog}</div>
+      ${actRowHtml('P',x,planAmt(x))}
     </div>`;
   }).join('');
   bindDrag('pList','p');
@@ -2544,6 +2611,37 @@ function tgCk(k,id,on){
   const row=ge(_CKROW[k]+id);if(row)row.classList.toggle('done',it.dn);
   updCkBars();refreshFlowTL();ckAutoSave();
 }
+/* ── ✍️ ยอด/วันที่จ่ายจริง — โผล่ใต้แถวเมื่อ ☑ จัดการแล้ว (CSS: .done>.act-row) ──
+   ว่าง = จ่ายตามแผน · กรอกแล้ว = ใช้ยอดนี้บนเส้น "ตามจริง" ของไทม์ไลน์ และคอลัมน์ "จ่ายจริงต่างแผน" ในสรุปรายปี
+   ยอดแผนเดิมไม่ถูกแตะ — กล่องสรุปเงินยังเป็นตัวเลขตามแผนเสมอ จึงเห็นส่วนต่างได้ตลอด */
+const ACT_PRE={D:'d',P:'p'};
+function actDiffHtml(pl,va){
+  if(!slipHas(va))return`<span class="act-diff even">ว่าง = ตามแผน ${fmt(pl)}</span>`;
+  const d=nf(va)-pl;
+  if(Math.abs(d)<0.005)return`<span class="act-diff even">✓ ตรงแผน</span>`;
+  return d>0?`<span class="act-diff over">🔺 เกินแผน ${fmt(d)}</span>`:`<span class="act-diff under">🔻 ต่ำกว่าแผน ${fmt(-d)}</span>`;
+}
+function actRowHtml(k,x,pl){
+  const p=ACT_PRE[k],id=x.id;
+  return`<div class="act-row" id="${p}act_${id}"><span class="act-lbl">✍️ จ่ายจริง</span>`
+    +`<input type="number" class="act-v" id="${p}va_${id}" value="${esc(x.va||'')}" placeholder="= ตามแผน" min="0" step="0.01" oninput="actChg('${k}','${id}')" title="ยอดที่จ่ายไปจริง — ว่างไว้ = เท่ากับแผน">`
+    +`<input type="date" class="dtin act-d" id="${p}da_${id}" value="${esc(x.da||'')}" onchange="actChg('${k}','${id}')" title="วันที่จ่ายจริง — ว่างไว้ = วันที่ตามแผน">`
+    +`<span id="${p}ad_${id}">${actDiffHtml(pl,x.va)}</span></div>`;
+}
+function actPull(k,x){
+  const p=ACT_PRE[k],v=ge(`${p}va_${x.id}`),d=ge(`${p}da_${x.id}`);
+  if(v)x.va=v.value;if(d)x.da=d.value;
+}
+let _actSt;
+function actChg(k,id){
+  const it=_CKL[k]().find(x=>x.id===id);if(!it)return;
+  actPull(k,it);
+  const pl=nf(ge(_CKV[k]+id)?.value??it[_CKF[k]]);
+  const el=ge(`${ACT_PRE[k]}ad_${id}`);if(el)el.innerHTML=actDiffHtml(pl,it.va);
+  /* ผลคำนวณเปิดอยู่ — วาดเส้นตามจริง/KPI ใหม่หลังหยุดพิมพ์ (ไม่เลื่อนจอ) */
+  clearTimeout(_actSt);
+  if(ge('res')?.style.display==='block')_actSt=setTimeout(()=>doCalc(true),700);
+}
 function ckAll(k,on){_CKL[k]().forEach(x=>x.dn=!!on);if(k==='D')setStatDn(!!on,!!on);_CKR[k]();refreshFlowTL();ckAutoSave();}
 
 /* ประกันสังคม/กองทุนฯ ไม่ได้อยู่ใน array D (เป็นช่องกรอกตายตัว) — สถานะติ๊กจึงอยู่ที่ checkbox ใน DOM
@@ -2566,10 +2664,11 @@ function refreshFlowTL(){
   const c=_flowCtx,box=ge('flowTL');
   if(!c||!box||!box.innerHTML)return;
   /* ต้องครบทุกกล่องที่มีช่องติ๊ก (_CKL) — เดิมขาด P ติ๊กผ่อน/ประกันแล้วไทม์ไลน์ไม่ขีดฆ่าจนกว่าจะคำนวณใหม่ */
-  const dnMap=arr=>{const m={};(arr||[]).forEach(x=>{m[x.id]=!!x.dn;});return m;};
+  const dnMap=arr=>{const m={};(arr||[]).forEach(x=>{m[x.id]=x;});return m;};
   [[c.aArr,A],[c.oArr,O],[c.dArr,D],[c.iArr,I],[c.pArr,P]].forEach(([tgt,src])=>{
     const m=dnMap(src);
-    (tgt||[]).forEach(x=>{if(x.id in m)x.dn=m[x.id];});
+    /* ยอดจ่ายจริงมีผลเฉพาะแถวที่ติ๊กไว้ — ติ๊ก/เลิกติ๊กจึงต้องพายอด/วันที่จริงล่าสุดมาด้วย */
+    (tgt||[]).forEach(x=>{const y=m[x.id];if(!y)return;x.dn=!!y.dn;if('va' in y||'va' in x){x.va=y.va||'';x.da=y.da||'';}});
   });
   c.ssoDn=statDn('sso');c.pvdDn=statDn('pvd');
   /* วาดใหม่ทั้งการ์ด = แถบเลื่อนเด้งกลับไปซ้ายสุด ถ้าไม่จำตำแหน่งไว้ก่อน */
@@ -2720,7 +2819,7 @@ function onII(id){const it=I.find(x=>x.id===id);if(it)it.v=gv(`iv_${id}`);updInv
 
 /* ── Collect DOM ── */
 function colA(){return A.map(a=>{const item={id:a.id,n:gvf(`an_${a.id}`,a.n),v:gvf(`av_${a.id}`,a.v),dt:gdt(`adt_${a.id}`,a.dt),ok:a.ok,dn:!!a.dn};if(a.id===BONUS_ID){item.bm=gvf(`abm_${a.id}`,a.bm);}return item;});}
-function colD(){return D.map(d=>{const n=gvf(`dn_${d.id}`,d.n);return{id:d.id,n,v:gvf(`dv_${d.id}`,d.v),pm:gvf(`dp_${d.id}`,d.pm)||'bank',ct:dedCt({id:d.id,n,ct:gvf(`dc_${d.id}`,d.ct)}),dt:gdt(`ddt_${d.id}`,d.dt),ok:d.ok,dn:!!d.dn};});}
+function colD(){return D.map(d=>{const n=gvf(`dn_${d.id}`,d.n);return{id:d.id,n,v:gvf(`dv_${d.id}`,d.v),pm:gvf(`dp_${d.id}`,d.pm)||'bank',ct:dedCt({id:d.id,n,ct:gvf(`dc_${d.id}`,d.ct)}),dt:gdt(`ddt_${d.id}`,d.dt),ok:d.ok,dn:!!d.dn,va:gvf(`dva_${d.id}`,d.va||''),da:gvf(`dda_${d.id}`,d.da||'')};});}
 function colI(){return I.map(i=>({id:i.id,n:gvf(`in_${i.id}`,i.n),t:i.t,v:gvf(`iv_${i.id}`,i.v),dt:gdt(`idt_${i.id}`,i.dt),dn:!!i.dn}));}
 function colO(){return O.map(o=>({id:o.id,n:gvf(`on_${o.id}`,o.n),v:gvf(`ov_${o.id}`,o.v),dt:gdt(`odt_${o.id}`,o.dt),ok:o.ok,dn:!!o.dn}));}
 function colP(){return P.map(x=>({
@@ -2733,7 +2832,8 @@ function colP(){return P.map(x=>({
   note:gvf(`pnote_${x.id}`,x.note),
   pm:gvf(`pp_${x.id}`,x.pm)||'bank',
   dt:gdt(`pdt_${x.id}`,x.dt),
-  dn:!!x.dn
+  dn:!!x.dn,
+  va:gvf(`pva_${x.id}`,x.va||''),da:gvf(`pda_${x.id}`,x.da||'')
 }));}
 
 /* ── Derived ── */
@@ -2944,6 +3044,116 @@ function slipMonth(rec,ym,t){
 }
 /* "+฿1,234.00" / "−฿1,234.00" — ส่วนต่างต้องโชว์เครื่องหมายเสมอ (fmt ใส่ให้เฉพาะค่าติดลบ) */
 const fmtSg=v=>(v<0?'':'+')+fmt(v);
+
+/* ════════════════════════════════════════════════════
+   📒 สมุดบัญชีรายเดือน — แหล่งเดียวของตัวเลข "ตามจริง" ที่ ไทม์ไลน์ · ตารางสรุปรายปี · KPI · คาดการณ์ ใช้ร่วมกัน
+     ✍️ ยอดจ่ายจริง (va/da) ของรายการหัก/ผ่อน: ใช้เมื่อ ☑ จัดการแล้ว และกรอกยอดไว้เท่านั้น
+        (แถวภาษีไม่มี — ภาษีอยู่ในสลิปเงินเดือนแล้ว) ส่วนต่าง = จ่ายจริง − แผน (บวก = จ่ายเกินแผน)
+     💳 บัตรเครดิต: เมื่อตั้งวันตัดรอบ+วันชำระ เงินออกจากบัญชีจริงในวันครบกำหนด ไม่ใช่วันที่รูด
+     🏦 ยอดยกมา: กรอกเอง หรือยกมาอัตโนมัติ = ยอดยกไปของงวดก่อน
+   ════════════════════════════════════════════════════ */
+const actHas=x=>!!(x&&x.dn&&slipHas(x.va));
+/* แยกส่วนต่างจ่ายจริงตามหมวด — fix/vari = รายการหักคงที่/ผันแปร · plan = ผ่อน/ประกัน */
+function actVarOf(dArr,pArr){
+  const out={d:0,fix:0,vari:0,plan:0,n:0,pl:0,ac:0,rows:[]};
+  const add=(k,n,pl,ac,dt)=>{const df=ac-pl;out[k]+=df;out.d+=df;out.n++;out.pl+=pl;out.ac+=ac;out.rows.push({k,n,pl,ac,df,dt});};
+  (dArr||[]).forEach(x=>{if(!isTaxRow(x)&&actHas(x))add(dedCt(x)==='var'?'vari':'fix',x.n||'(ไม่ระบุชื่อ)',nf(x.v),nf(x.va),x.da||x.dt||'');});
+  (pArr||[]).forEach(x=>{if(actHas(x))add('plan',x.name||'(ไม่ระบุชื่อ)',planAmt(x),nf(x.va),x.da||x.dt||'');});
+  return out;
+}
+const ACT_CAT={fix:'🔒 คงที่',vari:'🔄 ผันแปร',plan:'💳 ผ่อน/ประกัน'};
+
+/* ── บัตรเครดิต: วันที่เงินออกจากบัญชีจริง ──
+   รูดวันที่ ≤ วันตัดรอบ → เข้ารอบบิลเดือนนั้น · เกินวันตัดรอบ → รอบเดือนถัดไป
+   วันชำระ > วันตัดรอบ → ชำระเดือนเดียวกับรอบบิล · ไม่งั้นชำระเดือนถัดไป (วันที่เกินสิ้นเดือน = วันสิ้นเดือน) */
+const ccOn=()=>!!(cfgClean('ccCut',_cfg.ccCut)&&cfgClean('ccDue',_cfg.ccDue));
+function ccDueOf(dt){
+  if(!isDt(dt)||!ccOn())return dt;
+  const cut=+_cfg.ccCut,due=+_cfg.ccDue,dim=(y,m)=>new Date(y,m,0).getDate();
+  let[y,m,d]=dt.split('-').map(Number);
+  const nx=()=>{m++;if(m>12){m=1;y++;}};
+  if(d>Math.min(cut,dim(y,m)))nx();
+  if(!(due>cut))nx();
+  return`${y}-${p2(m)}-${p2(Math.min(due,dim(y,m)))}`;
+}
+/* วันที่รูด/จ่ายจริง → วันที่เงินออกจากบัญชี ของเหตุการณ์หนึ่ง (เฉพาะบัตรเครดิต) */
+const ccCashDt=(e,dt)=>(e.pm==='credit'&&ccOn())?ccDueOf(dt):dt;
+/* รายการบัตรเครดิตของงวด ym ที่ครบกำหนดชำระ "หลังวันเงินเดือนออกงวดถัดไป" = เงินยังไม่ออกในงวดนี้
+   ยกไปออกในงวดถัดไป — ใช้ทั้งไทม์ไลน์ (กล่องกระทบยอด/รายการยกมา) และยอดยกไปของตารางสรุปรายปี
+   ยอดจ่ายจริงมีผลเหมือนบนเส้นตามจริง: รายการที่กรอกยอดจริงไว้ใช้ยอดนั้นและวันที่จ่ายจริง */
+function ccDeferredOf(ym,ctx){
+  const out={sum:0,list:[]};
+  if(!ccOn())return out;
+  const c=ctx||flowCtxFromRec(ym);if(!c)return out;
+  const{dated,undated,pay}=buildFlowEvents(c);
+  const lim=payDate(ymNext(ym));
+  dated.concat(undated).forEach(e=>{
+    if(e.dir!=='out'||e.pm!=='credit')return;
+    const v=e.va!=null?e.va:e.v,dt0=e.va!=null&&isDt(e.da)?e.da:(isDt(e.dt)?e.dt:pay);
+    const due=ccDueOf(dt0);
+    if(due>=lim){out.sum+=v;out.list.push({...e,v,dt:due,dt0,va:null,da:'',kind:'cc',src:ym});}
+  });
+  return out;
+}
+
+/* ── วันธรรมดา (จันทร์–ศุกร์) ของงวด — นิยามเดียวกับ wkDaysIn() ตั้งแต่วันเงินเดือนออกถึงก่อนงวดถัดไป ── */
+function wdDaysIn(ym){
+  const nx=ymNext(ym);if(!nx)return 0;
+  const a=dSer(payDate(ym)),b=dSer(payDate(nx))-1;
+  let n=0;
+  for(let s=a;s<=b;s++){
+    const[y,m,d]=serDt(s).split('-').map(Number);
+    const dw=new Date(y,m-1,d).getDay();
+    if(dw!==0&&dw!==6)n++;
+  }
+  return n;
+}
+
+/* แคชใช้เฉพาะระหว่างวาดหนึ่งรอบ (ledBatch) — ข้อมูลเปลี่ยนได้ทุกเมื่อ จึงห้ามค้างข้ามรอบ */
+let _ledC=null;
+function ledBatch(fn){const own=!_ledC;if(own)_ledC={};try{return fn();}finally{if(own)_ledC=null;}}
+function monthLedger(ym){
+  if(_ledC&&(ym in _ledC))return _ledC[ym];
+  const rec=DB[ym],t=compM(ym);
+  let L=null;
+  if(rec&&t){
+    const sm=slipMonth(rec,ym,t),av=actVarOf(rec.d,rec.p);
+    const thS=t.takeHome+sm.d,finS=t.final+sm.d,finA=finS-av.d;
+    const wkd=nf(rec.wkb||_wkbDef),wkN=wkDaysIn(ym),wkm=wkd>0?wkd*wkN:0;
+    const wdd=cfgNum('wdb'),wdN=wdDaysIn(ym),wdm=wdd>0?wdd*wdN:0;
+    const bud=wkm+wdm;
+    L={ym,rec,t,sm,av,thS,finS,finA,wkd,wkN,wkm,wdd,wdN,wdm,bud,
+       lft:finA-bud,               /* เหลือหลังหักงบ ตามจริง (สลิป + ยอดจ่ายจริง) */
+       planLft:t.final-bud,        /* เหลือหลังหักงบ ตามแผน (ยอดคำนวณล้วน) */
+       ccD:ccDeferredOf(ym).sum};  /* บัตรเครดิตที่ยกไปออกงวดถัดไป */
+  }
+  if(_ledC)_ledC[ym]=L;
+  return L;
+}
+/* ยอดยกมาต้นงวด ym — กรอกเอง (rec.ob) มาก่อนเสมอ ไม่งั้นยกมาจากยอดยกไปของงวดก่อน
+   งวดก่อนไม่มีข้อมูล = เริ่มนับที่ 0 (จุดเริ่มของสาย) */
+function openingOf(ym,depth){
+  const rec=DB[ym];
+  if(rec&&slipHas(rec.ob))return{v:nf(rec.ob),src:'set'};
+  return openingAuto(ym,depth);
+}
+function openingAuto(ym,depth){
+  const key='ob:'+ym;
+  if(_ledC&&(key in _ledC))return _ledC[key];
+  const pv=ymAdd(ym,-1),L=monthLedger(pv);
+  let r={v:0,src:'none'};
+  if(L&&(depth||0)<600)r={v:closingOf(pv,(depth||0)+1).v,src:'auto',from:pv};
+  if(_ledC)_ledC[key]=r;
+  return r;
+}
+/* ยอดยกไป = ยอดยกมา + เหลือหลังหักงบ (ตามจริง) + บัตรที่ยกไปออกงวดหน้า − บัตรของงวดก่อนที่มาออกงวดนี้ */
+function closingOf(ym,depth){
+  const L=monthLedger(ym);
+  const o=openingOf(ym,depth);
+  if(!L)return{v:o.v,o,L:null,ccIn:0};
+  const ccIn=ccOn()?(monthLedger(ymAdd(ym,-1))?.ccD||0):0;
+  return{v:o.v+L.lft+L.ccD-ccIn,o,L,ccIn};
+}
 /* ตาราง "ที่มาของยอดคำนวณ" ของสลิปเงินเดือน + เงินที่เข้า/หักวันอื่น + จุดที่มักไม่ตรงกับสลิป */
 function salBreakdownHtml(sp,slipRaw){
   if(!sp)return'<div class="slip-bk"><div class="slip-bk-h">🔎 ที่มาของยอดคำนวณ</div><div style="color:#a0aec0;font-size:.76rem">— กรอกเงินเดือนฐานก่อน —</div></div>';
@@ -3217,6 +3427,8 @@ function formRec(a,d,i,o,p){
        เก็บเป็น '0' แทน: ค่าเท่ากันทุกการคำนวณ (nf('0')===nf('')===0) แต่เป็นสตริง truthy
        จึงรอดด่าน ||_wkbDef ของตัวอ่านทุกตัวโดยไม่ต้องแก้ที่อื่นและไม่ต้อง migrate ข้อมูลเก่า */
     wkb:(_wkb===_wkbDef?'':(_wkb===''?'0':_wkb)),wkbDef:_wkbDef,
+    ob:_ob,          /* ยอดยกมาต้นงวดที่กรอกเอง — '' = ยกมาอัตโนมัติจากงวดก่อน (ดู openingOf) */
+    cfg:{..._cfg},   /* ค่าตั้งการวิเคราะห์ (เงินสำรอง · งบวันธรรมดา · บัตรเครดิต) — ประทับไว้ทุกเดือนเพื่อซิงค์ */
     a:JSON.parse(JSON.stringify(a)),
     d:JSON.parse(JSON.stringify(d)),
     i:JSON.parse(JSON.stringify(i)),
@@ -3409,6 +3621,7 @@ function loadMonth(mi){
     sv('fSsoDt',rec.ssoDt||payDate(ym));sv('fPvdDt',rec.pvdDt||payDate(ym));
     setStatDn(rec.ssoDn,rec.pvdDn);
     _wkb=rec.wkb||_wkbDef;
+    _ob=rec.ob||'';
     A=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.a||defA()))),ym,ym,true);
     D=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.d||defD()))),ym,ym,true);
     I=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.i||defI()))),ym,ym,false);
@@ -3441,7 +3654,7 @@ function loadMonth(mi){
       sv('fBase',prev.base);sv('fSso','');sv('fPvd','');sv('fSlip','');sv('fSlipB','');   /* สลิปไม่ไหลตามเดือนก่อน */
       sv('fBaseDt',payDate(ym));sv('fSsoDt',payDate(ym));sv('fPvdDt',payDate(ym));
       setStatDn(false,false);
-      _wkb=_wkbDef;
+      _wkb=_wkbDef;_ob='';
       A=anchorDates(blankItems((prev.a||defA()).filter(x=>x.id!==BONUS_ID)),s,ym,true);
       D=anchorDates(blankItems((prev.d||defD()).filter(x=>x.id!==BONUS_TAX_ID)),s,ym,true);
       I=anchorDates(blankItems(prev.i||defI()),s,ym,false);
@@ -3454,7 +3667,7 @@ function loadMonth(mi){
       ['fBase','fSso','fPvd','fSlip','fSlipB'].forEach(id=>sv(id,''));
       ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));
       setStatDn(false,false);
-      _wkb=_wkbDef;
+      _wkb=_wkbDef;_ob='';
       A=anchorDates(defA(),ym,ym,true);D=anchorDates(defD(),ym,ym,true);I=defI();O=defO();P=defP();
     }
     reOT();
@@ -3557,7 +3770,7 @@ function forwardPlans(arr,srcYm,dstYm){
   const keep=[],done=[];
   (arr||[]).forEach(x=>{
     if(!x||typeof x!=='object')return;
-    const it={...x,type:planTy(x.type),dn:false};
+    const it={...x,type:planTy(x.type),dn:false,va:'',da:''};   /* ยอด/วันที่จ่ายจริงเป็นของเดือนนั้นๆ */
     if(it.type==='installment'){
       it.total_term=planTerm(it.total_term);
       it.current_term=planTerm(it.current_term)+step;
@@ -4276,7 +4489,7 @@ function rowPut(m,arr,item,srcYm,dstYm){
     if(i>=0)out[i]={...out[i],...fw.list[0]};else out.push(fw.list[0]);
     return dedupeIds(out);
   }
-  const it={...item,ok:false,dn:false};
+  const it={...item,ok:false,dn:false,va:'',da:''};
   if(m.key==='d'){it.ct=dedCt(item);it.pm=PM_META[item.pm]?item.pm:'bank';}
   it.dt=item.dt?shiftDt(item.dt,n):(m.pay?payDate(dstYm):'');
   const i=out.findIndex(x=>x&&x.id===it.id);
@@ -4457,7 +4670,7 @@ function announcePlansDone(done){
   toast(`🎉 ผ่อนครบแล้ว! ${names.join(' · ')} — ตัดออกจากรายการให้เรียบร้อย`);
 }
 
-function blankItems(arr,keepAmt){return dedupeIds((arr||[]).map(x=>({...x,v:keepAmt?(x.v||''):'',ok:false,dn:false})));}
+function blankItems(arr,keepAmt){return dedupeIds((arr||[]).map(x=>({...x,v:keepAmt?(x.v||''):'',ok:false,dn:false,va:'',da:''})));}
 
 /* จัดวันที่ของรายการให้เข้ากับงวดปลายทาง
    - มีวันที่อยู่แล้ว → เลื่อนตามระยะเดือน (คงเลขวันเดิมของรอบ) ไม่ค้างวันที่เดือนเก่า
@@ -4767,9 +4980,9 @@ function reOT(){
 }
 
 /* ── CALCULATE ── */
-function doCalc(){
+function doCalc(quiet){
   const base=num('fBase');
-  if(!base){alert('กรุณากรอกเงินเดือนฐานก่อนครับ');return;}
+  if(!base){if(!quiet)alert('กรุณากรอกเงินเดือนฐานก่อนครับ');return;}
   const hr=base/23/8;
   const{h15,h20,h30}=getOTs();
   const ot15=hr*1.5*h15,ot20=hr*2.0*h20,ot30=hr*3.0*h30,totOT=ot15+ot20+ot30;
@@ -4903,9 +5116,9 @@ function doCalc(){
   renderFlowTimeline({ym:pv,baseDt:gv('fBaseDt'),ssoDt:gv('fSsoDt'),pvdDt:gv('fPvdDt'),
                       ssoDn:statDn('sso'),pvdDn:statDn('pvd'),
                       base,aArr,oArr,dArr,iArr,pArr,invBase,totOT,h15,h20,h30,sso,pvd,
-                      totInc,finalCash,wkb:_wkb,slip:gv('fSlip'),slipB:gv('fSlipB')});
+                      totInc,finalCash,wkb:_wkb,slip:gv('fSlip'),slipB:gv('fSlipB'),ob:_ob});
   ge('res').style.display='block';
-  ge('res').scrollIntoView({behavior:'smooth'});
+  if(!quiet)ge('res').scrollIntoView({behavior:'smooth'});   /* quiet = แก้ค่าจากในการ์ดเอง ไม่ต้องเลื่อนจอ */
   saveM();
 }
 
@@ -4965,6 +5178,7 @@ function adoptWkbDef(){
      เดิมกรองด้วย DB[k].wkbDef เฉยๆ ค่า '' จึงถูกมองว่า "ไม่เคยตั้ง" ปนกับเรคคอร์ดเก่าที่ไม่มีฟิลด์
      ผลคือ setWkbDefault() ที่ตั้งค่าเริ่มต้นเป็น "ว่าง" (= ไม่มีงบวันหยุด) ประทับลงทุกเดือนแล้ว
      แต่เครื่องอื่นหยิบไปใช้ไม่ได้เลย ยังคงใช้ค่าเก่าต่อไปทั้งที่ toast บอกว่าจำแล้ว */
+  adoptCfg();
   const has=k=>DB[k]&&DB[k].wkbDef!==undefined&&DB[k].wkbDef!==null;
   const keys=Object.keys(DB).filter(k=>/^\d{4}-\d{2}$/.test(k)&&has(k)).sort();
   if(keys.length){
@@ -4997,6 +5211,59 @@ async function setWkbDefault(){
 }
 /* ↩︎ กลับไปใช้ค่าเริ่มต้น ก็คือการแก้ค่าเดือนนี้เหมือนกัน — ผ่านทางเดียวกับการพิมพ์ จึงถามด้วย */
 function resetWkbToDefault(){setWkb(_wkbDef);}
+
+/* ════════════════════════════════════════════════════
+   ⚙️ ค่าตั้งของการติดตาม/คาดการณ์กระแสเงิน — ใช้เหมือนกันทุกเดือน
+     floor = เงินสำรองขั้นต่ำ: เส้นเตือนบนไทม์ไลน์ · ยอดยกไปในตารางสรุปรายปี · แถบคาดการณ์
+     wdb   = งบใช้จ่ายวันธรรมดา บาท/วัน (จันทร์–ศุกร์ ตั้งแต่วันเงินเดือนออก) — คู่กับงบวันหยุด
+     ccCut / ccDue = วันตัดรอบ / วันครบกำหนดชำระบัตรเครดิต — ว่างอย่างใดอย่างหนึ่ง = ไม่เลื่อน (ลงวันที่รูดตามเดิม)
+   ซิงค์แบบเดียวกับค่าเริ่มต้นงบวันหยุด: ประทับ cfg ลงทุกเดือน แล้วทุกเครื่องหยิบจากเดือนล่าสุดที่มี
+   (การบันทึกปกติส่งขึ้น cloud ทีละเดือน ค่าที่เก็บนอกข้อมูลรายเดือนจะไม่ตามไปเครื่องอื่น)
+   ════════════════════════════════════════════════════ */
+const CFG_KEY='sol_cfg';
+const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:''};
+let _cfg={...CFG_DEF};
+try{const o=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(isPlainObj(o))_cfg={...CFG_DEF,...o};}catch(e){}
+function adoptCfg(){
+  const keys=Object.keys(DB).filter(k=>/^\d{4}-\d{2}$/.test(k)&&DB[k]&&isPlainObj(DB[k].cfg)).sort();
+  if(!keys.length)return;
+  _cfg={...CFG_DEF,...DB[keys[keys.length-1]].cfg};
+  lsSet(CFG_KEY,JSON.stringify(_cfg));
+}
+/* ค่าที่ใช้ได้จริงของแต่ละช่อง — วันที่ต้องอยู่ 1–31 · จำนวนเงินต้องไม่ติดลบ · ว่าง = ปิด */
+function cfgClean(k,v){
+  v=String(v??'').trim().replace(/,/g,'');
+  if(k==='ccCut'||k==='ccDue'){const n=parseInt(v,10);return(n>=1&&n<=31)?String(n):'';}
+  if(v==='')return'';
+  const n=parseFloat(v);return(isFinite(n)&&n>0)?String(+n.toFixed(2)):'';
+}
+async function setCfg(k,v){
+  const val=cfgClean(k,v);
+  if(_cfg[k]===val){cfgRefresh();return;}
+  _cfg={..._cfg,[k]:val};
+  lsSet(CFG_KEY,JSON.stringify(_cfg));
+  const months=Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&DB[m]);
+  months.forEach(m=>{DB[m].cfg={..._cfg};});
+  lsSet(SK,JSON.stringify(DB));
+  cfgRefresh();
+  const fail=await syncMonths(months,'cfg');
+  if(fail)toast('⚙️ บันทึกค่าตั้งในเครื่องแล้ว'+syncFailTxt(fail),'te');
+}
+/* วาดใหม่เฉพาะหน้าที่เปิดอยู่ — ไม่เลื่อนจอ (แก้ค่าจากในการ์ดไทม์ไลน์เอง) */
+function cfgRefresh(){
+  setTimeout(()=>{
+    if(CT===12){renderSum();return;}
+    if(ge('res')?.style.display==='block'&&num('fBase')>0)doCalc(true);
+  },0);
+}
+const cfgNum=k=>nf(_cfg[k]);
+/* ── ยอดยกมาต้นงวด (เดือนที่เปิดอยู่) — '' = อัตโนมัติ (ยกมาจากงวดก่อน) · ตัวเลข = ยอดในบัญชีจริงที่กรอกเอง ── */
+let _ob='';
+function setOb(v){
+  const t=String(v??'').trim().replace(/,/g,'');
+  _ob=(t===''||!isFinite(parseFloat(t)))?'':String(+parseFloat(t).toFixed(2));
+  setTimeout(()=>doCalc(true),0);
+}
 
 /* ════════════════════════════════════════════════════
    งบใช้จ่ายวันหยุด → เดือนถัดๆ ไป (modal wkbFwdModal)
@@ -5159,8 +5426,12 @@ function buildFlowEvents(c){
   /* dn = ติ๊ก "จัดการแล้ว" ของรายการนั้น — ใช้ขีดฆ่าบนไทม์ไลน์เท่านั้น ไม่แตะยอดใดๆ
      เงินเดือน/OT ไม่มีช่องติ๊ก จึงเป็น false เสมอ */
   /* id = id ของแถวต้นทาง (ถ้ามี) — การ์ดเทียบสลิปใช้แยกแถวโบนัส/ภาษีโบนัสออกจากสลิปเงินเดือน */
-  const push=(dt,dir,kind,n,v,pm,dn,id)=>{v=+v||0;if(v<=0)return;
-    (isDt(dt)?dated:undated).push({dt:isDt(dt)?dt:'',dir,kind,n,v,pm,dn:!!dn,id:id||''});};
+  /* x = แถวต้นทางที่กรอก "ยอดจ่ายจริง" ได้ (รายการหักที่ไม่ใช่ภาษี · ผ่อน/ประกัน)
+     va = ยอดจ่ายจริง (null = ยังไม่กรอก/ยังไม่ติ๊ก → ใช้ยอดแผน) · da = วันที่จ่ายจริง ('' = วันเดิม)
+     ยอด v ยังเป็นยอดแผนเสมอ — เส้นฟ้าและกล่องสรุปเงินจึงไม่เปลี่ยน ยอดจริงไปอยู่บนเส้น "ตามจริง" */
+  const push=(dt,dir,kind,n,v,pm,dn,id,x)=>{v=+v||0;if(v<=0)return;
+    const va=actHas(x)?nf(x.va):null,da=va!=null&&isDt(x.da)?x.da:'';
+    (isDt(dt)?dated:undated).push({dt:isDt(dt)?dt:'',dir,kind,n,v,pm,dn:!!dn,id:id||'',va,da});};
 
   /* หมายเหตุสำคัญ: doCalc() รวมยอดโดย "ไม่กรองชื่อ" (totA/custDed/totInv ใช้ reduce ล้วน)
      ถ้าตรงนี้กรอง x.n ทิ้ง รายการที่กรอกเงินไว้แต่ยังไม่ตั้งชื่อจะถูกนับใน "เงินคงเหลือใช้จริง"
@@ -5183,14 +5454,14 @@ function buildFlowEvents(c){
     /* แยก kind ของแถวภาษีไว้ เพื่อให้ tooltip สรุป "ก่อนหัก → หลังหัก" ได้
        ใช้ isTaxRow() ตัวเดียวกับที่ getTaxFromD() ใช้ ยอดจึงตรงกับ takeHome เสมอ
        (ครอบคลุมแถวภาษีโบนัสด้วย ทั้งจาก BONUS_TAX_ID และจากชื่อที่มีคำว่า "ภาษี") */
-    push(at,'out',isTaxRow(x)?'tax':'d',x.n||NN,nf(x.v),PM_META[x.pm]?x.pm:'bank',x.dn,x.id);
+    push(at,'out',isTaxRow(x)?'tax':'d',x.n||NN,nf(x.v),PM_META[x.pm]?x.pm:'bank',x.dn,x.id,isTaxRow(x)?null:x);
   });
   /* ผ่อน/ประกัน — วันที่ยังว่างให้ถือว่าตัดวันเงินเดือนออก (กติกาเดียวกับรายการหัก)
      ไม่งั้นยอดจะหล่นไปกองใน "ยังไม่ระบุวันที่" ทั้งที่เป็นภาระที่ตัดแน่นอนทุกเดือน */
   (c.pArr||[]).forEach(x=>{
     const ty=planTy(x.type);
     const meta=ty==='installment'?` (งวด ${planTerm(x.current_term)}/${planTerm(x.total_term)})`:'';
-    push(isDt(x.dt)?x.dt:pay,'out','plan',(x.name||NN)+meta,planAmt(x),PM_META[x.pm]?x.pm:'bank',x.dn);
+    push(isDt(x.dt)?x.dt:pay,'out','plan',(x.name||NN)+meta,planAmt(x),PM_META[x.pm]?x.pm:'bank',x.dn,x.id,x);
   });
   c.iArr.forEach(x=>{
     const v=x.t==='%'?c.invBase*nf(x.v)/100:nf(x.v);
@@ -5214,6 +5485,33 @@ function renderFlowTimeline(c,opts){
   const interactive=opts.interactive!==false;   /* หน้าสรุปรายปี = อ่านอย่างเดียว ปุ่มแก้ข้อมูลต้องไม่โผล่ */
   if(!opts.el)_flowCtx=c;
   let{dated,undated,pay}=buildFlowEvents(c);
+  /* รายการทั้งงวดตามแผน (ก่อนเลื่อนบัตรเครดิต) — ฐานของกระทบยอดกับกล่องสรุปเงิน และตัวนับ ✅ จัดการแล้ว */
+  const evPlanAll=dated.concat(undated);
+  /* ── 💳 บัตรเครดิตตามวันครบกำหนดชำระ (เมื่อตั้งวันตัดรอบ + วันชำระไว้) ──
+     รายการที่รูดบัตร → ย้ายไปวันที่เงินออกจากบัญชีจริง · ครบกำหนดหลังงวดนี้ = ยกไปงวดหน้า (ccDef)
+     ยอดบัตรของงวดก่อนที่มาครบกำหนดงวดนี้ = ccIn · กติกาเดียวกับ ccDeferredOf() ที่ตารางสรุปรายปีใช้ */
+  const ccMode=ccOn();
+  let ccDef=[],ccIn=[];
+  if(ccMode){
+    const lim=payDate(ymNext(c.ym)),keepD=[],keepU=[];
+    evPlanAll.forEach(e=>{
+      if(e.dir!=='out'||e.pm!=='credit'){(e.dt?keepD:keepU).push(e);return;}
+      const dt0=e.va!=null&&isDt(e.da)?e.da:(isDt(e.dt)?e.dt:pay);
+      const ne={...e,dt0,dt:ccDueOf(dt0),da:''};
+      (ne.dt>=lim?ccDef:keepD).push(ne);
+    });
+    ccIn=ccDeferredOf(ymAdd(c.ym,-1)).list.map(e=>({...e,n:`↪︎ ${e.n} (บัตรงวดก่อน)`,dn:false}));
+    dated=keepD.concat(ccIn);undated=keepU;
+    dated.sort((a,b)=>a.dt<b.dt?-1:a.dt>b.dt?1:b.v-a.v);
+  }
+  const ccDefV=ccDef.reduce((a,e)=>a+e.v,0),ccDefA=ccDef.reduce((a,e)=>a+(e.va!=null?e.va:e.v),0);
+  const ccInV=ccIn.reduce((a,e)=>a+e.v,0);
+  /* ── 🏦 ยอดยกมาต้นงวด — ทุกเส้นเริ่มจากยอดนี้ (กรอกเอง หรือยกมาจากยอดยกไปของงวดก่อน) ── */
+  const obInfo=slipHas(c.ob)?{v:nf(c.ob),src:'set'}:ledBatch(()=>openingAuto(c.ym));
+  const ob=obInfo.v;
+  const obSrcTxt=obInfo.src==='set'?'กรอกเอง (ยอดในบัญชีจริง)':obInfo.src==='auto'?`ยกมาอัตโนมัติจากยอดยกไปของงวด ${ymLabel(obInfo.from)}`:'งวดก่อนไม่มีข้อมูล — เริ่มที่ 0';
+  const floorV=cfgNum('floor');
+  const wdb=cfgNum('wdb');
 
   /* ป้ายบอกงวด — ไม่มีตรงไหนบนไทม์ไลน์บอกเดือน/ปีมาก่อนเลย งวดคนละปีจึงหน้าตาเหมือนกันเป๊ะ */
   const per=ymFull(c.ym),perTag=per?` <span class="flow-per">ประจำเดือน ${per}</span>`:'';
@@ -5378,7 +5676,8 @@ function renderFlowTimeline(c,opts){
   });
 
   /* ── เส้นยอดคงเหลือสะสม (เฉพาะรายการที่มีวันที่) ── */
-  const bal=[];let run=0,lo=0,hi=0;
+  /* ยอดยกมา 0 = สเกลรวมเส้น 0 ไว้เสมอ (หน้าตาเดิม) · มียอดยกมา = สเกลตามเส้นจริง + เส้นเงินสำรอง */
+  const bal=[];let run=ob,lo=ob?Infinity:0,hi=ob?-Infinity:0;
   for(let i=0;i<nD;i++){
     const s=s0+i,gd=byDay[s];
     if(gd){run+=gd.in.reduce((a,e)=>a+e.v,0)-gd.out.reduce((a,e)=>a+e.v,0);}
@@ -5399,7 +5698,15 @@ function renderFlowTimeline(c,opts){
     return dw===0||dw===6;
   };
   /* wkAt[i] = งบวันหยุดสะสมถึงวันนั้น — เส้นจำลองคิดทีหลัง เพราะต้องรู้ก่อนว่ามีเส้นตามสลิปหรือไม่ */
-  const wkAt=[];let wkAcc=0,wkDays=0,wkSkip=0;
+  /* งบวันธรรมดา (จันทร์–ศุกร์) — ช่วงเดียวกับงบวันหยุด: ตั้งแต่วันเงินเดือนออกถึงก่อนงวดถัดไป */
+  const isWdbDay=s=>{
+    if(s<sPay||s>=sPayNext)return false;
+    const[qy,qm,qd]=serDt(s).split('-').map(Number);
+    const dw=new Date(qy,qm-1,qd).getDay();
+    return dw!==0&&dw!==6;
+  };
+  const bud=wkb>0||wdb>0;
+  const wkAt=[];let wkAcc=0,wkDays=0,wkSkip=0,wdAcc=0,wdDays=0;
   for(let i=0;i<nD;i++){
     const s=s0+i,[qy,qm,qd]=serDt(s).split('-').map(Number);
     const dw=new Date(qy,qm-1,qd).getDay();
@@ -5408,7 +5715,8 @@ function renderFlowTimeline(c,opts){
       else if((dw===0||dw===6)&&s<sPay)wkSkip++;      /* วันหยุดก่อนเงินเดือนออก — ยังไม่เริ่มนับ
                                                         (วันหยุดของงวดถัดไปไม่นับเป็น "ข้าม" เพราะเป็นคนละงวด) */
     }
-    wkAt.push(wkAcc);
+    if(wdb>0&&isWdbDay(s)){wdAcc+=wdb;wdDays++;}
+    wkAt.push(wkAcc+wdAcc);
   }
   /* ── เส้น "ตามสลิปจริง" ──
      ยอดคงเหลือสะสมแบบเดียวกับเส้นหลัก แต่แทนยอดคำนวณของแต่ละสลิปด้วยยอดที่กรอกจากสลิปจริง
@@ -5429,9 +5737,23 @@ function renderFlowTimeline(c,opts){
   const slipMiss=[];
   if(hasS&&!useS)slipMiss.push('สลิปเงินเดือน: วันเงินเดือนออกอยู่นอกช่วงที่วาด');
   if(hasSB&&!useSB)slipMiss.push(bonRow?'สลิปโบนัส: วันที่ของแถวโบนัสอยู่นอกช่วงที่วาด':'สลิปโบนัส: เดือนนี้ไม่มีแถวโบนัส');
+  /* ── ✍️ ยอดจ่ายจริง — ถอดยอดแผนออกจากวันเดิม แล้วหักยอดจริงในวันที่จ่ายจริง (ว่าง/นอกช่วง = วันเดิม) ──
+     actD[s] = ส่วนที่เส้นตามจริงต่างจากเส้นแผนในวันนั้น · actAt[s] = รายการจริงที่ลงวันนั้น (ให้ tooltip) */
+  const actD={},actAt={},actFrom={};
+  const actEv=dated.filter(e=>e.va!=null);
+  actEv.forEach(e=>{
+    const sF=dSer(e.dt);let sT=isDt(e.da)?dSer(e.da):sF;
+    if(sT<s0||sT>s1)sT=sF;
+    actD[sF]=(actD[sF]||0)+e.v;actD[sT]=(actD[sT]||0)-e.va;
+    (actAt[sT]=actAt[sT]||[]).push(e);(actFrom[sF]=actFrom[sF]||[]).push({e,sT});
+  });
+  const hasAct=actEv.length>0;
+  /* เส้น "ตามจริง" = เส้นตามสลิปเดิม + ยอดจ่ายจริง — มีสลิปอย่างเดียวยังเรียก "ตามสลิป" เหมือนเดิม */
+  const lnOn=slipOn||hasAct;
+  const lnLbl=hasAct?'ตามจริง':'ตามสลิป';
   const slipLn=[];let iSlip=-1;
-  if(slipOn){
-    let r2=0;
+  if(lnOn){
+    let r2=ob;
     for(let i=0;i<nD;i++){
       const s=s0+i,gd=byDay[s];let touch=false;
       if(gd){
@@ -5441,6 +5763,7 @@ function renderFlowTimeline(c,opts){
       }
       if(useS&&s===sSal){r2+=nf(c.slip);touch=true;}
       if(useSB&&s===sBon){r2+=nf(c.slipB);touch=true;}
+      if(s in actD){r2+=actD[s];touch=true;}
       if(touch&&iSlip<0)iSlip=i;
       slipLn.push(r2);
     }
@@ -5450,15 +5773,18 @@ function renderFlowTimeline(c,opts){
      เดือนที่กรอกสลิปแล้ว คิดต่อจากเส้นตามสลิป (เงินที่ได้จริง) — ตรงกับกล่องสรุปรายวัน กล่องกระทบยอด
      และคอลัมน์ "เหลือหลังหักงบ" ในตารางสรุปรายเดือน ซึ่งใช้ยอดตามสลิปทั้งหมด
      (เดิมคิดจากเส้นฟ้าเสมอ ป้ายปลายเส้น "ตามงบ" จึงไม่เท่ากับ "ถ้าใช้ตามงบ" ในกล่องสรุปรายวัน) */
-  const planBase=slipOn?slipLn:bal;
+  const planBase=lnOn?slipLn:bal;
   const plan=planBase.map((v,i)=>v-wkAt[i]);
-  if(wkb>0)plan.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});   /* สเกลแกน y ต้องครอบทุกเส้น */
+  if(bud)plan.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});   /* สเกลแกน y ต้องครอบทุกเส้น */
+  if(floorV>0){lo=Math.min(lo,floorV);hi=Math.max(hi,floorV);}   /* เส้นเงินสำรองต้องอยู่ในกรอบเสมอ */
+  if(!isFinite(lo)){lo=0;hi=0;}
   /* ยอดคำนวณของแต่ละสลิป — ใช้ใน tooltip และจุดบนเส้น (ตัวเดียวกับการ์ดเทียบสลิป) */
   const _sp=slipOn?slipPartsFromCtx(c):null;
   const salCalc=useS?_sp.sal:0,bonCalc=useSB?_sp.bon:0;
   /* wkAcc ข้างบนนับเฉพาะวันหยุดที่ "อยู่ในกรอบที่วาด" ซึ่งสั้นกว่างวดจริงมาก
      ตารางสรุปรายเดือนคิดเต็มงวด จึงต้องโชว์ยอดเต็มงวดคู่กันไว้ ไม่งั้นสองหน้าดูเหมือนขัดกันเอง */
   const wkFullD=wkDaysIn(c.ym),wkFull=wkFullD*wkb;
+  const wdFullD=wdDaysIn(c.ym),wdFull=wdFullD*wdb,budFull=wkFull+wdFull;
 
   const span=(hi-lo)||1;
   const YB=v=>balTop+TL.BAL_H-((v-lo)/span)*TL.BAL_H;
@@ -5470,7 +5796,7 @@ function renderFlowTimeline(c,opts){
   area=path+`L${(X(s1)+DAY/2).toFixed(1)},${YB(Math.max(lo,0)).toFixed(1)}L${(TL.PADL-DAY/2).toFixed(1)},${YB(Math.max(lo,0)).toFixed(1)}Z`;
   /* เส้นจำลอง — ใช้สเกลเดียวกับเส้นยอดคงเหลือ จะได้เทียบกันได้ตรงๆ */
   let pPath='';
-  if(wkb>0){
+  if(bud){
     for(let i=0;i<nD;i++){
       const x1=X(s0+i)-DAY/2,x2=X(s0+i)+DAY/2,y=YB(plan[i]);
       pPath+=`${i?'L':'M'}${x1.toFixed(1)},${y.toFixed(1)}L${x2.toFixed(1)},${y.toFixed(1)}`;
@@ -5479,8 +5805,8 @@ function renderFlowTimeline(c,opts){
   /* เส้นตามสลิป — เริ่มวาดจากวันแรกที่ต่างจากเส้นหลัก (ก่อนหน้านั้นสองเส้นทับกันพอดี)
      จุดเริ่มต่อจากระดับของวันก่อนหน้า เส้นจึง "แตกกิ่ง" ออกจากเส้นยอดคงเหลือให้เห็นชัด */
   let sPath='';
-  if(slipOn&&iSlip>=0){
-    const y0=YB(iSlip?slipLn[iSlip-1]:0);
+  if(lnOn&&iSlip>=0){
+    const y0=YB(iSlip?slipLn[iSlip-1]:ob);
     sPath=`M${(X(s0+iSlip)-DAY/2).toFixed(1)},${y0.toFixed(1)}`;
     for(let i=iSlip;i<nD;i++){
       const x1=X(s0+i)-DAY/2,x2=X(s0+i)+DAY/2,y=YB(slipLn[i]);
@@ -5490,11 +5816,14 @@ function renderFlowTimeline(c,opts){
   /* ป้ายคำอธิบายเส้นเรียงต่อกันไปทางขวา */
   let lgX=TL.PADL-DAY/2;
   g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#2b6cb0">💧 ยอดคงเหลือสะสม</text>`;lgX+=118;
-  if(wkb>0){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</text>`;lgX+=128;}
-  if(slipOn)g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="${TL_SLIP}">🧾 ตามสลิปจริง</text>`;
+  if(bud){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</text>`;lgX+=128;}
+  if(lnOn){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="${TL_SLIP}">🧾 ${hasAct?'ตามจริง (สลิป + จ่ายจริง)':'ตามสลิปจริง'}</text>`;lgX+=hasAct?150:92;}
+  if(floorV>0)g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#c53030">🛟 เงินสำรอง ${tlAmt(floorV)}</text>`;
   g+=`<path d="${area}" fill="rgba(43,108,176,.12)"/>`;
-  g+=`<line x1="${TL.PADL-DAY/2}" y1="${YB(0)}" x2="${X(s1)+DAY/2}" y2="${YB(0)}" stroke="#a0aec0" stroke-width="1" stroke-dasharray="4,3"/>`;
-  if(wkb>0)g+=`<path d="${pPath}" fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="2,3"/>`;
+  if(lo<=0&&hi>=0)g+=`<line x1="${TL.PADL-DAY/2}" y1="${YB(0)}" x2="${X(s1)+DAY/2}" y2="${YB(0)}" stroke="#a0aec0" stroke-width="1" stroke-dasharray="4,3"/>`;
+  /* เส้นเงินสำรองขั้นต่ำ — ต่ำกว่าเส้นนี้ = เริ่มใช้เงินสำรองฉุกเฉิน */
+  if(floorV>0)g+=`<line x1="${TL.PADL-DAY/2}" y1="${YB(floorV)}" x2="${X(s1)+DAY/2}" y2="${YB(floorV)}" stroke="#e53e3e" stroke-width="1.2" stroke-dasharray="8,4" opacity=".8"><title>เงินสำรองขั้นต่ำ ${fmt(floorV)}</title></line>`;
+  if(bud)g+=`<path d="${pPath}" fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="2,3"/>`;
   g+=`<path d="${path}" fill="none" stroke="#2b6cb0" stroke-width="2"/>`;
   if(sPath)g+=`<path d="${sPath}" fill="none" stroke="${TL_SLIP}" stroke-width="2.2" stroke-dasharray="7,3"/>`;
   /* จุดบนวันที่ใส่ยอดสลิป — ชี้ให้เห็นว่าเส้นแยกออกมาเพราะสลิปใบไหน */
@@ -5505,25 +5834,27 @@ function renderFlowTimeline(c,opts){
     if(useSB)mk(sBon,'🎁 สลิปโบนัส',c.slipB,bonCalc);
   }
   /* จุดบนวันเสาร์/อาทิตย์ = วันที่งบถูกใช้ */
-  if(wkb>0)for(let i=0;i<nD;i++){
-    const s=s0+i;if(!isWkbDay(s))continue;
+  if(bud)for(let i=0;i<nD;i++){
+    const s=s0+i;if(!isWkbDay(s)||!(wkb>0))continue;
     const[wy,wm,wd]=serDt(s).split('-').map(Number);
     const dw=new Date(wy,wm-1,wd).getDay();
     g+=`<circle cx="${X(s)}" cy="${YB(plan[i])}" r="3" fill="#805ad5" stroke="#fff" stroke-width="1"><title>${DFULL[dw]} ${tlThDate(serDt(s))} — ถ้าใช้ตามงบ ${fmt(plan[i])}</title></circle>`;
   }
   /* จุดต่ำสุด + ยอดปลายงวด */
-  const iMin=bal.indexOf(Math.min(...bal));
-  if(bal[iMin]<hi){
-    g+=`<circle cx="${X(s0+iMin)}" cy="${YB(bal[iMin])}" r="3.4" fill="#e53e3e"/>`;
-    g+=`<text x="${X(s0+iMin)}" y="${YB(bal[iMin])+15}" text-anchor="middle" font-size="9" font-weight="700" fill="#c53030">ต่ำสุด ${fmt(bal[iMin])}</text>`;
+  /* จุดต่ำสุดของเส้นที่ใช้จริง (ตามจริง ถ้ามี ไม่งั้นเส้นฟ้า) — ตัวเดียวกับ KPI "จุดต่ำสุด" */
+  const lnUse=lnOn?slipLn:bal;
+  const iMin=lnUse.indexOf(Math.min(...lnUse));
+  if(lnUse[iMin]<hi){
+    g+=`<circle cx="${X(s0+iMin)}" cy="${YB(lnUse[iMin])}" r="3.4" fill="#e53e3e"/>`;
+    g+=`<text x="${X(s0+iMin)}" y="${YB(lnUse[iMin])+15}" text-anchor="middle" font-size="9" font-weight="700" fill="#c53030" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">ต่ำสุด ${fmt(lnUse[iMin])}</text>`;
   }
   /* ป้ายปลายเส้น — เส้นล่างสุดป้ายอยู่ใต้จุด เส้นอื่นป้ายอยู่เหนือจุด แล้วดันให้ห่างกันอย่างน้อย 11px
      (สองเส้นเดิมได้ตำแหน่งเหมือนก่อนเพิ่มเส้นสลิปทุกประการ: คงเหลือ −8 · ตามงบ +15) */
   const planCol=plan[nD-1]<0?'#c53030':'#805ad5';
   /* ยอดเต็มถึงสตางค์ — ตรงกับตัวเลขในกล่องกระทบยอดและ tooltip (เดิมปัดเป็นบาทเต็ม ดูเหมือนไม่ตรงกัน) */
   const ends=[{v:bal[nD-1],t:`คงเหลือ ${fmt(bal[nD-1])}`,col:'#2b6cb0'}];
-  if(wkb>0)ends.push({v:plan[nD-1],t:`ตามงบ ${fmt(plan[nD-1])}`,col:planCol});
-  if(slipOn)ends.push({v:slipLn[nD-1],t:`ตามสลิป ${fmt(slipLn[nD-1])}`,col:TL_SLIP});
+  if(bud)ends.push({v:plan[nD-1],t:`ตามงบ ${fmt(plan[nD-1])}`,col:planCol});
+  if(lnOn)ends.push({v:slipLn[nD-1],t:`${lnLbl} ${fmt(slipLn[nD-1])}`,col:TL_SLIP});
   ends.forEach(e=>{e.y=YB(e.v);});
   ends.sort((a,b)=>a.y-b.y);
   ends.forEach((e,k)=>{e.ly=(k>0&&k===ends.length-1)?e.y+15:e.y-8;});
@@ -5555,9 +5886,12 @@ function renderFlowTimeline(c,opts){
      แต่ยังถูกนับในกระทบยอด ยอด "เงินคงเหลือใช้จริง" จึงตรงกับกล่องสรุปเงินเสมอ */
   const fInT=offRange.filter(e=>e.dir==='in').reduce((a,e)=>a+e.v,0);
   const fOutT=offRange.filter(e=>e.dir==='out').reduce((a,e)=>a+e.v,0);
-  const allIn=dated.concat(undated,offRange).filter(e=>e.dir==='in').reduce((a,e)=>a+e.v,0);
-  const allOut=dated.concat(undated,offRange).filter(e=>e.dir==='out').reduce((a,e)=>a+e.v,0);
-  const tlEnd=bal[nD-1]+uInT-uOutT+fInT-fOutT;
+  /* รวมเงินเข้า/ออก "ของงวดนี้ตามแผน" — นับจากรายการก่อนเลื่อนบัตรเครดิต จึงเทียบกับกล่องสรุปเงินได้ตรงๆ */
+  const allIn=evPlanAll.filter(e=>e.dir==='in').reduce((a,e)=>a+e.v,0);
+  const allOut=evPlanAll.filter(e=>e.dir==='out').reduce((a,e)=>a+e.v,0);
+  /* ปลายเส้นฟ้า → เงินของงวดนี้: ถอดยอดยกมา · บวกรายการที่ไม่ได้วาด · บัตรที่ยกไปงวดหน้าเป็นค่าใช้จ่ายของงวดนี้ (หัก)
+     · บัตรของงวดก่อนที่มาออกงวดนี้ไม่ใช่ค่าใช้จ่ายของงวดนี้ (บวกกลับ) */
+  const tlEnd=bal[nD-1]-ob+uInT-uOutT+fInT-fOutT-ccDefV+ccInV;
   /* ตาข่ายนิรภัย: ถ้ายอดไม่ตรงกับ finalCash ให้โชว์ส่วนต่าง แทนที่จะเพี้ยนเงียบๆ
      (เช่นผู้ใช้พิมพ์จำนวนเงินติดลบ ซึ่ง push() ข้ามไป) */
   const diff=(c.finalCash!=null)?(c.finalCash-tlEnd):0;
@@ -5567,7 +5901,7 @@ function renderFlowTimeline(c,opts){
   const hasIncDiff=Math.abs(incDiff)>=0.005;
 
   /* ── สรุปจำนวนรายการที่ติ๊ก "จัดการแล้ว" — นับทุกรายการของงวด รวมที่ยังไม่ระบุวันที่/นอกช่วง ── */
-  const ckAllEv=dated.concat(undated,offRange).filter(e=>CK_KIND[e.kind]);
+  const ckAllEv=evPlanAll.filter(e=>CK_KIND[e.kind]);
   const ckDone=ckAllEv.filter(e=>e.dn).length;
   const ckTag=ckAllEv.length
     ? ` <span class="flow-ck${ckDone===ckAllEv.length?' full':''}" title="ติ๊ก ☑ จัดการแล้ว ในตารางรายการ แล้วรายการนั้นจะถูกขีดฆ่าบนไทม์ไลน์">✅ จัดการแล้ว ${ckDone}/${ckAllEv.length}</span>`
@@ -5589,8 +5923,11 @@ function renderFlowTimeline(c,opts){
   }
   unHtml+=`<div class="flow-rec-h">🧾 กระทบยอดกับกล่อง “สรุปเงิน”</div>
     <div class="li${hasIncDiff?' flow-rec-warn':''}"><span>รวมเงินเข้าทั้งหมด <span class="flow-rec-ref">${hasIncDiff?`⚠️ ต่างจาก “รวมรายได้” ${fmt(Math.abs(incDiff))}`:'= รวมรายได้ ก่อนหักภาษี'}</span></span><span class="vai">${fmt(allIn)}</span></div>
-    <div class="li"><span>รวมเงินออกทั้งหมด <span class="flow-rec-ref">SSO + กองทุนฯ + รายการหัก + ผ่อน/ประกัน + แบ่งลงทุน</span></span><span class="vad">−${fmt(allOut)}</span></div>
-    <div class="li flow-un-sum"><span>ยอดคงเหลือบนไทม์ไลน์</span><span>${fmt(bal[nD-1])}</span></div>`;
+    <div class="li"><span>รวมเงินออกทั้งหมด <span class="flow-rec-ref">SSO + กองทุนฯ + รายการหัก + ผ่อน/ประกัน + แบ่งลงทุน (ยอดตามแผน)</span></span><span class="vad">−${fmt(allOut)}</span></div>
+    <div class="li flow-un-sum"><span>ยอดคงเหลือบนไทม์ไลน์ <span class="flow-rec-ref">ปลายเส้นสีฟ้า</span></span><span>${fmt(bal[nD-1])}</span></div>`;
+  if(ob)unHtml+=`<div class="li flow-un-sum"><span>ยอดยกมาต้นงวด (ถอดออก) <span class="flow-rec-ref">เส้นเริ่มจากยอดนี้ · ${obSrcTxt}</span></span><span>${fmtSg(-ob)}</span></div>`;
+  if(ccDefV)unHtml+=`<div class="li flow-un-sum"><span>💳 บัตรที่ครบกำหนดหลังงวดนี้ <span class="flow-rec-ref">${ccDef.length} รายการ · เป็นค่าใช้จ่ายงวดนี้ แต่เงินยังไม่ออก จึงไม่อยู่บนเส้น</span></span><span>${fmtSg(-ccDefV)}</span></div>`;
+  if(ccInV)unHtml+=`<div class="li flow-un-sum"><span>💳 บัตรของงวดก่อนที่มาออกงวดนี้ <span class="flow-rec-ref">${ccIn.length} รายการ · อยู่บนเส้น แต่ไม่ใช่ค่าใช้จ่ายงวดนี้</span></span><span>${fmtSg(ccInV)}</span></div>`;
   if(undated.length)unHtml+=`<div class="li flow-un-sum"><span>รายการที่ยังไม่ระบุวันที่</span><span>${(uInT-uOutT)<0?'−':'+'}${fmt(Math.abs(uInT-uOutT))}</span></div>`;
   if(offRange.length)unHtml+=`<div class="li flow-un-sum"><span>รายการที่วันที่อยู่นอกช่วง</span><span>${(fInT-fOutT)<0?'−':'+'}${fmt(Math.abs(fInT-fOutT))}</span></div>`;
   if(hasDiff)unHtml+=`<div class="li flow-un-sum flow-rec-warn"><span>⚠️ รายการที่ไม่ได้แสดงบนไทม์ไลน์</span><span>${diff<0?'−':'+'}${fmt(Math.abs(diff))}</span></div>`;
@@ -5598,24 +5935,90 @@ function renderFlowTimeline(c,opts){
      ส่วนต่างมาจาก slipDiffs() ตัวเดียวกับตาราง (ไม่ใช่ระยะห่างของเส้น ซึ่งนับเฉพาะสลิปที่วาดได้) */
   const finCalc=tlEnd+diff;
   const smo=slipDiffs(c.slip,c.slipB,(slipOn?_sp:slipPartsFromCtx(c)).sal,bonusNetOf(c.aArr,c.dArr));
+  /* ✍️ ส่วนต่างจ่ายจริง — actVarOf() ตัวเดียวกับคอลัมน์ "จ่ายจริงต่างแผน" ในตารางสรุปรายปี */
+  const av=actVarOf(c.dArr,c.pArr);
   const tblRef=col=>`<span class="flow-rec-ref">= คอลัมน์ “${col}” ในตารางสรุปรายเดือน</span>`;
-  unHtml+=`<div class="li flow-un-tot"><span>= เงินคงเหลือใช้จริง${smo.has?' (คำนวณ) <span class="flow-rec-ref">= กล่อง “สรุปเงิน”</span>':' '+tblRef('ใช้จริง')}</span><span>${fmt(finCalc)}</span></div>`;
+  const adjN=smo.has||av.n;
+  unHtml+=`<div class="li flow-un-tot"><span>= เงินคงเหลือใช้จริง${adjN?' (คำนวณ) <span class="flow-rec-ref">= กล่อง “สรุปเงิน”</span>':' '+tblRef('ใช้จริง')}</span><span>${fmt(finCalc)}</span></div>`;
   if(smo.has){
     const parts=[smo.hs?`💵 สลิปเงินเดือน ${fmtSg(smo.dS)}`:'',smo.hb?`🎁 สลิปโบนัส ${fmtSg(smo.dB)}`:''].filter(Boolean).join(' · ');
     unHtml+=`<div class="li flow-slip-row"><span>${smo.d<0?'−':'+'} ส่วนต่างตามสลิป <span class="flow-rec-ref">${parts}</span></span><span>${fmtSg(smo.d)}</span></div>`
-      +`<div class="li flow-un-tot flow-slip-tot"><span>= เงินคงเหลือใช้จริง ตามสลิป ${tblRef('ใช้จริง')}</span><span>${fmt(finCalc+smo.d)}</span></div>`;
+      +`<div class="li flow-un-tot flow-slip-tot"><span>= เงินคงเหลือใช้จริง ตามสลิป ${av.n?'':tblRef('ใช้จริง')}</span><span>${fmt(finCalc+smo.d)}</span></div>`;
   }
-  const finUse=finCalc+smo.d;
-  /* ต่อยอดจนถึง "เหลือหลังหักงบ" ของตารางสรุปรายเดือน
-     ต้องหักด้วยงบ "เต็มงวด" (wkFull) ไม่ใช่ wkAcc ซึ่งนับเฉพาะวันหยุดที่อยู่ในกรอบที่วาดบนแกน
-     ไม่งั้นตัวเลขปิดท้ายของสองหน้าจะไม่มีทางตรงกัน — ส่วนป้าย "ตามงบ" ที่ปลายเส้นจำลองยังไม่รวม
-     รายการไม่ระบุวันที่/นอกช่วง (บอกไว้ใต้ป้ายปลายเส้นแล้ว) · เดือนที่กรอกสลิปต่อจากยอดตามสลิป */
-  if(wkb>0){
-    const leftFull=finUse-wkFull;
-    unHtml+=`<div class="li"><span>− งบใช้จ่ายวันหยุดทั้งงวด <span class="flow-rec-ref">${wkFullD} วันหยุด × ${tlAmt(wkb)} · ทั้งงวด ไม่ใช่เฉพาะช่วงที่วาด</span></span><span class="vad">−${fmt(wkFull)}</span></div>
-    <div class="li flow-un-tot${smo.has?' flow-slip-tot':''}"><span>= เหลือหลังหักงบวันหยุด${smo.has?' ตามสลิป':''} ${tblRef('เหลือหลังหักงบ')}</span><span${leftFull<0?' class="vad"':''}>${fmt(leftFull)}</span></div>`;
+  const avParts=['fix','vari','plan'].filter(k=>Math.abs(av[k])>=0.005).map(k=>`${ACT_CAT[k]} ${fmtSg(av[k])}`).join(' · ')||'ตรงแผนทุกรายการ';
+  if(av.n){
+    unHtml+=`<div class="li flow-slip-row"><span>${av.d>0?'−':'+'} ✍️ จ่ายจริงต่างจากแผน <span class="flow-rec-ref">${av.n} รายการ · ${avParts}</span></span><span>${fmtSg(-av.d)}</span></div>`
+      +`<div class="li flow-un-tot flow-slip-tot"><span>= เงินคงเหลือใช้จริง ตามจริง ${tblRef('ใช้จริง')}</span><span>${fmt(finCalc+smo.d-av.d)}</span></div>`;
+  }
+  const finUse=finCalc+smo.d-av.d;
+  const lnTag=adjN?(av.n?' ตามจริง':' ตามสลิป'):'';
+  /* ต่อยอดจนถึง "เหลือหลังหักงบ" ของตารางสรุปรายเดือน — หักงบ "เต็มงวด" ไม่ใช่เฉพาะวันที่อยู่ในกรอบที่วาด */
+  const leftFull=finUse-budFull;
+  if(bud){
+    if(wkb>0)unHtml+=`<div class="li"><span>− งบใช้จ่ายวันหยุดทั้งงวด <span class="flow-rec-ref">${wkFullD} วันหยุด × ${tlAmt(wkb)} · ทั้งงวด ไม่ใช่เฉพาะช่วงที่วาด</span></span><span class="vad">−${fmt(wkFull)}</span></div>`;
+    if(wdb>0)unHtml+=`<div class="li"><span>− งบใช้จ่ายวันธรรมดาทั้งงวด <span class="flow-rec-ref">${wdFullD} วัน × ${tlAmt(wdb)}</span></span><span class="vad">−${fmt(wdFull)}</span></div>`;
+    unHtml+=`<div class="li flow-un-tot${adjN?' flow-slip-tot':''}"><span>= เหลือหลังหักงบ${wdb>0?'รายวัน':'วันหยุด'}${lnTag} ${tblRef('เหลือหลังหักงบ')}</span><span${leftFull<0?' class="vad"':''}>${fmt(leftFull)}</span></div>`;
+  }
+  /* 🏦 ยอดยกไปงวดถัดไป = ยอดยกมา + เหลือหลังหักงบ ± จังหวะบัตรเครดิต — ตัวเดียวกับ closingOf() ของตารางสรุปรายปี */
+  const ccAdjA=ccDefA-ccInV,closeV=ob+leftFull+ccAdjA;
+  if(ob||ccAdjA){
+    if(ob)unHtml+=`<div class="li"><span>+ ยอดยกมาต้นงวด <span class="flow-rec-ref">${obSrcTxt}</span></span><span class="${ob<0?'vad':'vai'}">${fmtSg(ob)}</span></div>`;
+    if(ccDefA)unHtml+=`<div class="li"><span>+ 💳 บัตรที่ยังไม่ครบกำหนด <span class="flow-rec-ref">ยกไปออกงวดหน้า</span></span><span class="vai">+${fmt(ccDefA)}</span></div>`;
+    if(ccInV)unHtml+=`<div class="li"><span>− 💳 บัตรของงวดก่อนที่ออกงวดนี้</span><span class="vad">−${fmt(ccInV)}</span></div>`;
+    unHtml+=`<div class="li flow-un-tot flow-close-tot"><span>= 🏦 ยอดยกไปงวดถัดไป ${tblRef('ยอดยกไป')}</span><span${closeV<floorV?' class="vad"':''}>${fmt(closeV)}${closeV<floorV?' ⚠️':''}</span></div>`;
   }
   unHtml+=`</div>`;
+
+  /* ── 📊 KPI ของงวด — คิดจากตัวเลขชุดเดียวกับกล่องกระทบยอดด้านล่าง ── */
+  const taxK=getTaxFromD(c.dArr),takeK=(c.totInc||0)-(c.sso||0)-(c.pvd||0)-taxK;
+  const dsp=dedSplit(c.dArr),planK=planTotal(c.pArr);
+  const invK=(c.iArr||[]).reduce((a,x)=>{const v=nf(x.v);return a+(x.t==='%'?(c.invBase||0)*v/100:v);},0);
+  const thK=takeK+smo.d;
+  const saveK=invK+leftFull,rateK=thK>0?saveK/thK:null;
+  const fixK=thK>0?(dsp.fix+planK)/thK:null;
+  const lowV=lnUse[iMin],lowDt=serDt(s0+iMin);
+  /* เงินพอใช้: วันแรกที่เส้นตามงบ (หรือเส้นที่ใช้จริง เมื่อไม่ได้ตั้งงบ) ต่ำกว่าเงินสำรอง/0
+     ไม่รู้ยอดยกมา (งวดแรกของข้อมูล) → ข้ามช่วงก่อนเงินเดือนออก ที่ติดลบชั่วคราวเพราะเริ่มนับจาก 0 */
+  const runLn=bud?plan:lnUse,thr=floorV>0?floorV:0;
+  let iRun=-1;
+  for(let i=(obInfo.src==='none'?Math.max(0,sPay-s0):0);i<nD;i++)if(runLn[i]<thr-0.005){iRun=i;break;}
+  const perDays=Math.max(1,sPayNext-sPay),burn=(budFull+dsp.vari+(av.vari||0))/perDays;
+  const extraD=(iRun<0&&burn>0)?Math.floor((runLn[nD-1]-thr)/burn):null;
+  const pctK=v=>v==null?'—':(v*100).toFixed(1)+'%';
+  const kpi=(ico,lbl,val,sub,lvl,ttl)=>`<div class="kpi ${lvl||''}" title="${esc(ttl||'')}"><div class="kpi-l">${ico} ${lbl}</div><div class="kpi-v">${val}</div><div class="kpi-s">${sub}</div></div>`;
+  const kHtml='<div class="kpi-strip">'
+    +kpi('💰','อัตราการออม',pctK(rateK),`ลงทุน ${tlAmt(invK)} + เหลือ ${tlAmt(leftFull)}`,
+        rateK==null?'':rateK>=0.2?'good':rateK>=0.1?'warn':'bad','อัตราการออม = (แบ่งลงทุน + เหลือหลังหักงบ) ÷ รายได้รับจริง · เป้าหมายทั่วไป ≥ 20%')
+    +kpi('🔒','ภาระคงที่',pctK(fixK),`หักคงที่ ${tlAmt(dsp.fix)} + ผ่อน/ประกัน ${tlAmt(planK)}`,
+        fixK==null?'':fixK<=0.35?'good':fixK<=0.5?'warn':'bad','ภาระคงที่ = (รายการหักคงที่ + ผ่อน/ประกัน) ÷ รายได้รับจริง · ไม่ควรเกิน 35–50%')
+    +kpi('✍️','จ่ายจริงต่างแผน',av.n?fmtSg(av.d):'—',av.n?avParts:'ติ๊ก ☑ แล้วกรอกยอดจ่ายจริงใต้รายการ',
+        av.n?(av.d>0.005?'bad':'good'):'','บวก = จ่ายเกินแผน · ลบ = จ่ายน้อยกว่าแผน (เฉพาะรายการที่กรอกยอดจ่ายจริง)')
+    +kpi('📉','จุดต่ำสุด',fmt(lowV),`${tlThDate(lowDt)}${floorV>0?(lowV<floorV?' · ⚠️ ต่ำกว่าเงินสำรอง':' · เหนือเงินสำรอง'):''}`,
+        lowV<thr?'bad':(floorV>0&&lowV<floorV*1.2)?'warn':'good',`ยอดต่ำสุดบนเส้น${lnOn?lnLbl:'ยอดคงเหลือ'} (รวมยอดยกมา) ในช่วงที่วาด`)
+    +kpi('⏳','เงินพอใช้',iRun>=0?`ถึง ${tlThDate(serDt(s0+iRun))}`:'ถึงงวดหน้า ✓',
+        iRun>=0?`${bud?'เส้นตามงบ':'ยอดคงเหลือ'}ต่ำกว่า${floorV>0?'เงินสำรอง':' 0'} ตั้งแต่วันนี้`
+          :(extraD!=null?`เหลือพอใช้ต่ออีก ≈ ${Math.max(0,extraD)} วัน (อัตรา ${tlAmt(burn)}/วัน)`:'ยังไม่มีรายจ่ายรายวันให้คิดอัตรา'),
+        iRun>=0?'bad':(extraD!=null&&extraD<7?'warn':'good'),
+        'วันแรกที่เส้น'+(bud?'ตามงบ':'ยอดคงเหลือ')+'ต่ำกว่า'+(floorV>0?'เงินสำรองขั้นต่ำ':' 0')+' · อัตราใช้จ่าย/วัน = (งบรายวันทั้งงวด + รายการผันแปร) ÷ จำนวนวันของงวด')
+    +'</div>';
+  /* ── ⚙️ แถวตั้งค่า: งบวันธรรมดา · ยอดยกมา · เงินสำรอง · บัตรเครดิต ── */
+  let ctl2='';
+  if(interactive){
+    const obAutoV=obInfo.src==='set'?ledBatch(()=>openingAuto(c.ym)).v:ob;
+    ctl2=`<div class="flow-ctl flow-ctl2">`
+      +`<span class="fc-it">🗓️ งบวันธรรมดา <input type="number" class="fx-wkb" value="${esc(_cfg.wdb)}" min="0" placeholder="0" onchange="setCfg('wdb',this.value)"> บาท/วัน <span class="fc-sub">จ.–ศ. ตั้งแต่วันเงินเดือนออก · ใช้ทุกเดือน${wdb>0?` · ${wdDays} วัน = ${tlAmt(wdAcc)}`:''}</span></span>`
+      +`<span class="fc-it">🏦 ยอดยกมาต้นงวด <input type="number" class="fx-ob" value="${esc(_ob)}" placeholder="อัตโนมัติ ${fN(obAutoV)}" onchange="setOb(this.value)" title="ยอดเงินในบัญชี ณ ต้นงวด — ว่างไว้ = ยกมาจากยอดยกไปของงวดก่อน">`
+        +(obInfo.src==='set'?`<button class="wkb-btn gh" onclick="setOb('')">↩︎ อัตโนมัติ ${tlAmt(obAutoV)}</button>`:` <span class="fc-sub">${obSrcTxt}</span>`)+`</span>`
+      +`<span class="fc-it">🛟 เงินสำรองขั้นต่ำ <input type="number" class="fx-wkb" value="${esc(_cfg.floor)}" min="0" placeholder="0" onchange="setCfg('floor',this.value)"> บาท <span class="fc-sub">ใช้ทุกเดือน</span></span>`
+      +`<span class="fc-it">💳 บัตรเครดิต ตัดรอบวันที่ <input type="number" class="fx-day" value="${esc(_cfg.ccCut)}" min="1" max="31" placeholder="–" onchange="setCfg('ccCut',this.value)"> ชำระวันที่ <input type="number" class="fx-day" value="${esc(_cfg.ccDue)}" min="1" max="31" placeholder="–" onchange="setCfg('ccDue',this.value)">`
+        +` <span class="fc-sub">${ccMode?`เงินออกวันครบกำหนดชำระ${ccDef.length?` · ยกไปงวดหน้า ${ccDef.length} รายการ`:''}${ccIn.length?` · ยกมาจากงวดก่อน ${ccIn.length} รายการ`:''}`:'ว่าง = ลงวันที่รูดตามเดิม'}</span></span>`
+      +`</div>`;
+  }else{
+    const bits=[ob?`🏦 ยอดยกมา <strong>${fmt(ob)}</strong> <span class="fc-sub">(${obSrcTxt})</span>`:'',
+      wdb>0?`🗓️ งบวันธรรมดา <strong>${tlAmt(wdb)}</strong>/วัน`:'',floorV>0?`🛟 เงินสำรอง <strong>${tlAmt(floorV)}</strong>`:'',
+      ccMode?`💳 บัตรเครดิต ตัดรอบวันที่ ${esc(_cfg.ccCut)} · ชำระวันที่ ${esc(_cfg.ccDue)}`:''].filter(Boolean);
+    if(bits.length)ctl2=`<div class="flow-ctl flow-ctl2">${bits.join(' · ')}</div>`;
+  }
 
   box.innerHTML=`<div class="card flow-card">
     <div class="ch cbl">🧭 ไทม์ไลน์กระแสเงิน${perTag}
@@ -5634,11 +6037,16 @@ function renderFlowTimeline(c,opts){
         ${wkb>0?`<span class="flow-ctl-sum">${wkDays} วันหยุดทั้งงวด (${tlThDate(payShow)} → ก่อน ${tlThDate(serDt(sPayNext))}) × ${tlAmt(wkb)} = <strong>${tlAmt(wkAcc)}</strong>${wkSkip?` · <span class="wkb-skip">ข้าม ${wkSkip} วันหยุดก่อนเงินเดือนออก</span>`:''}
           <span class="wkb-full">${wkAcc===wkFull?`✓ ตรงกับคอลัมน์ “งบวันหยุด” ในตารางสรุปรายเดือน`:`↔ ทั้งงวด ${wkFullD} วันหยุด = <strong>${tlAmt(wkFull)}</strong> = คอลัมน์ “งบวันหยุด” ในตาราง`} · เหลือปลายงวด <strong style="color:${plan[nD-1]<0?'#c53030':'#805ad5'}">${tlAmt(plan[nD-1])}</strong>${plan[nD-1]<0?' ⚠️ เกินกำลัง':''}</span></span>`:'<span class="flow-ctl-sum">ใส่ตัวเลขเพื่อดูเส้นจำลอง</span>'}
       </div>`:''}
+      ${ctl2}
+      ${kHtml}
       <div class="flow-hint">← เลื่อนซ้าย-ขวาเพื่อดูทั้งช่วง →</div>
       <div class="flow-scroll"><div class="flow-inner"><svg class="fx-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"></svg><div class="flow-tip fx-tip"></div></div></div>
       <div class="flow-note">
-        <strong>💧 ยอดคงเหลือสะสม</strong> — เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ<br>
-        <strong style="color:#805ad5">🗓️ ถ้าใช้ตามงบวันหยุด</strong> — เส้นจำลอง: ยอดคงเหลือ หัก<strong>งบที่ตั้งไว้ทุกวันเสาร์และอาทิตย์ โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันหยุดที่อยู่ก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ 0 ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด${slipOn?` · <strong>เดือนนี้กรอกสลิปแล้ว เส้นนี้จึงคิดต่อจาก<span style="color:${TL_SLIP}">เส้นตามสลิป</span></strong> (เงินที่ได้จริง)`:''}<br>
+        <strong>💧 ยอดคงเหลือสะสม</strong> — ${ob?`เริ่มจาก<strong>ยอดยกมาต้นงวด ${fmt(ob)}</strong> (${obSrcTxt}) แล้วบวก/หักรายการของงวดนี้ตามวันที่ (ยอดตามแผน)`:`เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ · กรอก <strong>🏦 ยอดยกมาต้นงวด</strong> ด้านบนเพื่อให้เส้นเป็นยอดเงินในบัญชีจริง`}<br>
+        ${bud?`<strong style="color:#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</strong> — เส้นจำลอง: ยอดคงเหลือ หัก${wkb>0?`<strong>งบวันหยุดทุกวันเสาร์และอาทิตย์</strong>`:''}${wkb>0&&wdb>0?' และ':''}${wdb>0?`<strong>งบวันธรรมดาทุกวันจันทร์–ศุกร์</strong>`:''} <strong>โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันหยุดที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ${floorV>0?'เงินสำรอง':' 0'}ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด${lnOn?` · <strong>เส้นนี้คิดต่อจาก<span style="color:${TL_SLIP}">เส้น${lnLbl}</span></strong> (เงินที่ได้/จ่ายจริง)`:''}<br>`:''}
+        ${floorV>0?`<strong style="color:#c53030">🛟 เส้นประแดง</strong> — เงินสำรองขั้นต่ำ ${fmt(floorV)} ยอดที่ต่ำกว่าเส้นนี้ = เริ่มกินเงินสำรองฉุกเฉิน (KPI “จุดต่ำสุด” และ “เงินพอใช้” เตือนให้)<br>`:''}
+        ${hasAct?`<strong style="color:${TL_SLIP}">✍️ ยอดจ่ายจริง</strong> — รายการที่ติ๊ก ☑ แล้วกรอกยอด/วันที่จ่ายจริง: เส้นสีส้มถอดยอดแผนออกจากวันเดิม แล้วหักยอดจริงในวันที่จ่ายจริง ${actEv.length} รายการ (เส้นฟ้ายังเป็นยอดตามแผน จึงเห็นส่วนต่างได้)<br>`:''}
+        ${ccMode?`<strong style="color:#553c9a">💳 บัตรเครดิต</strong> — รายการที่จ่ายด้วยบัตรถูกย้ายไปลง<strong>วันครบกำหนดชำระ</strong> (ตัดรอบวันที่ ${esc(_cfg.ccCut)} · ชำระวันที่ ${esc(_cfg.ccDue)}) ซึ่งเป็นวันที่เงินออกจากบัญชีจริง${ccDef.length?` · ${ccDef.length} รายการครบกำหนดหลังงวดนี้ จึงยกไปออกงวดหน้า (${fmt(ccDefV)})`:''}${ccIn.length?` · ป้าย ↪︎ = ยอดบัตรของงวดก่อนที่มาครบกำหนดงวดนี้ (${fmt(ccInV)})`:''}<br>`:''}
         ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
         ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
@@ -5656,8 +6064,9 @@ function renderFlowTimeline(c,opts){
   const _every=dated.concat(undated,offRange);
   const statAll=_every.filter(e=>STAT_KIND[e.kind]).reduce((a,e)=>a+e.v,0);
   const incAll=_every.filter(e=>e.dir==='in').reduce((a,e)=>a+e.v,0);
-  svg._fx={s0,nD,bal,plan,wkb,byDay,W,H,DAY:DAY,PADL:TL.PADL,balTop,BAL_H:TL.BAL_H,lo,span,pay:payShow,statAll,incAll,
-    slip:slipOn?slipLn:null,iSlip,sSal:useS?sSal:null,slipV:useS?nf(c.slip):0,salCalc,
+  svg._fx={s0,nD,bal,plan,wkb,wdb,bud,ob,floorV,sPayNext,actD,actAt,actFrom,lnLbl,hasAct,
+    byDay,W,H,DAY:DAY,PADL:TL.PADL,balTop,BAL_H:TL.BAL_H,lo,span,pay:payShow,statAll,incAll,
+    slip:lnOn?slipLn:null,iSlip,sSal:useS?sSal:null,slipV:useS?nf(c.slip):0,salCalc,
     sBon:useSB?sBon:null,slipBV:useSB?nf(c.slipB):0,bonCalc};
   svg._fxPin=false;
   /* เมาส์/ปากกาเท่านั้น — บนมือถือการลากคือการเลื่อนจอ ไม่ควรเด้ง tooltip */
@@ -5690,7 +6099,7 @@ function flowHover(evt){
   csC.setAttribute('cx',x);csC.setAttribute('cy',yb);
   /* เส้นตามสลิปเริ่มที่วันแรกที่แยกจากเส้นหลัก — ก่อนหน้านั้นไม่มีจุดให้ชี้ */
   const csR=svg.querySelector('.fx-crossR'),onSlip=!!F.slip&&F.iSlip>=0&&i>=F.iSlip;
-  csS.style.display=F.wkb>0?'':'none';
+  csS.style.display=F.bud?'':'none';
   csS.setAttribute('cx',x);csS.setAttribute('cy',ys);
   if(csR){csR.style.display=onSlip?'':'none';if(onSlip){csR.setAttribute('cx',x);csR.setAttribute('cy',YBh(F.slip[i]));}}
   cross.style.display='';
@@ -5712,8 +6121,19 @@ function flowHover(evt){
   const addS=F.sSal!=null&&s===F.sSal,addB=F.sBon!=null&&s===F.sBon;
   /* adj = ยอดสลิปที่เข้าวันนี้ − ยอดคำนวณของรายการที่สลิปเข้าไปแทน */
   const adj=(addS?F.slipV:0)+(addB?F.slipBV:0)-(swIn-swOut);
-  const bySlip=addS||addB||swIn>0||swOut>0;
-  const sTag=' <span class="ftip-stag">ตามสลิป</span>';
+  /* ✍️ ยอดจ่ายจริง — aDel = ส่วนที่เส้นตามจริงต่างจากยอดแผนในวันนี้ (ถอดยอดแผน + หักยอดจริงที่ลงวันนี้) */
+  const aDel=F.slip?(F.actD[s]||0):0;
+  const aHere=F.slip?(F.actAt[s]||[]):[],aFrom=F.slip?(F.actFrom[s]||[]):[];
+  const bySlip=addS||addB||swIn>0||swOut>0||aHere.length>0||aFrom.length>0;
+  const sTag=` <span class="ftip-stag">${F.lnLbl||'ตามสลิป'}</span>`;
+  /* บรรทัดย่อยใต้รายการที่กรอกยอดจ่ายจริง */
+  const actSub=e=>{
+    if(!F.slip||e.va==null)return'';
+    const d=e.va-e.v,sT=isDt(e.da)?dSer(e.da):s,moved=sT!==s&&aFrom.some(z=>z.e===e&&z.sT!==s);
+    return`<div class="ftip-r ftip-act"><span>✍️ จ่ายจริง ${fmt(e.va)}${moved?` · วันที่ ${tlThDate(e.da)}`:''}</span><span>${Math.abs(d)<0.005?'ตรงแผน':(d>0?'เกิน ':'ต่ำกว่า ')+fmt(Math.abs(d))}</span></div>`;
+  };
+  /* รายการที่ลงวันอื่นตามแผน แต่จ่ายจริงวันนี้ */
+  const actMovedIn=aHere.filter(e=>dSer(e.dt)!==s);
   /* ที่มาของยอด: สลิปใบไหนถูกใช้แทนยอดคำนวณเท่าไร + ขาด/เกิน (แบบเดียวกับการ์ดเทียบสลิป) */
   const slipRow=(ico,lbl,v,calc)=>{const d=v-calc,k=slipKind(d);
     return`<div class="ftip-r ftip-slipd ftip-slip-${k}"><span>${ico} ${lbl} ${fmt(v)} <span class="ftip-calc">แทนยอดคำนวณ ${fmt(calc)}</span></span><span>${slipWord(d)}</span></div>`;};
@@ -5760,7 +6180,7 @@ function flowHover(evt){
       keys.forEach(k=>{
         h+=`<div class="ftip-r ftip-pmrow"><span>${PM_META[k].icon} ${PM_META[k].label}</span><span>${fmt(sum(k))}</span></div>`;
         grp[k].slice().sort((a,b)=>b.v-a.v).forEach(e=>{
-          h+=`<div class="ftip-r ftip-gi${ckC(e)}"><span>${ckN(e)}</span><span class="ftip-out">−${fmt(e.v)}</span></div>`;
+          h+=`<div class="ftip-r ftip-gi${ckC(e)}"><span>${ckN(e)}</span><span class="ftip-out">−${fmt(e.v)}</span></div>`+actSub(e);
         });
       });
       /* แถวปิดท้าย — รวมทุกกลุ่มวิธีจ่ายเข้าด้วยกัน จะได้ไม่ต้องไล่บวกหัวกลุ่มเอง
@@ -5775,25 +6195,32 @@ function flowHover(evt){
         h+=`<div class="ftip-note">* รวมกับประกันสังคม/กองทุนฯ/ภาษี เป็นเงินออกวันนี้ทั้งหมด ${fmt(outSum+statSum)}</div>`;
       }
     }
-    const net=tIn-tOut+adj;
+    actMovedIn.forEach(e=>{h+=`<div class="ftip-r ftip-act"><span>✍️ ${esc(e.n)} จ่ายจริงวันนี้ <span class="ftip-calc">แผน ${tlThDate(e.dt)} ${fmt(e.v)}</span></span><span class="ftip-out">−${fmt(e.va)}</span></div>`;});
+    const net=tIn-tOut+adj+aDel;
     h+=`<div class="ftip-r ftip-net"><span>สุทธิวันนี้${bySlip?sTag:''}</span><span>${net<0?'−':'+'}${fmt(Math.abs(net))}</span></div>`;
   }else{
     h+=`<div class="ftip-r ftip-none"><span>— ไม่มีรายการวันนี้ —</span></div>`+slipRows();
-    /* วันที่ไม่มีรายการแต่มียอดสลิปเข้า (เช่นแถวโบนัสยังไม่ได้กรอกยอด) */
-    if(bySlip)h+=`<div class="ftip-r ftip-net"><span>สุทธิวันนี้${sTag}</span><span>${adj<0?'−':'+'}${fmt(Math.abs(adj))}</span></div>`;
+    actMovedIn.forEach(e=>{h+=`<div class="ftip-r ftip-act"><span>✍️ ${esc(e.n)} จ่ายจริงวันนี้ <span class="ftip-calc">แผน ${tlThDate(e.dt)} ${fmt(e.v)}</span></span><span class="ftip-out">−${fmt(e.va)}</span></div>`;});
+    /* วันที่ไม่มีรายการแต่มียอดสลิปเข้า (เช่นแถวโบนัสยังไม่ได้กรอกยอด) หรือมีรายการที่จ่ายจริงวันนี้ */
+    if(bySlip)h+=`<div class="ftip-r ftip-net"><span>สุทธิวันนี้${sTag}</span><span>${(adj+aDel)<0?'−':'+'}${fmt(Math.abs(adj+aDel))}</span></div>`;
   }
   /* ยอดคงเหลือสะสม — ตั้งแต่วันแรกที่สลิปมีผล ใช้ค่าบนเส้นตามสลิป (สีส้ม) และบอกยอดคำนวณ (เส้นสีฟ้า) ไว้เทียบ */
   const balD=onSlip?F.slip[i]-F.bal[i]:0;
+  const balUse=onSlip?F.slip[i]:F.bal[i];
   if(onSlip){
-    h+=`<div class="ftip-r ftip-bal"><span>💧 ยอดคงเหลือสะสม${sTag}</span><span>${fmt(F.slip[i])}</span></div>`
-      +`<div class="ftip-r ftip-calcrow"><span>ยอดคำนวณ (เส้นสีฟ้า)${Math.abs(balD)>=0.005?` · ตามสลิป${balD<0?'น้อยกว่า':'มากกว่า'} ${fmt(Math.abs(balD))}`:' · เท่ากัน'}</span><span>${fmt(F.bal[i])}</span></div>`;
+    h+=`<div class="ftip-r ftip-bal${F.floorV>0&&balUse<F.floorV?' ftip-low':''}"><span>💧 ยอดคงเหลือสะสม${sTag}</span><span>${fmt(F.slip[i])}</span></div>`
+      +`<div class="ftip-r ftip-calcrow"><span>ยอดคำนวณ (เส้นสีฟ้า)${Math.abs(balD)>=0.005?` · ${F.lnLbl}${balD<0?'น้อยกว่า':'มากกว่า'} ${fmt(Math.abs(balD))}`:' · เท่ากัน'}</span><span>${fmt(F.bal[i])}</span></div>`;
   }else{
-    h+=`<div class="ftip-r ftip-bal"><span>💧 ยอดคงเหลือสะสม</span><span>${fmt(F.bal[i])}</span></div>`;
+    h+=`<div class="ftip-r ftip-bal${F.floorV>0&&balUse<F.floorV?' ftip-low':''}"><span>💧 ยอดคงเหลือสะสม</span><span>${fmt(F.bal[i])}</span></div>`;
   }
+  if(F.ob)h+=`<div class="ftip-note">* รวมยอดยกมาต้นงวด ${fmt(F.ob)}</div>`;
+  if(F.floorV>0&&balUse<F.floorV)h+=`<div class="ftip-note ftip-warn">⚠️ ต่ำกว่าเงินสำรองขั้นต่ำ ${fmt(F.floorV)} อยู่ ${fmt(F.floorV-balUse)}</div>`;
   /* วันหยุดก่อนวันเงินเดือนออกยังไม่ถูกหักงบ — ป้ายต้องบอกให้ตรงกับเส้น ไม่งั้นดูเหมือนงบหาย
      ถ้าใช้ตามงบ = ค่าบนเส้นจำลองตรงๆ (เส้นคิดจากยอดตามสลิปอยู่แล้วเมื่อกรอกสลิป) */
-  const wkAll=dow===0||dow===6,wk=wkAll&&s>=dSer(F.pay);
-  if(F.wkb>0)h+=`<div class="ftip-r ftip-plan${wk?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${onSlip?sTag:''}${wk?' <span class="ftip-wk">หักงบวันนี้</span>':(wkAll?' <span class="ftip-wk-off">ยังไม่ถึงวันเงินเดือนออก</span>':'')}</span><span>${fmt(F.plan[i])}</span></div>`;
+  const wkAll=dow===0||dow===6,inPer=s>=dSer(F.pay)&&s<F.sPayNext;
+  const wk=wkAll&&inPer&&F.wkb>0,wd=!wkAll&&inPer&&F.wdb>0;
+  const preTag=(wkAll&&F.wkb>0||!wkAll&&F.wdb>0)&&s<dSer(F.pay)?' <span class="ftip-wk-off">ยังไม่ถึงวันเงินเดือนออก</span>':'';
+  if(F.bud)h+=`<div class="ftip-r ftip-plan${wk||wd?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${onSlip?sTag:''}${wk?` <span class="ftip-wk">หักงบวันหยุด ${tlAmt(F.wkb)}</span>`:wd?` <span class="ftip-wk">หักงบวันธรรมดา ${tlAmt(F.wdb)}</span>`:preTag}</span><span>${fmt(F.plan[i])}</span></div>`;
   tip.innerHTML=h;
   tip.style.display='block';
   /* วางกล่องโดยไม่ให้ล้นขอบกราฟ */
@@ -6208,7 +6635,7 @@ function doExport(){
   saveM();
   const now=new Date();
   const ds=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
-  let rows=[cr('#SOL_v6',`EXPORTED:${ds}`,'','','','',''),cr('TYPE','YEAR','MONTH','KEY','NAME','VAL','EXTRA','EXTRA2','EXTRA3','EXTRA4','EXTRA5','EXTRA6','EXTRA7')];
+  let rows=[cr('#SOL_v6',`EXPORTED:${ds}`,'','','','',''),cr('TYPE','YEAR','MONTH','KEY','NAME','VAL','EXTRA','EXTRA2','EXTRA3','EXTRA4','EXTRA5','EXTRA6','EXTRA7','EXTRA8','EXTRA9')];
   const yrs=[...new Set(Object.keys(DB).map(k=>k.split('-')[0]))].sort();
   yrs.forEach(yr=>{
     for(let mi=0;mi<12;mi++){
@@ -6220,7 +6647,8 @@ function doExport(){
       /* wkbDef ใช้กติกา '-' เดียวกัน — '' คือ "ตั้งใจไม่มีงบวันหยุด" ซึ่งเป็นค่าที่ต้องเก็บไว้จริง
          ต่างจากเรคคอร์ดเก่าที่ไม่มีฟิลด์นี้เลย (ดูหมายเหตุใน adoptWkbDef) */
       const wkbDefCsv=rec.wkbDef===undefined?'':(rec.wkbDef||'-');
-      rows.push(cr('BASE',yr,m,'','',rec.base||'',baseDtCsv,rec.wkb||'',wkbDefCsv));
+      /* EXTRA4 = ยอดยกมาต้นงวดที่กรอกเอง (ว่าง = อัตโนมัติ) */
+      rows.push(cr('BASE',yr,m,'','',rec.base||'',baseDtCsv,rec.wkb||'',wkbDefCsv,rec.ob||''));
       rows.push(cr('SSO',yr,m,'','',rec.sso||'',rec.ssoDt||'',rec.ssoDn?'1':''));
       rows.push(cr('PVD',yr,m,'','',rec.pvd||'',rec.pvdDt||'',rec.pvdDn?'1':''));
       /* ยอดตามสลิปจริง — แถวแยก เขียนเฉพาะเดือนที่กรอกไว้ (แอปเวอร์ชันเก่าไม่รู้จักแถวนี้ก็ข้ามไปเอง) */
@@ -6232,12 +6660,13 @@ function doExport(){
          (ไฟล์เก่าที่ไม่มีคอลัมน์นี้ import ได้ตามปกติ) */
       (rec.a||[]).forEach(x=>rows.push(cr('A',yr,m,x.id,x.n,x.v,x.ok?'1':'',x.dn?'1':'',x.dt||'',x.bm||'')));
       /* EXTRA5 = วิธีจ่าย — เดิมไม่ถูก export เลย backup/restore แล้ววิธีจ่ายหายกลับเป็น 'บัญชี' ทั้งหมด */
-      (rec.d||[]).forEach(x=>rows.push(cr('D',yr,m,x.id,x.n,x.v,x.ok?'1':'',x.dn?'1':'',x.dt||'',dedCt(x),x.pm||'bank')));
+      /* EXTRA6/7 = ยอดจ่ายจริง / วันที่จ่ายจริง */
+      (rec.d||[]).forEach(x=>rows.push(cr('D',yr,m,x.id,x.n,x.v,x.ok?'1':'',x.dn?'1':'',x.dt||'',dedCt(x),x.pm||'bank',x.va||'',x.da||'')));
       (rec.i||[]).forEach(x=>rows.push(cr('I',yr,m,x.id,x.n,x.v,x.t,x.dn?'1':'',x.dt||'')));
       (rec.o||[]).forEach(x=>rows.push(cr('O',yr,m,x.id,x.n,x.v,x.ok?'1':'',x.dn?'1':'',x.dt||'')));
       /* แผนผ่อน/ประกัน — ใช้คอลัมน์ EXTRA4-7 ต่อท้าย ไฟล์เก่าที่ไม่มีคอลัมน์นี้ import ได้ตามปกติ */
       (rec.p||[]).forEach(x=>rows.push(cr('P',yr,m,x.id,x.name,x.amount,planTy(x.type),x.dn?'1':'',x.dt||'',
-        planTerm(x.current_term),planTerm(x.total_term),x.pm||'bank',x.note||'')));
+        planTerm(x.current_term),planTerm(x.total_term),x.pm||'bank',x.note||'',x.va||'',x.da||'')));
       Object.entries(rec.days||{}).forEach(([d,v])=>{
         if(v.ac||v.o3)rows.push(cr('OT',yr,m,d,'',v.ac||'',v.o3||''));
       });
@@ -6245,6 +6674,8 @@ function doExport(){
   });
   /* ค่าลดหย่อนภาษีรายปี — ทั้งก้อนเป็น JSON ในคอลัมน์ VAL · MONTH ว่าง ไฟล์นี้เปิดด้วยแอปเวอร์ชันเก่าจึงข้ามแถวนี้ไปเอง */
   Object.keys(TAXSET).sort().forEach(yr=>{if(TAXSET[yr])rows.push(cr('TAX',yr,'','','',JSON.stringify(TAXSET[yr])));});
+  /* ค่าตั้งการวิเคราะห์ (เงินสำรอง · งบวันธรรมดา · บัตรเครดิต) — แถวเดียวทั้งไฟล์ แอปเวอร์ชันเก่าข้ามไปเอง */
+  if(Object.values(_cfg).some(v=>v))rows.push(cr('CFG','','','','',JSON.stringify(_cfg)));
   const blob=new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=`salary_backup_${ds}.csv`;a.click();URL.revokeObjectURL(a.href);
@@ -6266,10 +6697,11 @@ function doImport(input){
       const lines=text.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#'));
       if(!lines.length)throw new Error('ไฟล์ว่างเปล่า');
       const si=lines[0].startsWith('TYPE')?1:0;
-      const tmp={},tmpTax={};
+      const tmp={},tmpTax={};let tmpCfg=null;
       for(let li=si;li<lines.length;li++){
         const c=parseCSV(lines[li]);if(c.length<6)continue;
-        const[type,yr,m,key,name,val,extra,extra2,extra3,extra4,extra5,extra6,extra7]=c;
+        const[type,yr,m,key,name,val,extra,extra2,extra3,extra4,extra5,extra6,extra7,extra8,extra9]=c;
+        if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg={...CFG_DEF,...o};}catch(e){}continue;}
         if(type.toUpperCase()==='TAX'){
           try{const o=JSON.parse(val);if(/^\d{4}$/.test(yr)&&o&&typeof o==='object'&&!Array.isArray(o))tmpTax[yr]={...TAX_DEF,...o};}catch(e){}
           continue;
@@ -6278,7 +6710,7 @@ function doImport(input){
         const ym=`${yr}-${p2(parseInt(m))}`;
         if(!tmp[ym])tmp[ym]={base:'',sso:'',pvd:'',a:[],d:[],i:[],o:[],p:[],days:{}};
         const r=tmp[ym];const T=type.toUpperCase();
-        if(T==='BASE'||T==='SALARY'){r.base=val;if(extra)r.baseDt=(extra==='-'?'':extra);if(extra2)r.wkb=extra2;if(extra3)r.wkbDef=(extra3==='-'?'':extra3);}   /* ไฟล์เก่าไม่มีคอลัมน์นี้ → ปล่อยให้ loadM เติม default */
+        if(T==='BASE'||T==='SALARY'){r.base=val;if(extra)r.baseDt=(extra==='-'?'':extra);if(extra2)r.wkb=extra2;if(extra3)r.wkbDef=(extra3==='-'?'':extra3);if(extra4)r.ob=extra4;}   /* ไฟล์เก่าไม่มีคอลัมน์นี้ → ปล่อยให้ loadM เติม default */
         else if(T==='SSO'){r.sso=val;if(extra)r.ssoDt=extra;if(extra2==='1')r.ssoDn=true;}
         else if(T==='PVD'){r.pvd=val;if(extra)r.pvdDt=extra;if(extra2==='1')r.pvdDn=true;}
         else if(T==='SLIP')r.slip=val;
@@ -6286,16 +6718,17 @@ function doImport(input){
         else if(T==='A'||T==='ALLOW')r.a.push({id:key||uid(),n:name,v:val,ok:extra==='1',dn:extra2==='1',...(extra3!==undefined?{dt:extra3}:{}),...(extra4?{bm:extra4}:{})});
         /* ct: ไฟล์เก่าไม่มีคอลัมน์นี้ → ห้ามยัด 'fix' ให้ ไม่งั้นแถวภาษีจะเลิกเป็นภาษี
            ปล่อยว่างไว้ให้ dedCt() เดาจากชื่อเอง (ผลลัพธ์เท่ากับก่อนมีฟีเจอร์นี้เป๊ะ) */
-        else if(T==='D'||T==='DED')r.d.push({id:key||uid(),n:name,v:val,pm:extra5||'bank',ok:extra==='1',dn:extra2==='1',...(extra4?{ct:costTy(extra4)}:{}),...(extra3!==undefined?{dt:extra3}:{})});
+        else if(T==='D'||T==='DED')r.d.push({id:key||uid(),n:name,v:val,pm:extra5||'bank',ok:extra==='1',dn:extra2==='1',...(extra4?{ct:costTy(extra4)}:{}),...(extra3!==undefined?{dt:extra3}:{}),...(extra6?{va:extra6}:{}),...(extra7?{da:extra7}:{})});
         else if(T==='I'||T==='INV'||T==='INVEST')r.i.push({id:key||uid(),n:name,v:val,t:extra||'฿',dn:extra2==='1',...(extra3!==undefined?{dt:extra3}:{})});
         else if(T==='O'||T==='OTHER'||T==='OTHINC')r.o.push({id:key||uid(),n:name,v:val,ok:extra==='1',dn:extra2==='1',...(extra3!==undefined?{dt:extra3}:{})});
         else if(T==='P'||T==='PLAN')r.p.push({id:key||uid(),name,amount:val,type:planTy(extra),
           current_term:planTerm(extra4),total_term:planTerm(extra5),pm:extra6||'bank',note:extra7||'',
-          dn:extra2==='1',dt:extra3||''});
+          dn:extra2==='1',dt:extra3||'',...(extra8?{va:extra8}:{}),...(extra9?{da:extra9}:{})});
         else if(T==='OT')r.days[String(key)]={ac:val,o3:extra||''};
       }
       const cnt=Object.keys(tmp).length;if(!cnt)throw new Error('ไม่พบข้อมูลในไฟล์');
       Object.keys(tmp).forEach(ym=>normDays(tmp[ym]));
+      if(tmpCfg)Object.keys(tmp).forEach(ym=>{tmp[ym].cfg={...tmpCfg};});   /* adoptCfg() หยิบจากเดือนล่าสุด */
       Object.assign(DB,tmp);
       if(Object.keys(tmpTax).length){
         Object.assign(TAXSET,tmpTax);lsSet(SKT,JSON.stringify(TAXSET));
@@ -6682,13 +7115,15 @@ function renderPmYear(){
 
 function renderTaxYear(){
   const box=ge('taxYrBox');if(!box)return;
-  let taxable=0,nonTax=0,tax=0,sso=0,pvd=0,fin=0,months=0,wkbTot=0,wkbMonths=0,plan=0;
+  let taxable=0,nonTax=0,tax=0,sso=0,pvd=0,fin=0,months=0,wkbTot=0,wkbMonths=0,plan=0,lft=0;
   for(let i=0;i<12;i++){
     const ym=ymk(i),t=compM(ym);if(!t)continue;
     months++;
-    taxable+=t.totInc-t.totO;nonTax+=t.totO;tax+=t.taxDed;sso+=t.sso;pvd+=t.pvd;fin+=t.final;plan+=t.totPlan;
-    const w=nf((DB[ym]||{}).wkb||_wkbDef);
-    if(w>0){wkbTot+=w*wkDaysIn(ym);wkbMonths++;}
+    taxable+=t.totInc-t.totO;nonTax+=t.totO;tax+=t.taxDed;sso+=t.sso;pvd+=t.pvd;plan+=t.totPlan;
+    /* ใช้จริง/งบรายวัน/เหลือ มาจาก monthLedger() ชุดเดียวกับแถวรวมของตารางสรุปรายเดือน (ตามสลิป + ยอดจ่ายจริง · วันหยุด + วันธรรมดา) */
+    const L=monthLedger(ym);
+    fin+=Math.round(L.finA*100)/100;lft+=Math.round(L.lft*100)/100;
+    if(L.bud>0){wkbTot+=Math.round(L.bud*100)/100;wkbMonths++;}
   }
   if(!months){box.innerHTML='<div style="color:#a0aec0;font-style:italic;font-size:.78rem">— ยังไม่มีข้อมูล —</div>';return;}
   const row=(l,v,cls,sub)=>`<div class="li"><span>${l}${sub?` <span class="tyr-sub">${sub}</span>`:''}</span><span class="${cls||''}">${fmt(v)}</span></div>`;
@@ -6720,11 +7155,11 @@ function renderTaxYear(){
         ${row('กองทุนสำรองเลี้ยงชีพรวมทั้งปี',pvd,'vad')}
       </div>
       <div>
-        <div class="tyr-h">🗓️ งบใช้จ่ายวันหยุด</div>
-        ${wkbMonths?row('งบวันหยุดรวมทั้งปี',wkbTot,'vad',`${wkbMonths} เดือนที่มีงบ`):'<div class="li" style="color:#a0aec0;font-style:italic">— ยังไม่ได้ตั้งงบวันหยุด —</div>'}
+        <div class="tyr-h">🗓️ งบใช้จ่ายรายวัน</div>
+        ${wkbMonths?row('งบรายวันรวมทั้งปี',wkbTot,'vad',`วันหยุด + วันธรรมดา · ${wkbMonths} เดือนที่มีงบ`):'<div class="li" style="color:#a0aec0;font-style:italic">— ยังไม่ได้ตั้งงบรายวัน —</div>'}
         ${plan?row('ผ่อน/ประกันรวมทั้งปี',plan,'vad','ภาระผูกพันคงที่ — หักออกก่อนถึง Free Cash Flow'):''}
-        ${row('เงินใช้จริงรวมทั้งปี',fin,'vai')}
-        ${wkbMonths?row('เหลือหลังหักงบวันหยุด',fin-wkbTot,(fin-wkbTot)<0?'vad':'vai'):''}
+        ${row('เงินใช้จริงรวมทั้งปี',fin,'vai','= แถวรวมคอลัมน์ “ใช้จริง”')}
+        ${wkbMonths?row('เหลือหลังหักงบรายวัน',lft,lft<0?'vad':'vai','= แถวรวมคอลัมน์ “เหลือหลังหักงบ”'):''}
       </div>
     </div>
     <div class="tyr-rec">
@@ -6839,7 +7274,7 @@ function flowCtxFromRec(ym){
     base:t.base,aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],iArr:rec.i||[],pArr:rec.p||[],
     invBase:t.invBase,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
     sso:t.sso,pvd:t.pvd,totInc:t.totInc,finalCash:t.final,
-    wkb:(rec.wkb||_wkbDef||''),slip:rec.slip||'',slipB:rec.slipB||''};
+    wkb:(rec.wkb||_wkbDef||''),slip:rec.slip||'',slipB:rec.slipB||'',ob:rec.ob||''};
 }
 
 /* ไทม์ไลน์ในหน้าสรุปรายปี — อ่านอย่างเดียว ไม่มีปุ่มที่แก้ข้อมูลของเดือนอื่น */
@@ -6864,39 +7299,325 @@ function fillTlMonSel(){
   sel.value=opts.some(o=>o.ym===keep)?keep:opts[opts.length-1].ym;
 }
 
-function renderSum(){
+/* ════════════════════════════════════════════════════
+   📊 หน้าสรุปรายปี: KPI · แผน vs จริง + แนวโน้ม · 🔮 คาดการณ์ล่วงหน้า
+   วาดเป็น SVG เอง (ไม่พึ่ง Chart.js) — ใช้ได้แม้ CDN ถูกบล็อก และพิมพ์ PDF ได้คมชัด
+   ตัวเลขทุกตัวมาจาก monthLedger()/closingOf() ชุดเดียวกับตารางสรุปรายเดือนและไทม์ไลน์
+   ════════════════════════════════════════════════════ */
+const kAmt=v=>{const a=Math.abs(v),sg=v<0?'−':'';return sg+'฿'+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?(a/1e3).toFixed(a>=1e5?0:a>=1e4?0:1)+'k':Math.round(a));};
+function niceStep(raw){
+  if(!(raw>0))return 1;
+  const p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;
+  return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;
+}
+/* เส้นแนวโน้ม (ถดถอยเชิงเส้น) — pts=[{x,y}] คืนค่า {a,b} ของ y = a + b·x */
+function linReg(pts){
+  const n=pts.length;if(n<2)return null;
+  const mx=pts.reduce((s,p)=>s+p.x,0)/n,my=pts.reduce((s,p)=>s+p.y,0)/n;
+  let sxx=0,sxy=0;pts.forEach(p=>{sxx+=(p.x-mx)**2;sxy+=(p.x-mx)*(p.y-my);});
+  if(!sxx)return null;
+  const b=sxy/sxx;return{a:my-b*mx,b};
+}
+/* กราฟแท่ง/เส้น/แถบช่วง แบบเรียบง่าย — o={labels,bars:[{name,color,data}],lines:[{name,color,data,dash,dot}],
+   band:{lo,hi,color,name},hlines:[{v,color,label}],h,fit,full} · ค่า null = ไม่มีข้อมูลเดือนนั้น
+   full = ชื่อเต็มของแต่ละจุด (ใช้ใน tooltip เมื่อป้ายแกนเป็นแบบย่อ)
+   จอแคบ: ใช้ viewBox แคบลง ตัวอักษรบนมือถือจึงไม่เล็กจนอ่านไม่ออก (ย่อขนาดตามความกว้างจริง) */
+function svgChart(o){
+  const W=o.w||(window.innerWidth<640?520:780),H=o.h||(window.innerWidth<640?260:240),PL=50,PR=12,PT=12,PB=30;
+  const full=o.full||o.labels;
+  const n=o.labels.length,bars=o.bars||[],lines=o.lines||[];
+  const vals=[];
+  bars.forEach(b=>b.data.forEach(v=>{if(v!=null)vals.push(v);}));
+  lines.forEach(l=>l.data.forEach(v=>{if(v!=null)vals.push(v);}));
+  if(o.band)o.band.lo.concat(o.band.hi).forEach(v=>{if(v!=null)vals.push(v);});
+  (o.hlines||[]).forEach(h=>vals.push(h.v));
+  if(!vals.length)return'';
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(!o.fit||bars.length){lo=Math.min(0,lo);hi=Math.max(0,hi);}
+  if(hi-lo<1){hi+=1;lo-=1;}
+  const pad=(hi-lo)*.08;hi+=pad;if(lo<0||o.fit)lo-=pad;
+  const cw=(W-PL-PR)/n,X=i=>PL+cw*(i+.5),Y=v=>PT+(hi-v)/(hi-lo)*(H-PT-PB);
+  let g='';
+  const st=niceStep((hi-lo)/4);
+  for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){
+    g+=`<line x1="${PL}" y1="${Y(v).toFixed(1)}" x2="${W-PR}" y2="${Y(v).toFixed(1)}" stroke="${Math.abs(v)<st/1e6?'#a0aec0':'#edf2f7'}" stroke-width="1"${Math.abs(v)<st/1e6?' stroke-dasharray="4,3"':''}/>`
+      +`<text x="${PL-6}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#718096">${kAmt(v)}</text>`;
+  }
+  if(o.band){
+    /* ช่วงดี–แย่ — วาดเฉพาะช่วงที่มีค่าต่อเนื่องกัน */
+    const idx=o.band.hi.map((v,i)=>v!=null&&o.band.lo[i]!=null?i:-1).filter(i=>i>=0);
+    if(idx.length>1){
+      const up=idx.map(i=>`${X(i).toFixed(1)},${Y(o.band.hi[i]).toFixed(1)}`),dn=idx.slice().reverse().map(i=>`${X(i).toFixed(1)},${Y(o.band.lo[i]).toFixed(1)}`);
+      g+=`<polygon points="${up.concat(dn).join(' ')}" fill="${o.band.color}" opacity=".22"><title>${esc(o.band.name||'')}</title></polygon>`;
+    }
+  }
+  const bw=bars.length?cw*.72/bars.length:0;
+  bars.forEach((b,k)=>b.data.forEach((v,i)=>{
+    if(v==null)return;
+    const x=PL+cw*i+cw*.14+bw*k,y0=Y(0),y1=Y(v);
+    g+=`<rect x="${x.toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${Math.max(1,bw-1.5).toFixed(1)}" height="${Math.max(.8,Math.abs(y1-y0)).toFixed(1)}" fill="${v<0&&b.neg?b.neg:b.color}" rx="2"><title>${esc(full[i])} · ${esc(b.name)}: ${fmt(v)}</title></rect>`;
+  }));
+  (o.hlines||[]).forEach(h=>{
+    g+=`<line x1="${PL}" y1="${Y(h.v).toFixed(1)}" x2="${W-PR}" y2="${Y(h.v).toFixed(1)}" stroke="${h.color}" stroke-width="1.3" stroke-dasharray="8,4"/>`
+      +`<text x="${W-PR}" y="${(Y(h.v)-4).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="${h.color}">${esc(h.label)}</text>`;
+  });
+  lines.forEach(l=>{
+    let d='',pen=false;
+    l.data.forEach((v,i)=>{if(v==null){pen=false;return;}d+=`${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`;pen=true;});
+    if(d)g+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.width||2}"${l.dash?` stroke-dasharray="${l.dash}"`:''}/>`;
+    if(l.dot)l.data.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="${l.color}"><title>${esc(full[i])} · ${esc(l.name)}: ${fmt(v)}</title></circle>`;});
+  });
+  o.labels.forEach((t,i)=>{g+=`<text x="${X(i).toFixed(1)}" y="${H-PB+15}" text-anchor="middle" font-size="10" fill="#4a5568">${esc(t)}</text>`;});
+  const lg=bars.map(b=>`<span class="yl-i"><i style="background:${b.color}"></i>${esc(b.name)}</span>`)
+    .concat(lines.map(l=>`<span class="yl-i"><i class="ln" style="border-color:${l.color};border-top-style:${l.dash?'dashed':'solid'}"></i>${esc(l.name)}</span>`))
+    .concat(o.band?[`<span class="yl-i"><i style="background:${o.band.color};opacity:.35"></i>${esc(o.band.name)}</span>`]:[])
+    .concat((o.hlines||[]).map(h=>`<span class="yl-i"><i class="ln" style="border-color:${h.color};border-top-style:dashed"></i>${esc(h.label)}</span>`)).join('');
+  return`<div class="yr-lg">${lg}</div><svg class="yr-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img">${g}</svg>`;
+}
+const pctTxt=v=>v==null||!isFinite(v)?'—':(v*100).toFixed(1)+'%';
+const kpiBox=(ico,lbl,val,sub,lvl,ttl)=>`<div class="kpi ${lvl||''}" title="${esc(ttl||'')}"><div class="kpi-l">${ico} ${lbl}</div><div class="kpi-v">${val}</div><div class="kpi-s">${sub}</div></div>`;
+
+function renderYrAnalytics(rows){
+  const kb=ge('yrKpi'),pb=ge('yrPva'),fb=ge('yrFc');
+  if(!kb||!pb||!fb)return;
+  if(!rows.length){kb.innerHTML=pb.innerHTML='<div class="flow-empty">— ยังไม่มีข้อมูลในปีนี้ —</div>';}
+  else{kb.innerHTML=yrKpiHtml(rows);pb.innerHTML=yrPvaHtml(rows);}
+  fb.innerHTML=fcHtml(buildForecast(_fcN));
+}
+function yrKpiHtml(rows){
+  const n=rows.length,sum=f=>rows.reduce((a,r)=>a+f(r),0);
+  const thS=sum(r=>r.L.thS),inv=sum(r=>r.t.totInv),lft=sum(r=>r.L.lft),fix=sum(r=>r.t.fixDed),plan=sum(r=>r.t.totPlan);
+  const rate=thS>0?(inv+lft)/thS:null,fixR=thS>0?(fix+plan)/thS:null;
+  const cat={fix:0,vari:0,plan:0},nAct=sum(r=>r.L.av.n);
+  rows.forEach(r=>{cat.fix+=r.L.av.fix;cat.vari+=r.L.av.vari;cat.plan+=r.L.av.plan;});
+  const actD=cat.fix+cat.vari+cat.plan;
+  const rg=linReg(rows.map(r=>({x:r.mi,y:r.L.lft})));
+  const low=rows.reduce((m,r)=>(!m||r.cl.v<m.cl.v)?r:m,null);
+  const floorV=cfgNum('floor'),nBelow=floorV>0?rows.filter(r=>r.cl.v<floorV).length:0;
+  const spend=(thS-inv-lft)/n,last=rows[n-1].cl.v,cover=spend>0?last/spend:null;
+  const parts=['fix','vari','plan'].filter(k=>Math.abs(cat[k])>=0.005).map(k=>`${ACT_CAT[k]} ${fmtSg(cat[k])}`).join(' · ');
+  return'<div class="kpi-strip yr-kpi">'
+    +kpiBox('💰','อัตราการออมทั้งปี',pctTxt(rate),`ลงทุน ${tlAmt(inv)} + เหลือ ${tlAmt(lft)} จากรับจริง ${tlAmt(thS)}`,
+        rate==null?'':rate>=.2?'good':rate>=.1?'warn':'bad','(แบ่งลงทุน + เหลือหลังหักงบ) ÷ รายได้รับจริง ทั้งปี · เป้าหมายทั่วไป ≥ 20%')
+    +kpiBox('🔒','ภาระคงที่เฉลี่ย',pctTxt(fixR),`หักคงที่ ${tlAmt(fix/n)} + ผ่อน/ประกัน ${tlAmt(plan/n)} ต่อเดือน`,
+        fixR==null?'':fixR<=.35?'good':fixR<=.5?'warn':'bad','(รายการหักคงที่ + ผ่อน/ประกัน) ÷ รายได้รับจริง · ไม่ควรเกิน 35–50%')
+    +kpiBox('✍️','จ่ายจริงต่างแผนรวม',nAct?fmtSg(actD):'—',nAct?(parts||'ตรงแผนทุกรายการ')+` · ${nAct} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',
+        nAct?(actD>0.005?'bad':'good'):'','บวก = จ่ายเกินแผน · แยกหมวด: คงที่ / ผันแปร / ผ่อน-ประกัน')
+    +kpiBox('📈','เหลือหลังหักงบ เฉลี่ย',tlAmt(lft/n)+'/ด.',rg?`แนวโน้ม ${rg.b>=0?'+':'−'}${tlAmt(Math.abs(rg.b))} ต่อเดือน`:'ต้องมีอย่างน้อย 2 เดือนเพื่อดูแนวโน้ม',
+        lft<0?'bad':rg&&rg.b<-50?'warn':'good','ค่าเฉลี่ยของคอลัมน์ “เหลือหลังหักงบ” · แนวโน้ม = ความชันของเส้นถดถอยเชิงเส้นรายเดือน')
+    +kpiBox('📉','ยอดเงินต่ำสุด',fmt(low.cl.v),`ปลาย ${MF[low.mi]}${floorV>0?(nBelow?` · ⚠️ ต่ำกว่าเงินสำรอง ${nBelow} เดือน`:' · เหนือเงินสำรองทุกเดือน'):''}`,
+        low.cl.v<0||nBelow?'bad':'good','ยอดยกไปที่ต่ำที่สุดของปี (คอลัมน์ “ยอดยกไป”)')
+    +kpiBox('🛟','เงินสำรองพอใช้',cover==null?'—':`${cover.toFixed(1)} เดือน`,`ยอดยกไปล่าสุด ${tlAmt(last)} ÷ ใช้จ่ายเฉลี่ย ${tlAmt(spend)}/ด.`,
+        cover==null?'':cover>=6?'good':cover>=3?'warn':'bad','ยอดเงินในบัญชีล่าสุด หารด้วยค่าใช้จ่ายเฉลี่ยต่อเดือน (ไม่รวมเงินลงทุน) · เป้าหมายทั่วไป 3–6 เดือน')
+    +'</div>';
+}
+function yrPvaHtml(rows){
+  const plan=Array(12).fill(null),act=Array(12).fill(null),tr=Array(12).fill(null);
+  rows.forEach(r=>{plan[r.mi]=+r.L.planLft.toFixed(2);act[r.mi]=+r.L.lft.toFixed(2);});
+  const rg=linReg(rows.map(r=>({x:r.mi,y:r.L.lft})));
+  if(rg){const a=rows[0].mi,b=rows[rows.length-1].mi;for(let i=a;i<=b;i++)tr[i]=+(rg.a+rg.b*i).toFixed(2);}
+  /* ตารางแยกหมวด — เฉพาะรายการที่กรอกยอดจ่ายจริง */
+  const C={fix:{n:0,pl:0,ac:0},vari:{n:0,pl:0,ac:0},plan:{n:0,pl:0,ac:0}};
+  rows.forEach(r=>r.L.av.rows.forEach(x=>{const c=C[x.k];c.n++;c.pl+=x.pl;c.ac+=x.ac;}));
+  const tot={n:0,pl:0,ac:0};Object.values(C).forEach(c=>{tot.n+=c.n;tot.pl+=c.pl;tot.ac+=c.ac;});
+  const tr2=(lbl,c,cls)=>{const d=c.ac-c.pl;return`<tr${cls?` class="${cls}"`:''}><td>${lbl}</td><td>${c.n}</td><td>${fN(c.pl)}</td><td>${fN(c.ac)}</td><td class="${d>0.004?'sdd':'sdn'}">${c.n?fmtSg(d):'—'}</td><td>${c.n&&c.pl?((d/c.pl)*100).toFixed(1)+'%':'—'}</td></tr>`;};
+  const varTbl=tot.n?`<div class="stw"><table class="stbl yr-var-tbl"><thead><tr><th>หมวด</th><th>รายการ</th><th>แผน</th><th>จ่ายจริง</th><th>ต่าง</th><th>%</th></tr></thead><tbody>`
+    +['fix','vari','plan'].filter(k=>C[k].n).map(k=>tr2(ACT_CAT[k],C[k])).join('')+tr2('รวม',tot,'stot')+`</tbody></table></div>`
+    :`<div class="yr-an-note">✍️ ยังไม่มีรายการที่กรอกยอดจ่ายจริง — ติ๊ก ☑ จัดการแล้ว ในหน้าเดือน แล้วกรอก “จ่ายจริง” ใต้รายการ ตารางแผน vs จริงแยกหมวดจะขึ้นที่นี่</div>`;
+  return`<div class="cbx yr-an-box"><h3>📊 เหลือหลังหักงบ: แผน vs จริง รายเดือน + เส้นแนวโน้ม</h3>`
+    +svgChart({labels:MS,bars:[{name:'ตามแผน (ยอดคำนวณ)',color:'#b794f4',data:plan},{name:'ตามจริง (สลิป + จ่ายจริง)',color:'#2b6cb0',neg:'#e53e3e',data:act}],
+      lines:[{name:rg?`แนวโน้มตามจริง (${rg.b>=0?'+':'−'}${tlAmt(Math.abs(rg.b))}/เดือน)`:'แนวโน้ม (ต้องมี ≥ 2 เดือน)',color:'#dd6b20',dash:'6,4',data:tr}]})
+    +`<div class="yr-an-note">แท่งม่วง = “เหลือหลังหักงบ” ถ้าทุกอย่างเป็นไปตามแผน · แท่งน้ำเงิน = ตามจริง (คอลัมน์ “เหลือหลังหักงบ” ในตาราง) · ต่างกัน = ผลของสลิปจริงและยอดจ่ายจริง · เส้นประส้ม = แนวโน้มแบบถดถอยเชิงเส้น</div>`
+    +`<h3 style="margin-top:12px">✍️ แผน vs จ่ายจริง แยกหมวด (ทั้งปี)</h3>${varTbl}</div>`;
+}
+
+/* ── 🔮 คาดการณ์ล่วงหน้า N เดือน (3 หรือ 6) ──
+   จุดตั้งต้น = งวดล่าสุดที่มีข้อมูลและเงินเดือนออกแล้ว (payDate ≤ วันนี้) · ยอดเริ่ม = ยอดยกไปของงวดนั้น
+   แต่ละเดือนข้างหน้า:
+     • เดือนที่กรอก/วางแผนไว้แล้ว → ใช้ข้อมูลเดือนนั้น
+     • เดือนที่ยังไม่มี → ต้นแบบจากเดือนตั้งต้น: รายการประจำ (มีใน ≥ 2 ใน 3 เดือนล่าสุด) · ผ่อนเดินงวดและหลุดเมื่อครบ
+       · เดือนโบนัส (พ.ค./พ.ย.) ใช้ยอดโบนัสล่าสุด · รายการที่มีเฉพาะเดือนเดียวกันของปีก่อน = รายการรายปี (เช่นเบี้ยประกัน)
+   ช่วงความไม่แน่นอน: OT และรายจ่ายผันแปร (รวมส่วนต่างจ่ายจริง) จากประวัติ 3–6 เดือน
+     ดี = OT สูงสุด + ผันแปรต่ำสุด · ปกติ = ค่าเฉลี่ย · แย่ = OT ต่ำสุด + ผันแปรสูงสุด */
+let _fcN=6;
+function setFcN(n){_fcN=n;if(CT===12)renderSum();}
+/* วันนี้ 'YYYY-MM-DD' — งวดที่ “ถึงแล้ว” คืองวดที่เงินเดือนออกแล้ว (payDate ≤ วันนี้) เช่น 7 ธ.ค. = งวด พ.ย. (ออก 5 ธ.ค.) */
+const dtToday=()=>{const d=new Date();return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;};
+const stat3=a=>a.length?{min:Math.min(...a),avg:a.reduce((s,v)=>s+v,0)/a.length,max:Math.max(...a)}:{min:0,avg:0,max:0};
+function buildForecast(N){
+  const own=!_ledC;if(own)_ledC={};
+  try{
+    const keys=Object.keys(DB).filter(k=>/^\d{4}-\d{2}$/.test(k)&&compM(k)).sort();
+    if(!keys.length)return null;
+    const now=dtToday(),le=keys.filter(k=>payDate(k)<=now);
+    const anchor=le.length?le[le.length-1]:keys[0];
+    const hist=keys.filter(k=>k<=anchor).slice(-6);
+    const hL=hist.map(k=>monthLedger(k));
+    const otS=stat3(hL.map(L=>L.t.totOT)),vrS=stat3(hL.map(L=>L.t.varDed+L.av.vari));
+    const recent=hist.slice(-3);
+    const nmSet=(k,ym)=>new Set((DB[ym][k]||[]).filter(x=>x&&nf(x.v)>0).map(x=>String(x.n||'').trim()));
+    const recur={};
+    ['a','o','d'].forEach(k=>{
+      const cnt={};recent.forEach(ym=>nmSet(k,ym).forEach(nm=>{cnt[nm]=(cnt[nm]||0)+1;}));
+      recur[k]=new Set(Object.keys(cnt).filter(nm=>recent.length<2||cnt[nm]>=2));
+    });
+    const tpl=DB[anchor],tplYm=anchor;
+    const bonusSrc=keys.filter(k=>k<=anchor&&BONUS_MONTHS.includes(+k.slice(5)-1)).reverse();
+    const bonOf=r=>r?nf(((r.a||[]).find(x=>x&&x.id===BONUS_ID)||{}).v):0;
+    /* งวดสุดท้ายของรายการผ่อนในต้นแบบ — เดือนถัดจากนั้นมีเงินเพิ่มเท่าค่างวด */
+    const ends={};
+    (tpl.p||[]).forEach(x=>{if(planTy(x.type)==='installment'&&planAmt(x)>0){const e=ymAdd(tplYm,planRemain(x)+1);(ends[e]=ends[e]||[]).push(x);}});
+    const start=closingOf(anchor).v;
+    const bud=f=>nf(wkbOf(f))*wkDaysIn(f)+cfgNum('wdb')*wdDaysIn(f);
+    const out={anchor,start,hist,otS,vrS,nHist:hist.length,months:[],recurN:recur};
+    let bN=start,bG=start,bB=start;
+    for(let k=1;k<=N;k++){
+      const f=ymAdd(anchor,k),mi=+f.slice(5)-1,notes=[];
+      let rec,src,keepVar=false,otAdd=true,recVar=0;
+      if(DB[f]&&compM(f)){
+        rec=DB[f];src='rec';
+        const t0=computeRec(rec,f);
+        otAdd=!(t0.totOT>0);recVar=t0.varDed;keepVar=recVar>0;
+      }else{
+        src='proj';
+        const keepR=(arr,k,skip)=>(arr||[]).filter(x=>x&&x.id!==skip&&nf(x.v)>0&&recur[k].has(String(x.n||'').trim())).map(x=>({...x}));
+        const a=keepR(tpl.a,'a',BONUS_ID),o=keepR(tpl.o,'o'),d=keepR(tpl.d,'d',BONUS_TAX_ID).filter(x=>isTaxRow(x)||dedCt(x)!=='var');
+        const ly=DB[ymAdd(f,-12)];
+        if(ly)[['a',a,BONUS_ID],['o',o,null],['d',d,BONUS_TAX_ID]].forEach(([k,arr,skip])=>{
+          (ly[k]||[]).forEach(x=>{
+            const nm=String((x&&x.n)||'').trim();
+            if(!x||x.id===skip||!(nf(x.v)>0)||recur[k].has(nm)||arr.some(y=>String(y.n||'').trim()===nm))return;
+            if(k==='d'&&!isTaxRow(x)&&dedCt(x)==='var')return;        /* ผันแปรอยู่ในช่วงความไม่แน่นอนแล้ว */
+            arr.push({...x,id:'ann_'+x.id});notes.push(`📅 ${k==='d'?'รายการรายปี':'รายรับรายปี'}: ${nm||'(ไม่ระบุชื่อ)'} ${tlAmt(nf(x.v))}`);
+          });
+        });
+        if(BONUS_MONTHS.includes(mi)){
+          const bs=[ymAdd(f,-12)].concat(bonusSrc).map(y=>DB[y]).find(r=>bonOf(r)>0);
+          if(bs){
+            const bv=bonOf(bs),bt=nf(((bs.d||[]).find(x=>x&&x.id===BONUS_TAX_ID)||{}).v);
+            a.unshift({id:BONUS_ID,n:'โบนัส',v:String(bv)});d.push({id:BONUS_TAX_ID,n:'ภาษีหัก ณ ที่จ่าย (โบนัส)',v:String(bt),ct:'tax'});
+            notes.push(`🎁 โบนัส ${tlAmt(bv)} (หักภาษี ${tlAmt(bt)})`);
+          }else notes.push('🎁 เดือนโบนัส — ยังไม่มียอดโบนัสในประวัติ จึงไม่ได้นับ');
+        }
+        rec={base:tpl.base,sso:tpl.sso||'',pvd:tpl.pvd||'',a,o,d,i:(tpl.i||[]).map(x=>({...x})),p:forwardPlans(tpl.p,tplYm,f).list,days:{}};
+      }
+      (ends[f]||[]).forEach(x=>notes.push(`✅ ผ่อน ${x.name||'(ไม่ระบุชื่อ)'} ครบแล้ว (+${tlAmt(planAmt(x))}/เดือน)`));
+      const scen=(ot,vr)=>{
+        const r={...rec,o:(rec.o||[]).slice(),d:(rec.d||[]).slice()};
+        if(otAdd&&ot>0)r.o.push({id:'fc_ot',n:'OT (คาดการณ์)',v:String(ot)});
+        if(keepVar)r.d.push({id:'fc_var',n:'ผันแปร (ปรับตามช่วง)',v:String(vr-vrS.avg),ct:'var'});
+        else if(vr>0)r.d.push({id:'fc_var',n:'ผันแปร (คาดการณ์)',v:String(vr),ct:'var'});
+        return computeRec(r,f);
+      };
+      const tN=scen(otS.avg,vrS.avg),tG=scen(otS.max,vrS.min),tB=scen(otS.min,vrS.max);
+      const bd=bud(f);
+      const lN=tN.final-bd,lG=tG.final-bd,lB=tB.final-bd;
+      bN+=lN;bG+=lG;bB+=lB;
+      out.months.push({ym:f,mi,src,t:tN,bud:bd,lN,lG,lB,bN,bG,bB,notes});
+    }
+    return out;
+  }finally{if(own)_ledC=null;}
+}
+function fcHtml(fc){
+  const btn=n=>`<button class="ict-btn yr-an-btn${_fcN===n?' on':''}" onclick="setFcN(${n})">${n} เดือน</button>`;
+  const head=`<div class="chart-filter-row"><span class="ded-flt-lbl">ช่วงคาดการณ์:</span>${btn(3)}${btn(6)}</div>`;
+  if(!fc||!fc.months.length)return head+'<div class="flow-empty">— ต้องมีข้อมูลอย่างน้อย 1 เดือนก่อน —</div>';
+  const floorV=cfgNum('floor');
+  const allYm=fc.hist.concat(fc.months.map(m=>m.ym));
+  const full=allYm.map(ymLabel);
+  /* ป้ายแกนแบบย่อ: ชื่อเดือนอย่างเดียว ใส่ปีเฉพาะจุดแรกและเดือน ม.ค. — 12 ป้ายจึงไม่ชนกันบนจอแคบ */
+  const labels=allYm.map((ym,i)=>i===0||ym.slice(5)==='01'?full[i]:MS[+ym.slice(5)-1]);
+  const nh=fc.hist.length;
+  const histBal=fc.hist.map(ym=>closingOf(ym).v);
+  const pad=a=>Array(nh-1).fill(null).concat(a);
+  const nLine=pad([fc.start].concat(fc.months.map(m=>m.bN)));
+  const gLine=pad([fc.start].concat(fc.months.map(m=>m.bG))),bLine=pad([fc.start].concat(fc.months.map(m=>m.bB)));
+  const hLine=histBal.concat(Array(fc.months.length).fill(null));
+  const last=fc.months[fc.months.length-1];
+  const minB=fc.months.reduce((m,x)=>(!m||x.bB<m.bB)?x:m,null);
+  const below=floorV>0?fc.months.filter(m=>m.bB<floorV):[];
+  const belowN=floorV>0?fc.months.filter(m=>m.bN<floorV):[];
+  let h=head;
+  h+='<div class="kpi-strip">'
+    +kpiBox('🏁','ยอดตั้งต้น',fmt(fc.start),`ยอดยกไปของ ${ymLabel(fc.anchor)}`,'','ยอดยกไปของงวดล่าสุดที่มีข้อมูลและเงินเดือนออกแล้ว')
+    +kpiBox('🔮',`อีก ${fc.months.length} เดือน (ปกติ)`,fmt(last.bN),`${ymLabel(last.ym)} · ${last.bN>=fc.start?'เพิ่มขึ้น':'ลดลง'} ${tlAmt(Math.abs(last.bN-fc.start))}`,
+        last.bN<(floorV||0)?'bad':last.bN<fc.start?'warn':'good','ยอดเงินคาดการณ์ ณ ปลายช่วง กรณีปกติ (OT และรายจ่ายผันแปรเท่าค่าเฉลี่ย)')
+    +kpiBox('📶','ช่วง แย่ → ดี',`${kAmt(last.bB)} → ${kAmt(last.bG)}`,`กว้าง ${tlAmt(last.bG-last.bB)} จากประวัติ ${fc.nHist} เดือน`,'',
+        'แย่ = OT ต่ำสุด + ผันแปรสูงสุด · ดี = OT สูงสุด + ผันแปรต่ำสุด ของ 3–6 เดือนล่าสุด')
+    +kpiBox('🛟','เทียบเงินสำรอง',floorV>0?(below.length?`⚠️ ${below.length} เดือน`:'✓ ปลอดภัย'):'—',
+        floorV>0?(belowN.length?`กรณีปกติต่ำกว่าเงินสำรองตั้งแต่ ${ymLabel(belowN[0].ym)}`:below.length?`กรณีแย่ต่ำกว่าเงินสำรองตั้งแต่ ${ymLabel(below[0].ym)}`:`กรณีแย่ต่ำสุด ${tlAmt(minB.bB)} (${ymLabel(minB.ym)})`):'ตั้งเงินสำรองขั้นต่ำในการ์ดไทม์ไลน์',
+        floorV>0?(belowN.length?'bad':below.length?'warn':'good'):'','เทียบยอดเงินคาดการณ์ทุกเดือนกับเงินสำรองขั้นต่ำ')
+    +'</div>';
+  h+=`<div class="cbx yr-an-box"><h3>🔮 ยอดเงินในบัญชี: ย้อนหลัง ${nh} เดือน + คาดการณ์ ${fc.months.length} เดือน</h3>`
+    +svgChart({labels,full,fit:true,
+      band:{lo:bLine,hi:gLine,color:'#4fd1c5',name:'ช่วง แย่ – ดี'},
+      lines:[{name:'ยอดยกไปจริง',color:'#2b6cb0',data:hLine,dot:true,width:2.4},
+             {name:'คาดการณ์ (ปกติ)',color:'#2c7a7b',dash:'6,4',data:nLine,dot:true}],
+      hlines:floorV>0?[{v:floorV,color:'#e53e3e',label:`เงินสำรอง ${tlAmt(floorV)}`}]:[]})
+    +'</div>';
+  const rows=fc.months.map(m=>{
+    const t=m.t,fixP=t.fixDed+t.totPlan,varB=t.varDed+m.bud;
+    const warn=floorV>0&&m.bN<floorV?' sdd':'';
+    return`<tr><td>${ymLabel(m.ym)}</td><td>${m.src==='rec'?'<span class="fc-src rec" title="เดือนนี้กรอก/วางแผนไว้แล้ว">📋 ตามแผน</span>':'<span class="fc-src proj" title="สร้างจากรายการประจำของเดือนตั้งต้น">🔮 คาดการณ์</span>'}</td>`
+      +`<td class="sdn">${fN(t.takeHome)}</td><td class="sdd">${fN(fixP)}</td><td class="sdi">${t.totInv?fN(t.totInv):'—'}</td><td class="sdw">${fN(varB)}</td>`
+      +`<td class="gs ${m.lB<0?'sdd':''}">${fN(m.lB)}</td><td class="${m.lN<0?'sdd':'sdn'}" style="font-weight:800">${fN(m.lN)}</td><td>${fN(m.lG)}</td>`
+      +`<td class="gs sbal${warn}">${fN(m.bN)}${warn?' ⚠️':''}</td><td class="fc-rng">${kAmt(m.bB)} – ${kAmt(m.bG)}</td>`
+      +`<td class="fc-notes">${m.notes.map(esc).join('<br>')||'—'}</td></tr>`;
+  }).join('');
+  h+=`<div class="stw"><table class="stbl fc-tbl"><thead><tr><th>เดือน</th><th>ที่มา</th><th>รายได้รับจริง</th><th>หักคงที่ + ผ่อน</th><th>แบ่งลงทุน</th><th>ผันแปร + งบรายวัน</th>`
+    +`<th class="gs">เหลือ (แย่)</th><th>เหลือ (ปกติ)</th><th>เหลือ (ดี)</th><th class="gs">ยอดเงินคาด (ปกติ)</th><th>ช่วง แย่ – ดี</th><th>หมายเหตุ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const recN=['a','o','d'].reduce((s,k)=>s+fc.recurN[k].size,0);
+  h+=`<div class="stbl-note"><strong>สมมติฐานของการคาดการณ์</strong><br>`
+    +`• จุดตั้งต้น <strong>${ymLabel(fc.anchor)}</strong> (งวดล่าสุดที่มีข้อมูลและเงินเดือนออกแล้ว) · ยอดเริ่ม = ยอดยกไปของเดือนนั้น ${fmt(fc.start)}<br>`
+    +`• เดือนที่ <strong>📋 กรอก/วางแผนไว้แล้ว</strong> ใช้ข้อมูลเดือนนั้นตรงๆ · เดือน <strong>🔮 คาดการณ์</strong> ใช้รายการประจำของ ${ymLabel(fc.anchor)} ${recN} รายการ (รายการที่มีใน ≥ 2 ใน 3 เดือนล่าสุด) · ผ่อนเดินงวดและหลุดออกเมื่อครบ · แผนลงทุนเท่าเดิม<br>`
+    +`• 🎁 เดือนโบนัส (พ.ค./พ.ย.) ใช้ยอดโบนัสของเดือนเดียวกันปีก่อน หรือโบนัสครั้งล่าสุด · 📅 รายการที่มีเฉพาะเดือนเดียวกันของปีก่อน (เช่นเบี้ยประกันรายปี) ถูกนับเป็นรายการรายปี<br>`
+    +`• ช่วงความไม่แน่นอนจากประวัติ <strong>${fc.nHist} เดือน</strong>: OT ${tlAmt(fc.otS.min)} / ${tlAmt(fc.otS.avg)} / ${tlAmt(fc.otS.max)} · รายจ่ายผันแปร (รวมส่วนต่างจ่ายจริง) ${tlAmt(fc.vrS.min)} / ${tlAmt(fc.vrS.avg)} / ${tlAmt(fc.vrS.max)} (ต่ำสุด / เฉลี่ย / สูงสุด)${fc.nHist<3?' · <span style="color:#c05621">⚠️ ประวัติยังน้อย ช่วงอาจแคบเกินจริง</span>':''}<br>`
+    +`• หักงบรายวันเต็มงวด (วันหยุด + วันธรรมดา) · ไม่รวมจังหวะบัตรเครดิต (ถือว่ายอดที่ยกไป-ยกมาแต่ละเดือนใกล้เคียงกัน) · ไม่รวมผลตอบแทนการลงทุน</div>`;
+  return h;
+}
+
+/* แคชสมุดบัญชีเปิดตลอดการวาดหน้านี้ (ตาราง · KPI · คาดการณ์ · ไทม์ไลน์ทั้งปี) แล้วล้างทิ้งเสมอ แม้กลางทางจะ error */
+function renderSum(){_ledC={};try{renderSumBody();}finally{_ledC=null;}}
+function renderSumBody(){
   /* ไลบรารีกราฟยังไม่มา — เริ่มโหลด วาดตัวเลขไปก่อน แล้ววาดใหม่ทั้งหน้าเมื่อโหลดเสร็จ (ถ้ายังอยู่หน้าสรุป)
      โหลดไม่สำเร็จ = วาดใหม่ครั้งเดียวเพื่อเปลี่ยนป้าย "กำลังโหลด" เป็นข้อความแจ้ง แล้วหยุด
      (_chartFail กันไม่ให้วนโหลดซ้ำไม่รู้จบตอนออฟไลน์ — switchTab(12) ล้างธงให้ลองใหม่ทุกครั้งที่เข้าหน้านี้) */
   if(typeof Chart==='undefined'&&!_chartFail)loadChartLib().then(()=>{if(CT===12)renderSum();});
   ge('sTitle').textContent=`สรุปรายได้ปี ${CY} (พ.ศ. ${CY+543})`;ge('sYr').textContent=CY;updAge();
   /* ยอดรวมทั้งปีของทุกคอลัมน์ — บวกจากค่าเดียวกับที่โชว์ในแต่ละแถว แถวรวมจึงเท่ากับผลบวกของคอลัมน์เสมอ */
-  const T={base:0,ot:0,a:0,bon:0,o:0,inc:0,sso:0,pvd:0,tax:0,th:0,sd:0,thS:0,oth:0,plan:0,inv:0,fin:0,wk:0,lft:0};
-  let nSd=0;
+  const T={base:0,ot:0,a:0,bon:0,o:0,inc:0,sso:0,pvd:0,tax:0,th:0,sd:0,thS:0,oth:0,plan:0,inv:0,act:0,fin:0,wk:0,lft:0};
+  let nSd=0,nAct=0,obFirst=null,clLast=null,obFirstM='',clLastM='';
+  const floorV=cfgNum('floor');
+  const yrRows=[];                                   /* ให้การ์ด KPI/กราฟแผน-จริง/คาดการณ์ใช้ตัวเลขชุดเดียวกับตาราง */
   let lbs=[],dInc=[],dTH=[],dFin=[],dDed=[],dH15=[],dH20=[],dH30=[],dAcc=[],run=0;let html='';
   for(let i=0;i<12;i++){
-    const t=compM(ymk(i));lbs.push(MS[i]);
+    const ym=ymk(i),L=monthLedger(ym),t=L?L.t:null;lbs.push(MS[i]);
     if(t){
-      const rec=DB[ymk(i)];
-      /* ส่วนต่างสลิปของเดือนนี้ — ใบที่ยังไม่กรอก = 0 (ใช้ยอดคำนวณ) · slipMonth() ตัวเดียวกับการ์ดเทียบสลิป/ไทม์ไลน์ */
-      const sm=slipMonth(rec,ymk(i),t);
+      const rec=L.rec;
+      /* ส่วนต่างสลิป/ยอดจ่ายจริง/งบรายวัน มาจาก monthLedger() ตัวเดียวกับไทม์ไลน์ — ตัวเลขสองหน้าจึงตรงกันเสมอ */
+      const sm=L.sm,av=L.av;
       const aExB=t.totA-t.bonusAmt;                    /* ค่าเพิ่มเติมไม่รวมโบนัส */
-      const thS=t.takeHome+sm.d,finS=t.final+sm.d;     /* รายได้รับจริง / ใช้จริง ตามสลิป */
+      const thS=L.thS,finA=L.finA,wkm=L.bud,lft=L.lft;
+      const cl=closingOf(ym);
       run+=t.totInv;
-      /* งบใช้จ่ายวันหยุดของงวดนี้ = งบต่อวัน × วันเสาร์/อาทิตย์ของงวด (นับตั้งแต่วันเงินเดือนออก)
-         wkDaysIn() เป็นตัวเดียวกับที่กล่องสรุปรายปีใช้ และตรงนิยามกับเส้นจำลองบนไทม์ไลน์ */
-      const wkd=nf((rec||{}).wkb||_wkbDef),wkm=wkd>0?wkd*wkDaysIn(ymk(i)):0,lft=finS-wkm;
-      /* เดือนที่ไม่ได้ตั้งงบ = ไม่มีอะไรถูกหัก "เหลือหลังหักงบ" จึงเท่ากับเงินใช้จริง และต้องแสดงตัวเลขนั้น
-         ไม่ใช่ '—' ไม่งั้นบวกทั้งคอลัมน์แล้วจะไม่เท่าแถวรวมทั้งปี (tlf บวก lft ของทุกเดือนอยู่แล้ว) */
       const add={base:t.base,ot:t.totOT,a:aExB,bon:t.bonusAmt,o:t.totO,inc:t.totInc,sso:t.sso,pvd:t.pvd,tax:t.taxDed,
-        th:t.takeHome,sd:sm.d,thS,oth:t.otherDed,plan:t.totPlan,inv:t.totInv,fin:finS,wk:wkm,lft};
-      Object.keys(add).forEach(k=>{T[k]+=add[k];});
-      if(sm.has)nSd++;
-      /* กราฟรายได้ใช้ยอดเดียวกับตาราง: รับจริง/ใช้จริง ตามสลิปเมื่อกรอก */
-      dInc.push(+t.totInc.toFixed(2));dTH.push(+thS.toFixed(2));dFin.push(+finS.toFixed(2));dDed.push(+t.totDed.toFixed(2));
+        th:t.takeHome,sd:sm.d,thS,oth:t.otherDed,plan:t.totPlan,inv:t.totInv,act:av.d,fin:finA,wk:wkm,lft};
+      /* บวกยอดที่ปัดเป็นสตางค์แล้ว (เท่าที่โชว์ในแถว) — แถวรวมจึงตรงกับการกดเครื่องคิดเลขบวกตัวเลขในคอลัมน์ ไม่คลาด 0.01–0.02 */
+      Object.keys(add).forEach(k=>{T[k]+=Math.round(add[k]*100)/100;});
+      if(sm.has)nSd++;if(av.n)nAct++;
+      if(obFirst===null){obFirst=cl.o.v;obFirstM=MF[i];}
+      clLast=cl.v;clLastM=MF[i];
+      yrRows.push({mi:i,ym,L,t,cl});
+      /* กราฟรายได้ใช้ยอดเดียวกับตาราง: รับจริงตามสลิป · ใช้จริงตามจริง */
+      dInc.push(+t.totInc.toFixed(2));dTH.push(+thS.toFixed(2));dFin.push(+finA.toFixed(2));dDed.push(+t.totDed.toFixed(2));
       dH15.push(+t.h15.toFixed(2));dH20.push(+t.h20.toFixed(2));dH30.push(+t.h30.toFixed(2));dAcc.push(+run.toFixed(2));
       const sdTitle=sm.has?[sm.hs?`💵 สลิปเงินเดือน ${fN(nf(rec.slip))} − คำนวณ ${fN(sm.salC)} = ${fmtSg(sm.dS)}`:'💵 สลิปเงินเดือน: ยังไม่กรอก (ใช้ยอดคำนวณ)',
         (sm.hb||t.bonusAmt)?(sm.hb?`🎁 สลิปโบนัส ${fN(nf(rec.slipB))} − คำนวณ ${fN(sm.bonC)} = ${fmtSg(sm.dB)}`:'🎁 สลิปโบนัส: ยังไม่กรอก (ใช้ยอดคำนวณ)'):''].filter(Boolean).join('&#10;'):'';
+      const actTitle=av.n?esc(av.rows.map(r=>`${ACT_CAT[r.k]} ${r.n}: แผน ${fN(r.pl)} → จริง ${fN(r.ac)} (${fmtSg(r.df)})`).join('\n')).replace(/\n/g,'&#10;'):'';
+      const finTitle=(sm.has||av.n)?`ยอดคำนวณ ${fN(t.final)}${sm.has?` · สลิป ${fmtSg(sm.d)}`:''}${av.n?` · จ่ายจริงต่างแผน ${fmtSg(-av.d)}`:''}`:'';
+      const budTitle=wkm?[L.wkm?`วันหยุด ${L.wkN} วัน × ${fN(L.wkd)}`:'',L.wdm?`วันธรรมดา ${L.wdN} วัน × ${fN(L.wdd)}`:''].filter(Boolean).join(' + '):'เดือนนี้ยังไม่ได้ตั้งงบรายวัน — จึงเท่ากับเงินใช้จริง';
+      const obTitle=cl.o.src==='set'?'กรอกเอง (ยอดในบัญชีจริง)':cl.o.src==='auto'?`ยกมาจากยอดยกไปของ ${ymLabel(cl.o.from)}`:'เดือนก่อนไม่มีข้อมูล — เริ่มที่ 0';
+      const clTitle=`= ยอดยกมา ${fN(cl.o.v)} + เหลือหลังหักงบ ${fN(lft)}${cl.L&&(cl.L.ccD||cl.ccIn)?` + บัตรยกไปงวดหน้า ${fN(cl.L.ccD)} − บัตรงวดก่อน ${fN(cl.ccIn)}`:''}${floorV>0?`&#10;เงินสำรองขั้นต่ำ ${fN(floorV)}${cl.v<floorV?' — ⚠️ ต่ำกว่า':''}`:''}`;
       const fcfS=t.fcf+sm.d;
       html+=`<tr><td>${MF[i]}</td>`
         +`<td class="gs">${fN(t.base)}</td><td class="sdo">${fN(t.totOT)}</td><td>${fN(aExB)}</td><td class="sdb">${t.bonusAmt?fN(t.bonusAmt):'—'}</td><td class="sdx">${fN(t.totO)}</td><td class="sdt">${fN(t.totInc)}</td>`
@@ -6907,11 +7628,14 @@ function renderSum(){
         +`<td class="gs sdd">${t.otherDed?fN(t.otherDed):'—'}</td>`
         +`<td class="sdp"${(t.totPlan||t.fixDed)?` title="Free Cash Flow${sm.has?' (ตามสลิป)':''} = ${fN(fcfS)}&#10;= รับจริง${sm.has?'ตามสลิป':''} − ผ่อน/ประกัน − หักคงที่ ${fN(t.fixDed)} − แบ่งลงทุน"`:''}>${t.totPlan?fN(t.totPlan):'—'}</td>`
         +`<td class="sdi">${t.totInv?fN(t.totInv):'—'}</td>`
-        +`<td class="gs" style="color:#2b6cb0;font-weight:700"${sm.has?` title="ยอดคำนวณ (ก่อนใช้ยอดสลิป) = ${fN(t.final)}"`:''}>${fN(finS)}</td>`
-        +`<td class="sdw">${wkm?fN(wkm):'—'}</td><td class="${lft<0?'sdd':'sdn'}"${wkm?'':' title="เดือนนี้ยังไม่ได้ตั้งงบวันหยุด — จึงเท่ากับเงินใช้จริง"'}>${fN(lft)}</td></tr>`;
+        +(av.n?`<td class="${av.d>0.004?'sdd':'sdn'} sdsl" title="${actTitle}">${Math.abs(av.d)<0.005?'0.00':(av.d<0?'−':'+')+fN(Math.abs(av.d))}</td>`:`<td class="nd sdsl" title="ยังไม่ได้กรอกยอดจ่ายจริง — ใช้ยอดตามแผน">—</td>`)
+        +`<td class="gs" style="color:#2b6cb0;font-weight:700"${finTitle?` title="${finTitle}"`:''}>${fN(finA)}</td>`
+        +`<td class="sdw" title="${budTitle}">${wkm?fN(wkm):'—'}</td><td class="${lft<0?'sdd':'sdn'}"${wkm?'':' title="เดือนนี้ยังไม่ได้ตั้งงบรายวัน — จึงเท่ากับเงินใช้จริง"'}>${fN(lft)}</td>`
+        +`<td class="gs" title="${obTitle}">${cl.o.src==='set'?'🏦 ':''}${fN(cl.o.v)}</td>`
+        +`<td class="sbal${floorV>0&&cl.v<floorV?' sdd':''}" title="${clTitle}">${fN(cl.v)}${floorV>0&&cl.v<floorV?' ⚠️':''}</td></tr>`;
     }else{
       [dInc,dTH,dFin,dDed,dH15,dH20,dH30].forEach(a=>a.push(0));dAcc.push(+run.toFixed(2));
-      html+=`<tr><td>${MF[i]}</td><td class="nd" colspan="18">— ยังไม่มีข้อมูล —</td></tr>`;
+      html+=`<tr><td>${MF[i]}</td><td class="nd" colspan="21">— ยังไม่มีข้อมูล —</td></tr>`;
     }
   }
   const tz=v=>Math.abs(v)<0.005?'—':fN(v);
@@ -6919,7 +7643,10 @@ function renderSum(){
     +`<td>${fN(T.sso)}</td><td>${fN(T.pvd)}</td><td>${fN(T.tax)}</td>`
     +`<td>${fN(T.th)}</td><td${nSd?` title="ผลรวมส่วนต่างของ ${nSd} เดือนที่กรอกสลิป"`:''}>${nSd?(T.sd<0?'−':'+')+fN(Math.abs(T.sd)):'—'}</td><td>${fN(T.thS)}</td>`
     +`<td>${tz(T.oth)}</td><td>${tz(T.plan)}</td><td>${tz(T.inv)}</td>`
-    +`<td>${fN(T.fin)}</td><td>${tz(T.wk)}</td><td>${fN(T.lft)}</td></tr>`;
+    +`<td${nAct?` title="ผลรวมของ ${nAct} เดือนที่กรอกยอดจ่ายจริง"`:''}>${nAct?(T.act<0?'−':'+')+fN(Math.abs(T.act)):'—'}</td>`
+    +`<td>${fN(T.fin)}</td><td>${tz(T.wk)}</td><td>${fN(T.lft)}</td>`
+    +`<td title="ยอดยกมาของเดือนแรกที่มีข้อมูล (${obFirstM||'—'}) — ยอดคงค้างบวกกันไม่ได้">${obFirst===null?'—':fN(obFirst)}</td>`
+    +`<td title="ยอดยกไปของเดือนล่าสุดที่มีข้อมูล (${clLastM||'—'})">${clLast===null?'—':fN(clLast)}</td></tr>`;
   ge('sBody').innerHTML=html;
   const filled=[];for(let i=0;i<12;i++){const t=compM(ymk(i));if(t)filled.push({mi:i,amt:t.totInv});}
   const last=filled.length?filled[filled.length-1]:null;
@@ -6947,6 +7674,7 @@ function renderSum(){
     {label:'สะสมจริง',data:dA2,borderColor:'#38b2ac',backgroundColor:'rgba(56,178,172,.15)',borderWidth:2.5,fill:true,tension:.35,pointBackgroundColor:'#38b2ac',pointRadius:4,spanGaps:false},
     {label:'Forecast',data:dF,borderColor:'#a0aec0',backgroundColor:'rgba(160,174,192,.08)',borderWidth:2,borderDash:[6,4],fill:false,tension:.35,pointBackgroundColor:'#a0aec0',pointRadius:3,spanGaps:false},
   ]},options:{...co,scales:{y:{ticks:{callback:v=>'฿'+v.toLocaleString()}}}}});
+  renderYrAnalytics(yrRows);
   renderDedSum();
   renderPmYear();
   renderTaxYear();
