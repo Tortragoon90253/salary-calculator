@@ -522,6 +522,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ftip-pmrow{color:#cbd5e0;font-weight:600}
 .ftip-gi>span:first-child,.ftip-sd>span:first-child{padding-left:11px;opacity:.92}
 .ftip-pmrow>span:last-child{font-weight:600}
+.ftip-paid{color:#9ae6b4;font-weight:700;margin-top:2px}
 .ftip-owe{color:#fbd38d;font-weight:700;margin-top:2px}
 .ftip-owe-ok{color:#9ae6b4}
 .ftip-dedsum{border-top:1px dashed rgba(255,255,255,.28);margin-top:3px;padding-top:3px;font-weight:700;color:#e2e8f0}
@@ -540,7 +541,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ftip-plan.wk{background:rgba(214,188,250,.16);border-radius:5px;padding:1px 4px;margin:1px -4px 0}
 .ftip-wk{background:#d6bcfa;color:#44337a;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:700;margin-left:4px}
 .ftip-wk-off{background:rgba(255,255,255,.14);color:#cbd5e0;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:600;margin-left:4px}
-.fx-svg text.ft{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.fx-svg text.ft,.fx-svg text.ft-paid,.fx-svg text.ft-owe{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .fx-svg g.fe{cursor:default}
 .fx-svg g.fe:hover rect{opacity:.72}
 /* รายการที่ติ๊ก "จัดการแล้ว" ในตาราง — ขีดฆ่าทับบนไทม์ไลน์ด้วย จะได้กวาดตาแล้วรู้ว่าเหลืออะไรต้องทำ
@@ -551,6 +552,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .flow-un .li.li-dn>span{text-decoration:line-through;opacity:.62}
 .flow-ck{background:#c6f6d5;color:#276749;border-radius:8px;padding:2px 9px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-left:6px}
 .flow-ck.full{background:#9ae6b4}
+.flow-paid{background:#f0fff4;color:#276749;border:1px solid #9ae6b4;border-radius:8px;padding:1px 8px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-left:6px}
 .flow-owe{background:#feebc8;color:#9c4221;border-radius:8px;padding:2px 9px;font-size:.7rem;font-weight:700;white-space:nowrap;margin-left:6px}
 .fl-lg{font-weight:700;margin-left:6px;white-space:nowrap}
 .fl-in{color:#276749}
@@ -5650,18 +5652,26 @@ function renderFlowTimeline(c,opts){
       const wDay=Math.max(...ord.map(chipW));
       ord.forEach(e=>chips[dir].push({s,x,w:wDay,e}));
       const t=list.reduce((a,z)=>a+z.v,0);
-      /* บรรทัดที่สองใต้ยอดรวมฝั่งเงินออก: ยอดที่ยังไม่ได้ติ๊ก ☑ จัดการแล้ว (ยอดตามแผน แบบเดียวกับยอดรวม)
-         ติ๊กครบทุกรายการแล้ว = "✓ ครบ" · วันที่ไม่มีรายการให้ติ๊กเลย (มีแต่ ↪︎) = ไม่มีบรรทัดนี้ */
+      /* บรรทัดใต้ยอดรวมฝั่งเงินออก (ยอดตามแผน แบบเดียวกับยอดรวม จึงบวกกันได้ = ยอดรวม):
+           "จ่ายแล้ว ฿x" = ติ๊ก ☑ จัดการแล้ว (ไม่มีบรรทัดนี้ถ้ายังไม่ได้ติ๊กสักรายการ)
+           "ค้าง ฿y"    = ยังไม่ติ๊ก · ติ๊กครบทุกรายการแล้ว = "✓ ครบ"
+         วันที่ไม่มีรายการให้ติ๊กเลย (มีแต่ ↪︎) = ไม่มีบรรทัดเหล่านี้ */
       const ckL=dir==='out'?list.filter(ckOut):[];
-      const owe=ckL.filter(z=>!z.dn).reduce((a,z)=>a+z.v,0);
-      const oweTxt=!ckL.length?'':owe>=0.005?`ค้าง ${tlAmt(owe)}`:'✓ ครบ';
-      tots[dir].push({s,x,w:Math.max(52,totLabel(dir,t).length*5.6+8,oweTxt.length*5.2+8),t,oweTxt,owe});
+      const sumV=arr=>arr.reduce((a,z)=>a+z.v,0);
+      const paid=sumV(ckL.filter(z=>z.dn)),owe=sumV(ckL.filter(z=>!z.dn));
+      const sub=[];
+      if(ckL.length){
+        if(paid>=0.005)sub.push({cls:'ft-paid',txt:`จ่ายแล้ว ${tlAmt(paid)}`,col:'#2f855a'});
+        sub.push(owe>=0.005?{cls:'ft-owe',txt:`ค้าง ${tlAmt(owe)}`,col:'#c05621'}:{cls:'ft-owe',txt:'✓ ครบ',col:'#2f855a'});
+      }
+      tots[dir].push({s,x,w:Math.max(52,totLabel(dir,t).length*5.6+8,...sub.map(z=>z.txt.length*5.2+8)),t,sub});
     });
   });
   /* ชิปก่อน แล้วป้ายยอดรวมของวันไปอยู่ชั้นนอกสุดถัดจากชิปทั้งหมด */
   const nChipIn=packLanes(chips.in),nChipOut=packLanes(chips.out);
-  /* ป้ายยอดรวมฝั่งเงินออกที่มีบรรทัด "ค้าง" ใช้ความสูง 2 เลน — บรรทัดล่างจะได้ไม่ทับป้ายยอดรวมของวันข้างเคียงในเลนถัดไป */
-  const totRowOut=tots.out.some(it=>it.oweTxt)?2:1;
+  /* ป้ายยอดรวมฝั่งเงินออกจองความสูงเผื่อบรรทัด "จ่ายแล้ว/ค้าง" ที่มากที่สุดของงวด
+     บรรทัดล่างจะได้ไม่ทับป้ายยอดรวมของวันข้างเคียงในเลนถัดไป */
+  const totRowOut=1+Math.max(0,...tots.out.map(it=>it.sub.length));
   const nLaneIn=nChipIn+packLanes(tots.in),nLaneOut=nChipOut+packLanes(tots.out)*totRowOut;
   tots.in.forEach(it=>it.lane+=nChipIn);tots.out.forEach(it=>it.lane=nChipOut+it.lane*totRowOut);
 
@@ -5752,7 +5762,7 @@ function renderFlowTimeline(c,opts){
     chips[dir].forEach(it=>{g+=chip(it.e,it.x,laneY(dir,it.lane),dir);});
     tots[dir].forEach(it=>{
       g+=`<text class="ft" x="${it.x}" y="${laneY(dir,it.lane)+3.4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}">${totLabel(dir,it.t)}</text>`;
-      if(it.oweTxt)g+=`<text class="ft-owe" x="${it.x}" y="${laneY(dir,it.lane)+15.4}" text-anchor="middle" font-size="8.6" font-weight="700" fill="${it.owe>=0.005?'#c05621':'#2f855a'}">${it.oweTxt}</text>`;
+      it.sub.forEach((z,k)=>{g+=`<text class="${z.cls}" x="${it.x}" y="${laneY(dir,it.lane)+15.4+12*k}" text-anchor="middle" font-size="8.6" font-weight="700" fill="${z.col}">${z.txt}</text>`;});
     });
   });
 
@@ -5988,8 +5998,14 @@ function renderFlowTimeline(c,opts){
      ผลรวมบรรทัด "ค้าง" ใต้ก้านสีแดงจึงอาจน้อยกว่านี้ได้ เพราะใต้ก้านนับเฉพาะรายการที่วาดบนแกน */
   const oweEv=ckAllEv.filter(e=>e.dir==='out'&&!e.dn);
   const oweAll=oweEv.reduce((a,e)=>a+e.v,0);
+  /* จ่ายแล้ว = ติ๊กแล้ว (ยอดตามแผน ให้บวกกับยอดค้างได้เป็นรายจ่ายทั้งงวด)
+     ถ้ากรอก ✍️ ยอดจ่ายจริงไว้แล้วต่างจากแผน บอกยอดจริงต่อท้ายด้วย */
+  const paidEv=ckAllEv.filter(e=>e.dir==='out'&&e.dn);
+  const paidAll=paidEv.reduce((a,e)=>a+e.v,0),paidAct=paidEv.reduce((a,e)=>a+(e.va!=null?e.va:e.v),0);
+  const paidActTxt=Math.abs(paidAct-paidAll)>=0.005?` (จ่ายจริง ${tlAmt(paidAct)})`:'';
   const ckTag=ckAllEv.length
     ? ` <span class="flow-ck${ckDone===ckAllEv.length?' full':''}" title="ติ๊ก ☑ จัดการแล้ว ในตารางรายการ แล้วรายการนั้นจะถูกขีดฆ่าบนไทม์ไลน์">✅ จัดการแล้ว ${ckDone}/${ckAllEv.length}</span>`
+      +(paidEv.length?`<span class="flow-paid" title="รายจ่ายของงวดนี้ที่ติ๊ก ☑ จัดการแล้ว (ยอดตามแผน${paidActTxt?' · ในวงเล็บ = รวมยอดจ่ายจริงที่กรอกไว้':''}) — นับทุกรายการของงวด รวมที่ยังไม่ระบุวันที่/นอกช่วง">💸 จ่ายแล้ว ${tlAmt(paidAll)}${paidActTxt} · ${paidEv.length} รายการ</span>`:'')
       +(oweEv.length?`<span class="flow-owe" title="รายจ่ายของงวดนี้ที่ยังไม่ได้ติ๊ก ☑ จัดการแล้ว (ยอดตามแผน) — นับทุกรายการของงวด รวมที่ยังไม่ระบุวันที่/นอกช่วง">⏳ ค้างจ่าย ${tlAmt(oweAll)} · ${oweEv.length} รายการ</span>`:'')
     : '';
 
@@ -6136,7 +6152,7 @@ function renderFlowTimeline(c,opts){
         ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
         ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
-        ${totRowOut>1?`<strong style="color:#c05621">⏳ ค้าง ฿…</strong> — บรรทัดใต้ยอดรวมเงินออกของแต่ละวัน: ยอดรายจ่ายวันนั้นที่<strong>ยังไม่ได้ติ๊ก ☑ จัดการแล้ว</strong> · <span style="color:#2f855a;font-weight:700">✓ ครบ</span> = ติ๊กครบทุกรายการของวันนั้นแล้ว${ccIn.length?' (ยอดบัตรงวดก่อน ↪︎ ติ๊กที่แถวของงวดต้นทาง จึงไม่นับในบรรทัดนี้)':''}<br>`:''}
+        ${totRowOut>1?`<strong style="color:#2f855a">💸 จ่ายแล้ว ฿…</strong> / <strong style="color:#c05621">⏳ ค้าง ฿…</strong> — บรรทัดใต้ยอดรวมเงินออกของแต่ละวัน: ยอดรายจ่ายวันนั้นที่<strong>ติ๊ก ☑ จัดการแล้ว</strong> / <strong>ยังไม่ได้ติ๊ก</strong> (ยอดตามแผน สองบรรทัดรวมกัน = ยอดรวมของวัน) · <span style="color:#2f855a;font-weight:700">✓ ครบ</span> = ติ๊กครบทุกรายการของวันนั้นแล้ว${ccIn.length?' (ยอดบัตรงวดก่อน ↪︎ ติ๊กที่แถวของงวดต้นทาง จึงไม่นับในสองบรรทัดนี้)':''}<br>`:''}
         <strong style="color:#276749">▶ เส้นประเขียว</strong> — วันเงินเดือนออกของ<strong>งวดถัดไป</strong> คือเส้นแบ่งงวด แกนลากมาถึงตรงนี้เสมอเพื่อให้เห็นภาพครบทั้งงวด พื้นที่ขวาเส้นเป็นของงวดใหม่ (งบวันหยุดหยุดนับที่เส้นนี้)<br>
         <span style="color:#a0aec0">เส้นจำลองไม่กระทบตัวเลขจริงที่คำนวณไว้ · <strong>ไม่รวมบิลของงวดถัดไป</strong></span>
       </div>
@@ -6283,10 +6299,15 @@ function flowHover(evt){
       }
     }
     /* ยอดที่ยังไม่ติ๊ก ☑ จัดการแล้ว — ตรงกับบรรทัด "ค้าง" ใต้ก้านสีแดงของวันนี้ */
-    const ckL=gd.out.filter(e=>CK_KIND[e.kind]&&!e.cin),oweL=ckL.filter(e=>!e.dn);
-    if(ckL.length)h+=oweL.length
-      ?`<div class="ftip-r ftip-owe"><span>⏳ ค้าง (ยังไม่ติ๊ก ${oweL.length}/${ckL.length} รายการ)</span><span>−${fmt(oweL.reduce((a,e)=>a+e.v,0))}</span></div>`
-      :`<div class="ftip-r ftip-owe ftip-owe-ok"><span>✓ ติ๊กจัดการแล้วครบทุกรายการ</span></div>`;
+    const ckL=gd.out.filter(e=>CK_KIND[e.kind]&&!e.cin),oweL=ckL.filter(e=>!e.dn),paidL=ckL.filter(e=>e.dn);
+    if(ckL.length){
+      const pV=paidL.reduce((a,e)=>a+e.v,0),pA=paidL.reduce((a,e)=>a+(e.va!=null?e.va:e.v),0);
+      if(paidL.length)h+=`<div class="ftip-r ftip-paid"><span>💸 จ่ายแล้ว (ติ๊กแล้ว ${paidL.length}/${ckL.length} รายการ)</span><span>−${fmt(pV)}</span></div>`
+        +(Math.abs(pA-pV)>=0.005?`<div class="ftip-note">* รวมยอดจ่ายจริงที่กรอกไว้ ${fmt(pA)} (${pA>pV?'เกิน':'ต่ำกว่า'}แผน ${fmt(Math.abs(pA-pV))})</div>`:'');
+      h+=oweL.length
+        ?`<div class="ftip-r ftip-owe"><span>⏳ ค้าง (ยังไม่ติ๊ก ${oweL.length}/${ckL.length} รายการ)</span><span>−${fmt(oweL.reduce((a,e)=>a+e.v,0))}</span></div>`
+        :`<div class="ftip-r ftip-owe ftip-owe-ok"><span>✓ ติ๊กจัดการแล้วครบทุกรายการ</span></div>`;
+    }
     actMovedIn.forEach(e=>{h+=`<div class="ftip-r ftip-act"><span>✍️ ${esc(e.n)} จ่ายจริงวันนี้ <span class="ftip-calc">แผน ${tlThDate(e.dt)} ${fmt(e.v)}</span></span><span class="ftip-out">−${fmt(e.va)}</span></div>`;});
     const net=tIn-tOut+adj+aDel;
     h+=`<div class="ftip-r ftip-net"><span>สุทธิวันนี้${bySlip?sTag:''}</span><span>${net<0?'−':'+'}${fmt(Math.abs(net))}</span></div>`;
