@@ -6311,7 +6311,8 @@ function flowHover(evt){
     if(ckL.length){
       const pV=paidL.reduce((a,e)=>a+e.v,0),pA=paidL.reduce((a,e)=>a+(e.va!=null?e.va:e.v),0);
       if(paidL.length)h+=`<div class="ftip-r ftip-paid"><span>💸 จ่ายแล้ว (ติ๊กแล้ว ${paidL.length}/${ckL.length} รายการ)</span><span>−${fmt(pV)}</span></div>`
-        +(Math.abs(pA-pV)>=0.005?`<div class="ftip-r ftip-actd ${pA>pV?'ftip-over':'ftip-under'}"><span>${pA>pV?'🔺 จ่ายจริงเกินแผน':'🔻 จ่ายจริงต่ำกว่าแผน'} <span class="ftip-calc">จ่ายจริงรวม ${fmt(pA)}</span></span><span>${pA>pV?'+':'−'}${fmt(Math.abs(pA-pV))}</span></div>`:'');
+        +(Math.abs(pA-pV)>=0.005?`<div class="ftip-r ftip-actd ${pA>pV?'ftip-over':'ftip-under'}"><span>${pA>pV?'🔺 จ่ายจริงเกินแผน':'🔻 จ่ายจริงต่ำกว่าแผน'}</span><span>${pA>pV?'+':'−'}${fmt(Math.abs(pA-pV))}</span></div>`
+          +`<div class="ftip-note">* จ่ายจริงรวม ${fmt(pA)} (แผน ${fmt(pV)})</div>`:'');
       h+=oweL.length
         ?`<div class="ftip-r ftip-owe"><span>⏳ ค้าง (ยังไม่ติ๊ก ${oweL.length}/${ckL.length} รายการ)</span><span>−${fmt(oweL.reduce((a,e)=>a+e.v,0))}</span></div>`
         :`<div class="ftip-r ftip-owe ftip-owe-ok"><span>✓ ติ๊กจัดการแล้วครบทุกรายการ</span></div>`;
