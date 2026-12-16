@@ -523,6 +523,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ftip-gi>span:first-child,.ftip-sd>span:first-child{padding-left:11px;opacity:.92}
 .ftip-pmrow>span:last-child{font-weight:600}
 .ftip-paid{color:#9ae6b4;font-weight:700;margin-top:2px}
+.ftip-actd{font-weight:700}.ftip-over{color:#feb2b2}.ftip-under{color:#9ae6b4}
 .ftip-owe{color:#fbd38d;font-weight:700;margin-top:2px}
 .ftip-owe-ok{color:#9ae6b4}
 .ftip-dedsum{border-top:1px dashed rgba(255,255,255,.28);margin-top:3px;padding-top:3px;font-weight:700;color:#e2e8f0}
@@ -541,7 +542,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ftip-plan.wk{background:rgba(214,188,250,.16);border-radius:5px;padding:1px 4px;margin:1px -4px 0}
 .ftip-wk{background:#d6bcfa;color:#44337a;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:700;margin-left:4px}
 .ftip-wk-off{background:rgba(255,255,255,.14);color:#cbd5e0;border-radius:7px;padding:0 5px;font-size:.6rem;font-weight:600;margin-left:4px}
-.fx-svg text.ft,.fx-svg text.ft-paid,.fx-svg text.ft-owe{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.fx-svg text.ft,.fx-svg text.ft-paid,.fx-svg text.ft-owe,.fx-svg text.ft-act{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .fx-svg g.fe{cursor:default}
 .fx-svg g.fe:hover rect{opacity:.72}
 /* รายการที่ติ๊ก "จัดการแล้ว" ในตาราง — ขีดฆ่าทับบนไทม์ไลน์ด้วย จะได้กวาดตาแล้วรู้ว่าเหลืออะไรต้องทำ
@@ -5542,6 +5543,8 @@ function buildFlowEvents(c){
 
 const tlShort=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s;};
 const tlAmt=v=>(v<0?'−฿':'฿')+Math.round(Math.abs(v)).toLocaleString('en-US');
+/* ส่วนต่างเล็กกว่า 1 บาท ปัดเป็นจำนวนเต็มแล้วจะกลายเป็น "฿0" ทั้งที่ไม่ตรงแผน — โชว์ทศนิยมแทน */
+const tlDiff=v=>Math.round(Math.abs(v))>=1?tlAmt(v):(v<0?'−฿':'฿')+Math.abs(v).toFixed(2);
 const tlThDate=dt=>{const[y,m,d]=dt.split('-').map(Number);return `${d} ${MS[m-1]} ${y}`;};
 
 /* context ล่าสุดของไทม์ไลน์ในหน้าคำนวณ — เก็บไว้ให้ refreshFlowTL() วาดซ้ำได้ตอนติ๊ก "จัดการแล้ว"
@@ -5655,14 +5658,19 @@ function renderFlowTimeline(c,opts){
       /* บรรทัดใต้ยอดรวมฝั่งเงินออก (ยอดตามแผน แบบเดียวกับยอดรวม จึงบวกกันได้ = ยอดรวม):
            "จ่ายแล้ว ฿x" = ติ๊ก ☑ จัดการแล้ว (ไม่มีบรรทัดนี้ถ้ายังไม่ได้ติ๊กสักรายการ)
            "ค้าง ฿y"    = ยังไม่ติ๊ก · ติ๊กครบทุกรายการแล้ว = "✓ ครบ"
+           "🔺 เกินแผน / 🔻 ต่ำกว่าแผน ฿z" = รายการที่ติ๊กแล้วของวันนี้ เทียบ ✍️ ยอดจ่ายจริงที่กรอกไว้กับแผน
+             (ช่องจ่ายจริงว่าง = จ่ายตามแผน) · ติ๊กครบและไม่มีส่วนต่าง = "✓ ครบ ตรงแผน"
          วันที่ไม่มีรายการให้ติ๊กเลย (มีแต่ ↪︎) = ไม่มีบรรทัดเหล่านี้ */
       const ckL=dir==='out'?list.filter(ckOut):[];
       const sumV=arr=>arr.reduce((a,z)=>a+z.v,0);
-      const paid=sumV(ckL.filter(z=>z.dn)),owe=sumV(ckL.filter(z=>!z.dn));
+      const paidL=ckL.filter(z=>z.dn);
+      const paid=sumV(paidL),owe=sumV(ckL.filter(z=>!z.dn));
+      const dAct=paidL.reduce((a,z)=>a+(z.va!=null?z.va:z.v),0)-paid,hasD=Math.abs(dAct)>=0.005;
       const sub=[];
       if(ckL.length){
         if(paid>=0.005)sub.push({cls:'ft-paid',txt:`จ่ายแล้ว ${tlAmt(paid)}`,col:'#2f855a'});
-        sub.push(owe>=0.005?{cls:'ft-owe',txt:`ค้าง ${tlAmt(owe)}`,col:'#c05621'}:{cls:'ft-owe',txt:'✓ ครบ',col:'#2f855a'});
+        sub.push(owe>=0.005?{cls:'ft-owe',txt:`ค้าง ${tlAmt(owe)}`,col:'#c05621'}:{cls:'ft-owe',txt:hasD?'✓ ครบ':'✓ ครบ ตรงแผน',col:'#2f855a'});
+        if(hasD)sub.push({cls:'ft-act',txt:`${dAct>0?'🔺 เกินแผน':'🔻 ต่ำกว่าแผน'} ${tlDiff(Math.abs(dAct))}`,col:dAct>0?'#c53030':'#276749'});
       }
       tots[dir].push({s,x,w:Math.max(52,totLabel(dir,t).length*5.6+8,...sub.map(z=>z.txt.length*5.2+8)),t,sub});
     });
@@ -6152,7 +6160,7 @@ function renderFlowTimeline(c,opts){
         ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
         ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
-        ${totRowOut>1?`<strong style="color:#2f855a">💸 จ่ายแล้ว ฿…</strong> / <strong style="color:#c05621">⏳ ค้าง ฿…</strong> — บรรทัดใต้ยอดรวมเงินออกของแต่ละวัน: ยอดรายจ่ายวันนั้นที่<strong>ติ๊ก ☑ จัดการแล้ว</strong> / <strong>ยังไม่ได้ติ๊ก</strong> (ยอดตามแผน สองบรรทัดรวมกัน = ยอดรวมของวัน) · <span style="color:#2f855a;font-weight:700">✓ ครบ</span> = ติ๊กครบทุกรายการของวันนั้นแล้ว${ccIn.length?' (ยอดบัตรงวดก่อน ↪︎ ติ๊กที่แถวของงวดต้นทาง จึงไม่นับในสองบรรทัดนี้)':''}<br>`:''}
+        ${totRowOut>1?`<strong style="color:#2f855a">💸 จ่ายแล้ว ฿…</strong> / <strong style="color:#c05621">⏳ ค้าง ฿…</strong> — บรรทัดใต้ยอดรวมเงินออกของแต่ละวัน: ยอดรายจ่ายวันนั้นที่<strong>ติ๊ก ☑ จัดการแล้ว</strong> / <strong>ยังไม่ได้ติ๊ก</strong> (ยอดตามแผน สองบรรทัดรวมกัน = ยอดรวมของวัน) · <span style="color:#2f855a;font-weight:700">✓ ครบ</span> = ติ๊กครบทุกรายการของวันนั้นแล้ว · <span style="color:#c53030;font-weight:700">🔺 เกินแผน</span> / <span style="color:#276749;font-weight:700">🔻 ต่ำกว่าแผน</span> = รายการที่ติ๊กแล้วของวันนั้น เทียบ<strong>✍️ ยอดจ่ายจริง</strong>ที่กรอกไว้กับแผน (ช่องจ่ายจริงว่าง = จ่ายตามแผน · ติ๊กครบและไม่มีส่วนต่าง = <span style="color:#2f855a;font-weight:700">✓ ครบ ตรงแผน</span>)${ccIn.length?' · ยอดบัตรงวดก่อน ↪︎ ติ๊กที่แถวของงวดต้นทาง จึงไม่นับในบรรทัดเหล่านี้':''}<br>`:''}
         <strong style="color:#276749">▶ เส้นประเขียว</strong> — วันเงินเดือนออกของ<strong>งวดถัดไป</strong> คือเส้นแบ่งงวด แกนลากมาถึงตรงนี้เสมอเพื่อให้เห็นภาพครบทั้งงวด พื้นที่ขวาเส้นเป็นของงวดใหม่ (งบวันหยุดหยุดนับที่เส้นนี้)<br>
         <span style="color:#a0aec0">เส้นจำลองไม่กระทบตัวเลขจริงที่คำนวณไว้ · <strong>ไม่รวมบิลของงวดถัดไป</strong></span>
       </div>
@@ -6303,7 +6311,7 @@ function flowHover(evt){
     if(ckL.length){
       const pV=paidL.reduce((a,e)=>a+e.v,0),pA=paidL.reduce((a,e)=>a+(e.va!=null?e.va:e.v),0);
       if(paidL.length)h+=`<div class="ftip-r ftip-paid"><span>💸 จ่ายแล้ว (ติ๊กแล้ว ${paidL.length}/${ckL.length} รายการ)</span><span>−${fmt(pV)}</span></div>`
-        +(Math.abs(pA-pV)>=0.005?`<div class="ftip-note">* รวมยอดจ่ายจริงที่กรอกไว้ ${fmt(pA)} (${pA>pV?'เกิน':'ต่ำกว่า'}แผน ${fmt(Math.abs(pA-pV))})</div>`:'');
+        +(Math.abs(pA-pV)>=0.005?`<div class="ftip-r ftip-actd ${pA>pV?'ftip-over':'ftip-under'}"><span>${pA>pV?'🔺 จ่ายจริงเกินแผน':'🔻 จ่ายจริงต่ำกว่าแผน'} <span class="ftip-calc">จ่ายจริงรวม ${fmt(pA)}</span></span><span>${pA>pV?'+':'−'}${fmt(Math.abs(pA-pV))}</span></div>`:'');
       h+=oweL.length
         ?`<div class="ftip-r ftip-owe"><span>⏳ ค้าง (ยังไม่ติ๊ก ${oweL.length}/${ckL.length} รายการ)</span><span>−${fmt(oweL.reduce((a,e)=>a+e.v,0))}</span></div>`
         :`<div class="ftip-r ftip-owe ftip-owe-ok"><span>✓ ติ๊กจัดการแล้วครบทุกรายการ</span></div>`;
