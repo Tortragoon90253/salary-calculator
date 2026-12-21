@@ -409,6 +409,11 @@ td.fc-notes{text-align:left!important;font-size:.68rem;color:#4a5568;min-width:1
 .slip-yr-tot.slip-short .slip-yr-val{color:#c53030}.slip-yr-tot.slip-over .slip-yr-val{color:#276749}.slip-yr-tot.slip-even .slip-yr-val{color:#2b6cb0}
 table.stbl.slip-tbl{min-width:520px}
 table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
+table.stbl.slip-tbl-inc{min-width:640px}
+table.stbl td.slip-incl{font-weight:700;color:#553c9a}
+table.stbl td.slip-incl0{font-weight:500;color:#718096}
+.slip-incl-sub{font-size:.68rem;font-weight:600;color:#805ad5;white-space:nowrap}
+.slip-th-sub{font-size:.62rem;font-weight:500;opacity:.8;white-space:nowrap}
 .ded-stat-item{background:#f7fafc;border-radius:8px;padding:10px 12px;border-left:4px solid #e2e8f0}
 .ded-stat-lbl{font-size:.68rem;color:#718096;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ded-stat-val{font-size:1rem;font-weight:800;color:#2d3748}
@@ -7357,6 +7362,9 @@ function renderTaxYear(){
 function slipYearData(pt){
   const fld=SLIP_PART[pt].fld,rows=[],missing=[];
   let calc=0,slip=0,shortSum=0,overSum=0,nShort=0,nOver=0,nEven=0,nSlip=0;
+  /* ตารางเงินเดือน: คอลัมน์ "รวมโบนัส" = ตามสลิปเงินเดือน + โบนัสหลังหักภาษีของเดือนเดียวกัน
+     โบนัสใช้ยอดสลิปโบนัสถ้ากรอกแล้ว ไม่งั้นใช้ยอดคำนวณ (bonusNet) แล้วติด * ไว้ */
+  let inclSum=0,bonSum=0,nBon=0,nBonEst=0;
   for(let i=0;i<12;i++){
     const ym=ymk(i),rec=DB[ym],has=!!rec&&slipHas(rec[fld]);
     const t=compM(ym)||(has?computeRec(rec,ym):null);
@@ -7370,9 +7378,15 @@ function slipYearData(pt){
     const s=nf(rec[fld]),d=s-c,k=slipKind(d);
     nSlip++;calc+=c;slip+=s;
     if(k==='short'){nShort++;shortSum+=d;}else if(k==='over'){nOver++;overSum+=d;}else nEven++;
-    rows.push({mi:i,t,c,has:true,slip:s,diff:d,k});
+    const row={mi:i,t,c,has:true,slip:s,diff:d,k};
+    if(pt==='sal'){
+      const bon=sm.hb?nf(rec.slipB):Math.max(0,sm.bonC||0),est=!sm.hb&&bon>0;
+      row.bon=bon;row.bonEst=est;row.incl=s+bon;
+      inclSum+=row.incl;bonSum+=bon;if(bon)nBon++;if(est)nBonEst++;
+    }
+    rows.push(row);
   }
-  return{rows,calc,slip,diff:slip-calc,shortSum,overSum,nShort,nOver,nEven,nSlip,missing};
+  return{rows,calc,slip,diff:slip-calc,shortSum,overSum,nShort,nOver,nEven,nSlip,missing,inclSum,bonSum,nBon,nBonEst};
 }
 function slipYearSec(pt,y){
   const P=SLIP_PART[pt],bon=pt==='bon';
@@ -7380,17 +7394,22 @@ function slipYearSec(pt,y){
   if(bon&&!y.rows.length)
     return`<div class="slip-yr-sec">${h}<div class="slip-nd" style="color:#a0aec0;font-style:italic;font-size:.8rem">— ปีนี้ยังไม่มีเดือนที่มีโบนัส (โบนัสมีเฉพาะ พ.ค. และ พ.ย.) —</div></div>`;
   const calcHd=bon?'โบนัสหลังหักภาษี (คำนวณ)':'ยอดรับจริงส่วนเงินเดือน (คำนวณ)';
+  /* ตารางเงินเดือนมีคอลัมน์ "รวมโบนัส" ต่อท้าย — ดูยอดที่ได้จริงทั้งเงินเดือนและโบนัสของแต่ละเดือนในที่เดียว */
+  const inc=!bon,nCol=inc?4:3;
+  const inclTd=r=>!inc?'':!r.has?`<td class="slip-nd">—</td>`
+    :`<td class="slip-incl${r.bon?'':' slip-incl0'}">${fN(r.incl)}${r.bon?`<div class="slip-incl-sub">+ 🎁 ${fN(r.bon)}${r.bonEst?' *':''}</div>`:''}</td>`;
   let body='';
   y.rows.forEach(r=>{
     const mn=MF[r.mi];
-    if(!r.t){body+=`<tr><td>${mn}</td><td class="nd slip-nd" colspan="3">— ยังไม่มีข้อมูล —</td></tr>`;return;}
-    if(!r.has){body+=`<tr><td>${mn}</td><td>${fN(r.c)}</td><td class="slip-nd">ยังไม่กรอก</td><td class="slip-nd">—</td></tr>`;return;}
-    body+=`<tr><td>${mn}</td><td>${fN(r.c)}</td><td>${fN(r.slip)}</td><td class="slip-${r.k}-t">${slipWord(r.diff)}</td></tr>`;
+    if(!r.t){body+=`<tr><td>${mn}</td><td class="nd slip-nd" colspan="${nCol}">— ยังไม่มีข้อมูล —</td></tr>`;return;}
+    if(!r.has){body+=`<tr><td>${mn}</td><td>${fN(r.c)}</td><td class="slip-nd">ยังไม่กรอก</td><td class="slip-nd">—</td>${inclTd(r)}</tr>`;return;}
+    body+=`<tr><td>${mn}</td><td>${fN(r.c)}</td><td>${fN(r.slip)}</td><td class="slip-${r.k}-t">${slipWord(r.diff)}</td>${inclTd(r)}</tr>`;
   });
-  const table=`<div class="stw"><table class="stbl slip-tbl">
-      <thead><tr><th>เดือน</th><th>${calcHd}</th><th>ตาม${P.name}</th><th>ขาด / เกิน</th></tr></thead>
-      <tbody>${body}${y.nSlip?`<tr class="stot"><td>รวม ${y.nSlip} เดือน</td><td>${fN(y.calc)}</td><td>${fN(y.slip)}</td><td>${slipWord(y.diff)}</td></tr>`:''}</tbody>
+  const table=`<div class="stw"><table class="stbl slip-tbl${inc?' slip-tbl-inc':''}">
+      <thead><tr><th>เดือน</th><th>${calcHd}</th><th>ตาม${P.name}</th><th>ขาด / เกิน</th>${inc?'<th>รวมโบนัส<br><span class="slip-th-sub">ตามสลิปเงินเดือน + 🎁 โบนัส</span></th>':''}</tr></thead>
+      <tbody>${body}${y.nSlip?`<tr class="stot"><td>รวม ${y.nSlip} เดือน</td><td>${fN(y.calc)}</td><td>${fN(y.slip)}</td><td>${slipWord(y.diff)}</td>${inc?`<td>${fN(y.inclSum)}${y.bonSum?`<div class="slip-incl-sub">+ 🎁 ${fN(y.bonSum)}${y.nBonEst?' *':''}</div>`:''}</td>`:''}</tr>`:''}</tbody>
     </table></div>`;
+  const inclNote=inc&&y.nSlip?`<br>🎁 <strong>รวมโบนัส</strong> = ตามสลิปเงินเดือน + โบนัสหลังหักภาษีของเดือนเดียวกัน (ตามสลิปโบนัส)${y.nBonEst?` · <strong>*</strong> = ยังไม่กรอกสลิปโบนัส ${y.nBonEst} เดือน จึงใช้ยอดโบนัสที่คำนวณแทน`:''} · นับเฉพาะเดือนที่กรอกสลิปเงินเดือนแล้ว`:'';
   const miss=y.missing.length
     ?`⚠️ ยังไม่ได้กรอก${P.name} ${y.missing.length} เดือน (${y.missing.map(i=>MS[i]).join(' · ')}) — ไม่ถูกนับในยอดรวม`
     :`✅ กรอก${P.name}ครบทุกเดือน${bon?'ที่มีโบนัส':'ที่มีข้อมูล'}แล้ว`;
@@ -7413,9 +7432,10 @@ function slipYearSec(pt,y){
       ${tile(`ตาม${P.name} (รวม)`,fmt(y.slip),'#2b6cb0',`${y.nSlip} เดือนที่กรอก`)}
       ${tile('รวมเดือนที่ขาด',y.nShort?fmt(Math.abs(y.shortSum)):'—','#c53030',y.nShort?`${y.nShort} เดือน`:'ไม่มีเดือนที่ขาด')}
       ${tile('รวมเดือนที่เกิน',y.nOver?fmt(y.overSum):'—','#276749',y.nOver?`${y.nOver} เดือน`:'ไม่มีเดือนที่เกิน')}
+      ${inc&&y.bonSum?tile('🎁 รวมโบนัส (รวม)',fmt(y.inclSum),'#805ad5',`ตามสลิปเงินเดือน + โบนัส ${fmt(y.bonSum)}${y.nBonEst?' *':''}`):''}
     </div>
     ${table}
-    <div class="tyr-note">${miss}</div>
+    <div class="tyr-note">${miss}${inclNote}</div>
   </div>`;
 }
 function renderSlipYear(){
