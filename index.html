@@ -571,6 +571,7 @@ table.stbl td.slip-nd{color:#a0aec0;font-style:italic}
 .ob-sw-tr{position:relative;width:32px;height:18px;border-radius:9px;background:#cbd5e0;transition:background .15s;flex:none}
 .ob-sw-tr::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
 .ob-sw input:checked+.ob-sw-tr{background:#2b6cb0}
+.ob-sw.sw-act input:checked+.ob-sw-tr{background:#dd6b20}
 .ob-sw input:checked+.ob-sw-tr::after{transform:translateX(14px)}
 .ob-sw input:focus-visible+.ob-sw-tr{outline:2px solid #90cdf4;outline-offset:1px}
 .ob-sw-l{font-size:.68rem;font-weight:700;color:#4a5568;white-space:nowrap}
@@ -5326,6 +5327,22 @@ function obSwHtml(on){
   return`<label class="ob-sw" data-nosave="1" title="เปิด = เส้นบนกราฟเริ่มจากยอดยกมาต้นงวด (ยอดเงินในบัญชีจริง) · ปิด = เริ่มที่ 0 ดูเฉพาะเงินเข้า-ออกของงวดนี้ (ยอดยกไปงวดถัดไปยังนับยอดยกมาเหมือนเดิม) · จำแยกตามเครื่อง ไม่บันทึกขึ้น cloud">`
     +`<input type="checkbox" role="switch"${on?' checked':''} onchange="setObOff(!this.checked)"><span class="ob-sw-tr"></span><span class="ob-sw-l">${on?'รวมในกราฟ':'เริ่มที่ 0'}</span></label>`;
 }
+/* สวิตช์ “หักงบใช้จ่ายในเส้นตามจริง” — มุมมองของกราฟเหมือนสวิตช์ยอดยกมา จึงจำเฉพาะเครื่องนี้ ไม่ขึ้น cloud
+   เปิด (ค่าเริ่มต้น) = เส้นสีส้มหักงบรายวันสะสมด้วย แทนเส้นจำลองสีม่วงที่จะซ้อนทับเส้นเดียวกันพอดี
+   ปิด = เส้นสีส้มเป็นเงินที่ได้/จ่ายจริงล้วน แล้วแยกเส้นตามงบสีม่วงไว้ต่างหาก (แบบเดิม) */
+const BUDACT_KEY='sol_bud_act_off';
+let _budActOff='';
+try{_budActOff=localStorage.getItem(BUDACT_KEY)==='1'?'1':'';}catch(e){}
+function setBudActOff(off){
+  const v=off?'1':'';
+  if(_budActOff===v)return;
+  _budActOff=v;lsSet(BUDACT_KEY,v);
+  cfgRefresh();                     /* วาดใหม่อย่างเดียว — ไม่มีการบันทึก/ซิงค์ */
+}
+function budSwHtml(on,lbl){
+  return`<label class="ob-sw sw-act" data-nosave="1" title="เปิด = เส้น${lbl}หักงบใช้จ่ายรายวันสะสมไปด้วย (รวมเส้นตามงบไว้ในเส้นเดียว) · ปิด = เส้น${lbl}เป็นเงินที่ได้/จ่ายจริงล้วน แยกเส้นตามงบสีม่วงไว้ต่างหาก · จำแยกตามเครื่อง ไม่บันทึกขึ้น cloud">`
+    +`<input type="checkbox" role="switch"${on?' checked':''} onchange="setBudActOff(!this.checked)"><span class="ob-sw-tr"></span><span class="ob-sw-l">${on?'หักงบแล้ว':'ไม่หักงบ'}</span></label>`;
+}
 /* ── ยอดยกมาต้นงวด (เดือนที่เปิดอยู่) — '' = อัตโนมัติ (ยกมาจากงวดก่อน) · ตัวเลข = ยอดในบัญชีจริงที่กรอกเอง ── */
 let _ob='';
 function setOb(v){
@@ -5850,6 +5867,9 @@ function renderFlowTimeline(c,opts){
   /* เส้น "ตามจริง" = เส้นตามสลิปเดิม + ยอดจ่ายจริง — มีสลิปอย่างเดียวยังเรียก "ตามสลิป" เหมือนเดิม */
   const lnOn=slipOn||hasAct;
   const lnLbl=hasAct?'ตามจริง':'ตามสลิป';
+  /* budIn = เส้นสีส้มหักงบรายวันสะสม (wkAt) ไปด้วย — มีผลเฉพาะเมื่อมีทั้งงบและเส้นสีส้ม */
+  const budIn=bud&&lnOn&&_budActOff!=='1';
+  const budLbl=wdb>0?'งบรายวัน':'งบวันหยุด';
   const slipLn=[];let iSlip=-1;
   if(lnOn){
     let r2=ob;
@@ -5866,6 +5886,12 @@ function renderFlowTimeline(c,opts){
       if(touch&&iSlip<0)iSlip=i;
       slipLn.push(r2);
     }
+    if(budIn){
+      for(let i=0;i<nD;i++)slipLn[i]-=wkAt[i];
+      /* เส้นแยกจากเส้นฟ้าตั้งแต่วันแรกที่งบถูกหักด้วย ถ้ามาก่อนวันที่สลิป/ยอดจ่ายจริงมีผล */
+      const iB=wkAt.findIndex(v=>v>0.005);
+      if(iB>=0&&(iSlip<0||iB<iSlip))iSlip=iB;
+    }
     slipLn.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});
   }
   /* เส้นจำลอง "ถ้าใช้ตามงบวันหยุด" = ยอดคงเหลือ − งบวันหยุดสะสม
@@ -5873,7 +5899,7 @@ function renderFlowTimeline(c,opts){
      และคอลัมน์ "เหลือหลังหักงบ" ในตารางสรุปรายเดือน ซึ่งใช้ยอดตามสลิปทั้งหมด
      (เดิมคิดจากเส้นฟ้าเสมอ ป้ายปลายเส้น "ตามงบ" จึงไม่เท่ากับ "ถ้าใช้ตามงบ" ในกล่องสรุปรายวัน) */
   const planBase=lnOn?slipLn:bal;
-  const plan=planBase.map((v,i)=>v-wkAt[i]);
+  const plan=planBase.map((v,i)=>budIn?v:v-wkAt[i]);   /* budIn: เส้นสีส้มหักงบไว้แล้ว ค่าเท่าเดิมทุกจุด */
   if(bud)plan.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});   /* สเกลแกน y ต้องครอบทุกเส้น */
   if(floorV>0){lo=Math.min(lo,floorV);hi=Math.max(hi,floorV);}   /* เส้นเงินสำรองต้องอยู่ในกรอบเสมอ */
   if(!isFinite(lo)){lo=0;hi=0;}
@@ -5915,14 +5941,17 @@ function renderFlowTimeline(c,opts){
   /* ป้ายคำอธิบายเส้นเรียงต่อกันไปทางขวา */
   let lgX=TL.PADL-DAY/2;
   g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#2b6cb0">💧 ยอดคงเหลือสะสม</text>`;lgX+=118;
-  if(bud){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</text>`;lgX+=128;}
-  if(lnOn){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="${TL_SLIP}">🧾 ${hasAct?'ตามจริง (สลิป + จ่ายจริง)':'ตามสลิปจริง'}</text>`;lgX+=hasAct?150:92;}
+  if(bud&&!budIn){g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</text>`;lgX+=128;}
+  if(lnOn){
+    const lnLg=hasAct?`ตามจริง (สลิป + จ่ายจริง${budIn?` − ${budLbl}`:''})`:`ตามสลิปจริง${budIn?` (− ${budLbl})`:''}`;
+    g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="${TL_SLIP}">🧾 ${lnLg}</text>`;lgX+=(hasAct?150:92)+(budIn?58:0);
+  }
   if(floorV>0)g+=`<text x="${lgX}" y="${balTop-5}" font-size="10" font-weight="700" fill="#c53030">🛟 เงินสำรอง ${tlAmt(floorV)}</text>`;
   g+=`<path d="${area}" fill="rgba(43,108,176,.12)"/>`;
   if(lo<=0&&hi>=0)g+=`<line x1="${TL.PADL-DAY/2}" y1="${YB(0)}" x2="${X(s1)+DAY/2}" y2="${YB(0)}" stroke="#a0aec0" stroke-width="1" stroke-dasharray="4,3"/>`;
   /* เส้นเงินสำรองขั้นต่ำ — ต่ำกว่าเส้นนี้ = เริ่มใช้เงินสำรองฉุกเฉิน */
   if(floorV>0)g+=`<line x1="${TL.PADL-DAY/2}" y1="${YB(floorV)}" x2="${X(s1)+DAY/2}" y2="${YB(floorV)}" stroke="#e53e3e" stroke-width="1.2" stroke-dasharray="8,4" opacity=".8"><title>เงินสำรองขั้นต่ำ ${fmt(floorV)}</title></line>`;
-  if(bud)g+=`<path d="${pPath}" fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="2,3"/>`;
+  if(bud&&!budIn)g+=`<path d="${pPath}" fill="none" stroke="#805ad5" stroke-width="2" stroke-dasharray="2,3"/>`;
   g+=`<path d="${path}" fill="none" stroke="#2b6cb0" stroke-width="2"/>`;
   if(sPath)g+=`<path d="${sPath}" fill="none" stroke="${TL_SLIP}" stroke-width="2.2" stroke-dasharray="7,3"/>`;
   /* จุดบนวันที่ใส่ยอดสลิป — ชี้ให้เห็นว่าเส้นแยกออกมาเพราะสลิปใบไหน */
@@ -5952,8 +5981,8 @@ function renderFlowTimeline(c,opts){
   const planCol=plan[nD-1]<0?'#c53030':'#805ad5';
   /* ยอดเต็มถึงสตางค์ — ตรงกับตัวเลขในกล่องกระทบยอดและ tooltip (เดิมปัดเป็นบาทเต็ม ดูเหมือนไม่ตรงกัน) */
   const ends=[{v:bal[nD-1],t:`คงเหลือ ${fmt(bal[nD-1])}`,col:'#2b6cb0'}];
-  if(bud)ends.push({v:plan[nD-1],t:`ตามงบ ${fmt(plan[nD-1])}`,col:planCol});
-  if(lnOn)ends.push({v:slipLn[nD-1],t:`${lnLbl} ${fmt(slipLn[nD-1])}`,col:TL_SLIP});
+  if(bud&&!budIn)ends.push({v:plan[nD-1],t:`ตามงบ ${fmt(plan[nD-1])}`,col:planCol});
+  if(lnOn)ends.push({v:slipLn[nD-1],t:`${lnLbl}${budIn?' หักงบ':''} ${fmt(slipLn[nD-1])}`,col:TL_SLIP});
   ends.forEach(e=>{e.y=YB(e.v);});
   ends.sort((a,b)=>a.y-b.y);
   ends.forEach((e,k)=>{e.ly=(k>0&&k===ends.length-1)?e.y+15:e.y-8;});
@@ -6104,13 +6133,15 @@ function renderFlowTimeline(c,opts){
     +kpi('✍️','จ่ายจริงต่างแผน',av.n?fmtSg(av.d):'—',av.n?avParts:'ติ๊ก ☑ แล้วกรอกยอดจ่ายจริงใต้รายการ',
         av.n?(av.d>0.005?'bad':'good'):'','บวก = จ่ายเกินแผน · ลบ = จ่ายน้อยกว่าแผน (เฉพาะรายการที่กรอกยอดจ่ายจริง)')
     +kpi('📉','จุดต่ำสุด',fmt(lowV),`${tlThDate(lowDt)}${floorV>0?(lowV<floorV?' · ⚠️ ต่ำกว่าเงินสำรอง':' · เหนือเงินสำรอง'):''}`,
-        lowV<thr?'bad':(floorV>0&&lowV<floorV*1.2)?'warn':'good',`ยอดต่ำสุดบนเส้น${lnOn?lnLbl:'ยอดคงเหลือ'} (${obOn?'รวมยอดยกมา':'ไม่รวมยอดยกมา — เริ่มที่ 0'}) ในช่วงที่วาด`)
+        lowV<thr?'bad':(floorV>0&&lowV<floorV*1.2)?'warn':'good',`ยอดต่ำสุดบนเส้น${lnOn?lnLbl:'ยอดคงเหลือ'}${budIn?` (หัก${budLbl}สะสมแล้ว)`:''} (${obOn?'รวมยอดยกมา':'ไม่รวมยอดยกมา — เริ่มที่ 0'}) ในช่วงที่วาด`)
     +kpi('⏳','เงินพอใช้',iRun>=0?`ถึง ${tlThDate(serDt(s0+iRun))}`:'ถึงงวดหน้า ✓',
-        iRun>=0?`${bud?'เส้นตามงบ':'ยอดคงเหลือ'}ต่ำกว่า${floorV>0?'เงินสำรอง':' 0'} ตั้งแต่วันนี้`
+        iRun>=0?`${budIn?`เส้น${lnLbl}หักงบ`:bud?'เส้นตามงบ':'ยอดคงเหลือ'}ต่ำกว่า${floorV>0?'เงินสำรอง':' 0'} ตั้งแต่วันนี้`
           :(extraD!=null?`เหลือพอใช้ต่ออีก ≈ ${Math.max(0,extraD)} วัน (อัตรา ${tlAmt(burn)}/วัน)`:'ยังไม่มีรายจ่ายรายวันให้คิดอัตรา'),
         iRun>=0?'bad':(extraD!=null&&extraD<7?'warn':'good'),
-        'วันแรกที่เส้น'+(bud?'ตามงบ':'ยอดคงเหลือ')+'ต่ำกว่า'+(floorV>0?'เงินสำรองขั้นต่ำ':' 0')+' · อัตราใช้จ่าย/วัน = (งบรายวันทั้งงวด + รายการผันแปร) ÷ จำนวนวันของงวด')
+        'วันแรกที่เส้น'+(budIn?lnLbl+' (หักงบแล้ว)':bud?'ตามงบ':'ยอดคงเหลือ')+'ต่ำกว่า'+(floorV>0?'เงินสำรองขั้นต่ำ':' 0')+' · อัตราใช้จ่าย/วัน = (งบรายวันทั้งงวด + รายการผันแปร) ÷ จำนวนวันของงวด')
     +'</div>';
+  /* สวิตช์หักงบในเส้นสีส้ม — โชว์เมื่อมีทั้งงบรายวันและเส้นสีส้ม (ไม่มีเส้นสีส้ม = สวิตช์ไม่มีผลอะไร) */
+  const budSwSpan=(bud&&lnOn)?`<span class="fc-it bud-sw-it">🧾 เส้น${lnLbl} ${budSwHtml(budIn,lnLbl)}</span>`:'';
   /* ── ⚙️ แถวตั้งค่า: งบวันธรรมดา · ยอดยกมา · เงินสำรอง · บัตรเครดิต ── */
   let ctl2='';
   if(interactive){
@@ -6125,7 +6156,7 @@ function renderFlowTimeline(c,opts){
       +`</div>`;
   }else{
     const bits=[`🏦 ยอดยกมา ${obSwHtml(obOn)} <strong>${fmt(obReal)}</strong> <span class="fc-sub">(${obOn?obSrcTxt:'ไม่รวมในกราฟ — เส้นเริ่มที่ 0'})</span>`,
-      wdb>0?`🗓️ งบวันธรรมดา <strong>${tlAmt(wdb)}</strong>/วัน`:'',floorReal>0?`🛟 เงินสำรอง <strong>${tlAmt(floorReal)}</strong>${obOn?'':' <span class="fc-sub">(ซ่อนบนกราฟ)</span>'}`:'',
+      wdb>0?`🗓️ งบวันธรรมดา <strong>${tlAmt(wdb)}</strong>/วัน${wkb>0?'':` ${budSwSpan}`}`:'',floorReal>0?`🛟 เงินสำรอง <strong>${tlAmt(floorReal)}</strong>${obOn?'':' <span class="fc-sub">(ซ่อนบนกราฟ)</span>'}`:'',
       ccMode?`💳 บัตรเครดิต ตัดรอบวันที่ ${esc(_cfg.ccCut)} · ชำระวันที่ ${esc(_cfg.ccDue)}`:''].filter(Boolean);
     if(bits.length)ctl2=`<div class="flow-ctl flow-ctl2">${bits.join(' · ')}</div>`;
   }
@@ -6144,6 +6175,7 @@ function renderFlowTimeline(c,opts){
           : `<span class="wkb-tag wkb-ovr" title="เดือนนี้ตั้งต่างจากค่าเริ่มต้น">📌 ต่างจากค่าเริ่มต้น</span>`
             +`<button class="wkb-btn" onclick="setWkbDefault()">⭐ จำเป็นค่าเริ่มต้นตลอด</button>`
             +`<button class="wkb-btn gh" onclick="resetWkbToDefault()">↩︎ กลับไปใช้ ${_wkbDef?tlAmt(nf(_wkbDef)):'(ว่าง)'}</button>`}
+        ${budSwSpan}
         ${wkb>0?`<span class="flow-ctl-sum">${wkDays} วันหยุดทั้งงวด (${tlThDate(payShow)} → ก่อน ${tlThDate(serDt(sPayNext))}) × ${tlAmt(wkb)} = <strong>${tlAmt(wkAcc)}</strong>${wkSkip?` · <span class="wkb-skip">ข้าม ${wkSkip} วันหยุดก่อนเงินเดือนออก</span>`:''}
           <span class="wkb-full">${wkAcc===wkFull?`✓ ตรงกับคอลัมน์ “งบวันหยุด” ในตารางสรุปรายเดือน`:`↔ ทั้งงวด ${wkFullD} วันหยุด = <strong>${tlAmt(wkFull)}</strong> = คอลัมน์ “งบวันหยุด” ในตาราง`} · เหลือปลายงวด <strong style="color:${plan[nD-1]<0?'#c53030':'#805ad5'}">${tlAmt(plan[nD-1])}</strong>${plan[nD-1]<0?' ⚠️ เกินกำลัง':''}</span></span>`:'<span class="flow-ctl-sum">ใส่ตัวเลขเพื่อดูเส้นจำลอง</span>'}
       </div>`:''}
@@ -6153,11 +6185,12 @@ function renderFlowTimeline(c,opts){
       <div class="flow-scroll"><div class="flow-inner"><svg class="fx-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"></svg><div class="flow-tip fx-tip"></div></div></div>
       <div class="flow-note">
         <strong>💧 ยอดคงเหลือสะสม</strong> — ${ob?`เริ่มจาก<strong>ยอดยกมาต้นงวด ${fmt(ob)}</strong> (${obSrcTxt}) แล้วบวก/หักรายการของงวดนี้ตามวันที่ (ยอดตามแผน)`:`เริ่มนับที่ 0 ของงวดนี้ รายการที่ถูกตัดก่อนวันเงินเดือนออก (${tlThDate(payShow)}) จึงติดลบชั่วคราวได้ตามปกติ · ${obOn?'กรอก <strong>🏦 ยอดยกมาต้นงวด</strong> ด้านบนเพื่อให้เส้นเป็นยอดเงินในบัญชีจริง':`สวิตช์ <strong>🏦 ยอดยกมา</strong> ปิดอยู่ (ยอดยกมาจริง ${fmt(obReal)} ไม่ได้รวมในกราฟ) — เปิดเพื่อให้เส้นเป็นยอดเงินในบัญชีจริง`}`}<br>
-        ${bud?`<strong style="color:#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</strong> — เส้นจำลอง: ยอดคงเหลือ หัก${wkb>0?`<strong>งบวันหยุดทุกวันเสาร์และอาทิตย์</strong>`:''}${wkb>0&&wdb>0?' และ':''}${wdb>0?`<strong>งบวันธรรมดาทุกวันจันทร์–ศุกร์</strong>`:''} <strong>โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันหยุดที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ${floorV>0?'เงินสำรอง':' 0'}ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด${lnOn?` · <strong>เส้นนี้คิดต่อจาก<span style="color:${TL_SLIP}">เส้น${lnLbl}</span></strong> (เงินที่ได้/จ่ายจริง)`:''}<br>`:''}
+        ${budIn?`<strong style="color:${TL_SLIP}">🗓️ เส้น${lnLbl}หัก${budLbl}แล้ว</strong> — สวิตช์ <strong>🧾 เส้น${lnLbl}</strong> เปิดอยู่: เส้นสีส้มหัก${wkb>0?`<strong>งบวันหยุดทุกวันเสาร์และอาทิตย์</strong>`:''}${wkb>0&&wdb>0?' และ':''}${wdb>0?`<strong>งบวันธรรมดาทุกวันจันทร์–ศุกร์</strong>`:''} สะสม <strong>ตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> จึงเป็นเส้นเดียวกับ “ถ้าใช้ตามงบ” (จุดกลมสีม่วง = วันหยุดที่งบถูกใช้) · ระยะห่างจากเส้นฟ้าจึงรวมงบที่หักไปด้วย · ปิดสวิตช์เพื่อดูเงินจริงล้วนกับเส้นตามงบแยกกัน<br>`
+        :bud?`<strong style="color:#805ad5">🗓️ ${wdb>0?'ถ้าใช้ตามงบรายวัน':'ถ้าใช้ตามงบวันหยุด'}</strong> — เส้นจำลอง: ยอดคงเหลือ หัก${wkb>0?`<strong>งบวันหยุดทุกวันเสาร์และอาทิตย์</strong>`:''}${wkb>0&&wdb>0?' และ':''}${wdb>0?`<strong>งบวันธรรมดาทุกวันจันทร์–ศุกร์</strong>`:''} <strong>โดยเริ่มนับตั้งแต่วันเงินเดือนออก (${tlThDate(payShow)}) เป็นต้นไป</strong> วันก่อนหน้านั้นยังไม่ถูกหัก เพราะเงินยังไม่เข้า (จุดกลมบนเส้น = วันหยุดที่งบถูกใช้) ถ้าเส้นนี้ยังอยู่เหนือ${floorV>0?'เงินสำรอง':' 0'}ตลอด แปลว่าใช้ตามงบนี้ได้โดยไม่ติดขัด${lnOn?` · <strong>เส้นนี้คิดต่อจาก<span style="color:${TL_SLIP}">เส้น${lnLbl}</span></strong> (เงินที่ได้/จ่ายจริง)`:''}<br>`:''}
         ${floorV>0?`<strong style="color:#c53030">🛟 เส้นประแดง</strong> — เงินสำรองขั้นต่ำ ${fmt(floorV)} ยอดที่ต่ำกว่าเส้นนี้ = เริ่มกินเงินสำรองฉุกเฉิน (KPI “จุดต่ำสุด” และ “เงินพอใช้” เตือนให้)<br>`:''}
         ${hasAct?`<strong style="color:${TL_SLIP}">✍️ ยอดจ่ายจริง</strong> — รายการที่ติ๊ก ☑ แล้วกรอกยอด/วันที่จ่ายจริง: เส้นสีส้มถอดยอดแผนออกจากวันเดิม แล้วหักยอดจริงในวันที่จ่ายจริง ${actEv.length} รายการ (เส้นฟ้ายังเป็นยอดตามแผน จึงเห็นส่วนต่างได้)<br>`:''}
         ${ccMode?`<strong style="color:#553c9a">💳 บัตรเครดิต</strong> — รายการที่จ่ายด้วยบัตรถูกย้ายไปลง<strong>วันครบกำหนดชำระ</strong> (ตัดรอบวันที่ ${esc(_cfg.ccCut)} · ชำระวันที่ ${esc(_cfg.ccDue)}) ซึ่งเป็นวันที่เงินออกจากบัญชีจริง${ccDef.length?` · ${ccDef.length} รายการครบกำหนดหลังงวดนี้ จึงยกไปออกงวดหน้า (${fmt(ccDefV)})`:''}${ccIn.length?` · ป้าย ↪︎ = ยอดบัตรของงวดก่อนที่มาครบกำหนดงวดนี้ (${fmt(ccInV)})`:''}<br>`:''}
-        ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)<br>`:''}
+        ${slipOn?`<strong style="color:${TL_SLIP}">🧾 ตามสลิปจริง</strong> — เส้นประสีส้ม: ยอดคงเหลือสะสมเมื่อใช้<strong>ยอดที่กรอกจากสลิปจริง</strong>แทนยอดคำนวณ${useS?` · 💵 สลิปเงินเดือน ${tlThDate(serDt(sSal))} แทน “เงินเข้า − ประกันสังคม/กองทุนฯ/ภาษี” ของวันนั้น`:''}${useSB?` · 🎁 สลิปโบนัส ${tlThDate(serDt(sBon))} แทน “โบนัส − ภาษีโบนัส”`:''} — เส้นแยกออกจากเส้นยอดคงเหลือตรงจุดสีส้ม ระยะห่างของสองเส้น = ส่วนต่างในการ์ด “เทียบสลิปเงินเดือนจริง” (ต่ำกว่า = ได้จริงน้อยกว่าที่คำนวณ)${budIn?` บวกกับ${budLbl}ที่หักสะสม`:''}<br>`:''}
         ${slipMiss.length?`<span style="color:#c05621">⚠️ ยังวาดเส้นตามสลิปไม่ได้ — ${slipMiss.join(' · ')}</span><br>`:''}
         ${ckAllEv.length?`<strong>✓ ป้ายที่ถูกขีดฆ่า</strong> — รายการที่ติ๊ก <strong>☑ จัดการแล้ว</strong> ไว้ในตาราง${interactive?'ด้านบน':''} (โอน/จ่าย/เงินเข้าเรียบร้อยแล้ว) ยอดยังถูกนับในเส้นยอดคงเหลือและทุกการคำนวณตามเดิม<br>`:''}
         ${totRowOut>1?`<strong style="color:#2f855a">💸 จ่ายแล้ว ฿…</strong> / <strong style="color:#c05621">⏳ ค้าง ฿…</strong> — บรรทัดใต้ยอดรวมเงินออกของแต่ละวัน: ยอดรายจ่ายวันนั้นที่<strong>ติ๊ก ☑ จัดการแล้ว</strong> / <strong>ยังไม่ได้ติ๊ก</strong> (ยอดตามแผน สองบรรทัดรวมกัน = ยอดรวมของวัน) · <span style="color:#2f855a;font-weight:700">✓ ครบ</span> = ติ๊กครบทุกรายการของวันนั้นแล้ว · <span style="color:#c53030;font-weight:700">🔺 เกินแผน</span> / <span style="color:#276749;font-weight:700">🔻 ต่ำกว่าแผน</span> = รายการที่ติ๊กแล้วของวันนั้น เทียบ<strong>✍️ ยอดจ่ายจริง</strong>ที่กรอกไว้กับแผน (ช่องจ่ายจริงว่าง = จ่ายตามแผน · ติ๊กครบและไม่มีส่วนต่าง = <span style="color:#2f855a;font-weight:700">✓ ครบ ตรงแผน</span>)${ccIn.length?' · ยอดบัตรงวดก่อน ↪︎ ติ๊กที่แถวของงวดต้นทาง จึงไม่นับในบรรทัดเหล่านี้':''}<br>`:''}
@@ -6175,7 +6208,7 @@ function renderFlowTimeline(c,opts){
   const _every=dated.concat(undated,offRange);
   const statAll=_every.filter(e=>STAT_KIND[e.kind]).reduce((a,e)=>a+e.v,0);
   const incAll=_every.filter(e=>e.dir==='in').reduce((a,e)=>a+e.v,0);
-  svg._fx={s0,nD,bal,plan,wkb,wdb,bud,ob,floorV,sPayNext,actD,actAt,actFrom,lnLbl,hasAct,
+  svg._fx={s0,nD,bal,plan,wkb,wdb,bud,budIn,wkAt,budLbl,ob,floorV,sPayNext,actD,actAt,actFrom,lnLbl,hasAct,
     byDay,W,H,DAY:DAY,PADL:TL.PADL,balTop,BAL_H:TL.BAL_H,lo,span,pay:payShow,statAll,incAll,
     slip:lnOn?slipLn:null,iSlip,sSal:useS?sSal:null,slipV:useS?nf(c.slip):0,salCalc,
     sBon:useSB?sBon:null,slipBV:useSB?nf(c.slipB):0,bonCalc};
@@ -6210,7 +6243,7 @@ function flowHover(evt){
   csC.setAttribute('cx',x);csC.setAttribute('cy',yb);
   /* เส้นตามสลิปเริ่มที่วันแรกที่แยกจากเส้นหลัก — ก่อนหน้านั้นไม่มีจุดให้ชี้ */
   const csR=svg.querySelector('.fx-crossR'),onSlip=!!F.slip&&F.iSlip>=0&&i>=F.iSlip;
-  csS.style.display=F.bud?'':'none';
+  csS.style.display=F.bud&&!F.budIn?'':'none';   /* budIn: จุดตามงบซ้อนอยู่บนเส้นสีส้มพอดี */
   csS.setAttribute('cx',x);csS.setAttribute('cy',ys);
   if(csR){csR.style.display=onSlip?'':'none';if(onSlip){csR.setAttribute('cx',x);csR.setAttribute('cy',YBh(F.slip[i]));}}
   cross.style.display='';
@@ -6330,8 +6363,9 @@ function flowHover(evt){
   const balD=onSlip?F.slip[i]-F.bal[i]:0;
   const balUse=onSlip?F.slip[i]:F.bal[i];
   if(onSlip){
-    h+=`<div class="ftip-r ftip-bal${F.floorV>0&&balUse<F.floorV?' ftip-low':''}"><span>💧 ยอดคงเหลือสะสม${sTag}</span><span>${fmt(F.slip[i])}</span></div>`
-      +`<div class="ftip-r ftip-calcrow"><span>ยอดคำนวณ (เส้นสีฟ้า)${Math.abs(balD)>=0.005?` · ${F.lnLbl}${balD<0?'น้อยกว่า':'มากกว่า'} ${fmt(Math.abs(balD))}`:' · เท่ากัน'}</span><span>${fmt(F.bal[i])}</span></div>`;
+    const bTag=F.budIn?` <span class="ftip-stag">${F.lnLbl} หักงบ</span>`:sTag;
+    h+=`<div class="ftip-r ftip-bal${F.floorV>0&&balUse<F.floorV?' ftip-low':''}"><span>💧 ยอดคงเหลือสะสม${bTag}</span><span>${fmt(F.slip[i])}</span></div>`
+      +`<div class="ftip-r ftip-calcrow"><span>ยอดคำนวณ (เส้นสีฟ้า)${Math.abs(balD)>=0.005?` · ${F.lnLbl}${F.budIn?'หักงบ':''}${balD<0?'น้อยกว่า':'มากกว่า'} ${fmt(Math.abs(balD))}`:' · เท่ากัน'}</span><span>${fmt(F.bal[i])}</span></div>`;
   }else{
     h+=`<div class="ftip-r ftip-bal${F.floorV>0&&balUse<F.floorV?' ftip-low':''}"><span>💧 ยอดคงเหลือสะสม</span><span>${fmt(F.bal[i])}</span></div>`;
   }
@@ -6342,7 +6376,8 @@ function flowHover(evt){
   const wkAll=dow===0||dow===6,inPer=s>=dSer(F.pay)&&s<F.sPayNext;
   const wk=wkAll&&inPer&&F.wkb>0,wd=!wkAll&&inPer&&F.wdb>0;
   const preTag=(wkAll&&F.wkb>0||!wkAll&&F.wdb>0)&&s<dSer(F.pay)?' <span class="ftip-wk-off">ยังไม่ถึงวันเงินเดือนออก</span>':'';
-  if(F.bud)h+=`<div class="ftip-r ftip-plan${wk||wd?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${onSlip?sTag:''}${wk?` <span class="ftip-wk">หักงบวันหยุด ${tlAmt(F.wkb)}</span>`:wd?` <span class="ftip-wk">หักงบวันธรรมดา ${tlAmt(F.wdb)}</span>`:preTag}</span><span>${fmt(F.plan[i])}</span></div>`;
+  if(F.bud&&F.budIn)h+=`<div class="ftip-r ftip-plan${wk||wd?' wk':''}"><span>🗓️ ${F.budLbl}ที่หักแล้วสะสม${wk?` <span class="ftip-wk">วันนี้ ${tlAmt(F.wkb)}</span>`:wd?` <span class="ftip-wk">วันนี้ ${tlAmt(F.wdb)}</span>`:preTag}</span><span>−${fmt(F.wkAt[i])}</span></div>`;
+  else if(F.bud)h+=`<div class="ftip-r ftip-plan${wk||wd?' wk':''}"><span>🗓️ ถ้าใช้ตามงบ${onSlip?sTag:''}${wk?` <span class="ftip-wk">หักงบวันหยุด ${tlAmt(F.wkb)}</span>`:wd?` <span class="ftip-wk">หักงบวันธรรมดา ${tlAmt(F.wdb)}</span>`:preTag}</span><span>${fmt(F.plan[i])}</span></div>`;
   tip.innerHTML=h;
   tip.style.display='block';
   /* วางกล่องโดยไม่ให้ล้นขอบกราฟ */
