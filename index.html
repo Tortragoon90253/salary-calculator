@@ -701,6 +701,30 @@ table.stbl tr:not(.stot) td.slip-cb{background:#faf5ff}
 .xsum-r.tot.low>span:last-child{color:#c53030}
 .xsum-w{margin-top:6px;padding:5px 9px;border-radius:6px;background:#fff5f5;color:#c53030;font-size:.74rem;font-weight:700}
 .xsum-n{margin-top:6px;font-size:.7rem;color:#718096;line-height:1.5}
+.xsum-r.sub-tot{font-weight:700;color:#2d3748}
+.xsum-r.sub-tot.low>span:last-child{color:#c53030}
+.xsum-r.dfc>span:last-child{color:#c05621}
+.xsum-r.flr>span:last-child{color:#4a5568}
+.xsum-r input.xsum-fl{display:inline-block;width:100px;padding:2px 6px;border:1px solid #cbd5e0;border-radius:5px;font-size:.76rem;text-align:right;background:#fff;margin:0 3px;vertical-align:baseline}
+.xpw{background:#f0fff4;border:1px solid #9ae6b4;border-radius:8px;padding:9px 12px;margin-bottom:8px}
+.xpw.over{background:#fff5f5;border-color:#feb2b2}
+.xpw-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.xpw-l{font-weight:700;color:#276749;font-size:.84rem}
+.xpw.over .xpw-l{color:#c53030}
+.xpw-l .sub{font-size:.7rem;color:#718096;font-weight:400}
+.xpw-v{font-size:1.35rem;font-weight:800;color:#276749;white-space:nowrap}
+.xpw.over .xpw-v{color:#c53030}
+.xpw-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#edf2f7;margin-top:7px}
+.xpw-s{display:block;height:100%}
+.xs-u{background:#7f7ae0}.xs-d{background:#ed8936}.xs-ok{background:#48bb78}
+.xs-f{background:repeating-linear-gradient(45deg,#cbd5e0 0 4px,#e2e8f0 4px 8px)}
+.xs-x{background:repeating-linear-gradient(45deg,#fc8181 0 4px,#fed7d7 4px 8px)}
+.xpw-lg.xl-x{color:#c53030;font-weight:700}
+.xpw-lgs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:.68rem;color:#4a5568}
+.xpw-lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.xpw-lg i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.xsum-end{margin-top:6px;padding:6px 9px;border-radius:6px;background:#ebf8ff;color:#2c5282;font-size:.73rem;line-height:1.5}
+.xsum-end .sub{color:#718096;font-size:.68rem}
 .inv-type-note{font-size:.78rem;color:#a0aec0;margin-bottom:8px}
 .tax-wrap{margin:10px 0;background:#fffaf0;border:1.5px solid #f6ad55;border-radius:9px;overflow:hidden}
 .tax-hdr{padding:9px 14px;background:#feebc8;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
@@ -2524,22 +2548,64 @@ function xOpening(){
   _xOb={ym,ob:_ob,r};
   return r;
 }
-function updXSum(){
+/* ── 💪 อำนาจการใช้จ่ายจากเงินในบัญชี ──
+   ใช้ได้อีก = min(เงินเดิมที่เหลือ, ยอดยกไปคาด) − เงินสำรองขั้นต่ำ
+     เงินเดิมที่เหลือ = ยอดยกมาต้นงวด − จ่ายจากบัญชีงวดนี้
+     ยอดยกไปคาด      = เงินเดิมที่เหลือ + ผลของงวดนี้ (เหลือหลังหักงบ ± บัตรเครดิต) — สูตรเดียวกับ closingOf()
+   ใช้ตัวที่น้อยกว่าเสมอ: งวดที่ใช้เกินรายได้ต้องดึงเงินเดิมไปโปะ จึงหักออกก่อน
+   ส่วนงวดที่มีเงินเหลือ เงินก้อนนั้นยังไม่เข้าบัญชีจนกว่าจะถึงปลายงวด จึงไม่นับเป็นอำนาจใช้ตอนนี้ (บอกแยกไว้เป็น "สิ้นงวด")
+   ผลของงวดนี้คิดสดจากฟอร์มที่เปิดอยู่ (monthLedger(ym, record ของฟอร์ม)) — ไม่ต้องรอบันทึก */
+let _xsT=null;
+function updXSum(){clearTimeout(_xsT);_xsT=setTimeout(updXSumNow,120);}
+function xLive(){
+  if(CT<0||CT>=12)return null;
+  const ym=ymk(CT);
+  return ledBatch(()=>{
+    const L=monthLedger(ym,formRec(colA(),colD(),colI(),colO(),colP(),colX()));
+    if(!L)return null;
+    const ccIn=ccOn()?ccDueInOf(ym).sum:0;
+    return{L,ccIn,net:L.lft+L.ccD-ccIn};
+  });
+}
+function updXSumNow(){
+  clearTimeout(_xsT);
   const el=ge('xSumLive');if(!el)return;
-  const live=XA.map(x=>({...x,n:gvf(`xn_${x.id}`,x.n),v:gvf(`xv_${x.id}`,x.v),va:gvf(`xva_${x.id}`,x.va||'')}));
-  const xa=acctOf(live);
-  if(!xa.n){el.innerHTML='';return;}
   const o=xOpening();if(!o){el.innerHTML='';return;}
-  const left=o.v-xa.u,floorV=cfgNum('floor');
+  const live=XA.map(x=>({...x,n:gvf(`xn_${x.id}`,x.n),v:gvf(`xv_${x.id}`,x.v),va:gvf(`xva_${x.id}`,x.va||'')}));
+  const xa=acctOf(live),lv=xLive();
+  const floorV=cfgNum('floor');
+  const oldLeft=o.v-xa.u;
+  const net=lv?lv.net:0,def=Math.max(0,-net);
+  const closeV=oldLeft+net;
+  const spend=Math.min(oldLeft,closeV)-floorV;
+  const spendEnd=closeV-floorV;
   const srcTxt=o.src==='set'?'กรอกเองในการ์ดไทม์ไลน์':o.src==='auto'?`ยกมาอัตโนมัติจากยอดยกไปของ ${ymLabel(o.from)}`:'เดือนก่อนไม่มีข้อมูล — เริ่มที่ 0 (กรอกยอดในบัญชีจริงได้ที่การ์ดไทม์ไลน์)';
   const actTxt=Math.abs(xa.u-xa.p)>=0.005?` · ใช้ยอดจ่ายจริง (แผน ${fmt(xa.p)})`:'';
-  const warn=left<-0.004?`⚠️ จ่ายเกินยอดเงินในบัญชี ${fmt(-left)}`:(floorV>0&&left<floorV)?`⚠️ ต่ำกว่าเงินสำรองขั้นต่ำ ${fmt(floorV)} อยู่ ${fmt(floorV-left)}`:'';
+  /* แถบอำนาจใช้จ่าย: ยอดยกมาแบ่งเป็น ใช้ไปแล้ว · งวดนี้ใช้เกินรายได้ · เงินสำรอง · ใช้ได้อีก */
+  /* เงินสำรองส่วนที่ยอดในบัญชีไม่พอครอบ = ส่วนที่ "ขาด" (แดงลาย) — แถบจึงเห็นว่าเกินไปเท่าไรแทนที่จะตัดทิ้ง */
+  const free=Math.max(0,spend),basis=Math.max(o.v,xa.u+def+floorV+free,1);
+  const fCov=Math.max(0,Math.min(floorV,o.v-xa.u-def)),fShort=floorV-fCov,short=Math.max(0,-spend);
+  const pc=v=>Math.max(0,v)/basis*100;
+  const seg=(v,cls,t)=>v>=0.005?`<span class="xpw-s ${cls}" style="width:${pc(v).toFixed(2)}%" title="${t} ${fmt(v)}"></span>`:'';
+  const lg=(v,cls,t)=>v>=0.005?`<span class="xpw-lg"><i class="${cls}"></i>${t} ${tlAmt(v)}</span>`:'';
+  const meter=(o.v>0||xa.u>0)?`<div class="xpw-bar">${seg(xa.u,'xs-u','จ่ายจากบัญชีงวดนี้')}${seg(def,'xs-d','งวดนี้ใช้เกินรายได้')}${seg(fCov,'xs-f','เงินสำรองขั้นต่ำ')}${seg(fShort,'xs-x','เงินสำรองที่ไม่พอ')}${seg(free,'xs-ok','ใช้ได้อีก')}</div>`
+    +`<div class="xpw-lgs">${lg(xa.u,'xs-u','จ่ายจากบัญชี')}${lg(def,'xs-d','งวดนี้ใช้เกินรายได้')}${lg(floorV,'xs-f','เงินสำรอง')}${lg(free,'xs-ok','ใช้ได้อีก')}`
+    +(short>=0.005?`<span class="xpw-lg xl-x"><i class="xs-x"></i>เกินไป ${tlAmt(short)}</span>`:'')+`</div>`:'';
+  const over=spend<-0.004;
+  const warn=over?(oldLeft<-0.004?`⚠️ จ่ายเกินเงินในบัญชีแล้ว ${fmt(-oldLeft)}`:closeV<-0.004?`⚠️ ถ้างวดนี้เป็นไปตามแผน เงินในบัญชีจะติดลบ ${fmt(-closeV)} ตอนสิ้นงวด`:`⚠️ เกินอำนาจการใช้ ${fmt(-spend)} — ต้องดึงเงินสำรองขั้นต่ำมาใช้`):'';
   el.innerHTML=`<div class="xsum">`
+    +`<div class="xpw${over?' over':''}"><div class="xpw-h"><span class="xpw-l">💪 ใช้ได้อีก <span class="sub">จากเงินในบัญชี${floorV>0?' โดยไม่แตะเงินสำรอง':''}</span></span>`
+      +`<span class="xpw-v">${fmt(spend)}</span></div>${meter}</div>`
     +`<div class="xsum-r"><span>🏦 ยอดยกมาต้นงวด <span class="sub">${srcTxt}</span></span><span>${fmt(o.v)}</span></div>`
-    +`<div class="xsum-r neg"><span>− จ่ายจากบัญชีงวดนี้ <span class="sub">${xa.n} รายการ${xa.dn?` · จ่ายแล้ว ${xa.dn}`:''}${actTxt}</span></span><span>−${fmt(xa.u)}</span></div>`
-    +`<div class="xsum-r tot${warn?' low':''}"><span>= เงินเดิมที่เหลือ</span><span>${fmt(left)}</span></div>`
+    +(xa.n?`<div class="xsum-r neg"><span>− จ่ายจากบัญชีงวดนี้ <span class="sub">${xa.n} รายการ${xa.dn?` · จ่ายแล้ว ${xa.dn}`:''}${actTxt}</span></span><span>−${fmt(xa.u)}</span></div>`
+      +`<div class="xsum-r sub-tot${oldLeft<-0.004?' low':''}"><span>= เงินเดิมที่เหลือ</span><span>${fmt(oldLeft)}</span></div>`:'')
+    +(def>=0.005?`<div class="xsum-r dfc"><span>− งวดนี้ใช้เกินรายได้ <span class="sub">เหลือหลังหักงบ ${fmtSg(lv.L.lft)}${(lv.L.ccD||lv.ccIn)?` · บัตรเครดิต ${fmtSg(lv.L.ccD-lv.ccIn)}`:''} — ต้องใช้เงินเดิมโปะ</span></span><span>−${fmt(def)}</span></div>`:'')
+    +`<div class="xsum-r flr"><span>− กันเงินสำรองขั้นต่ำ <input type="number" class="xsum-fl" data-nosave="1" min="0" placeholder="0" value="${esc(_cfg.floor)}" onchange="setCfg('floor',this.value)" title="เงินที่ต้องเหลือในบัญชีเสมอ — ใช้ทุกเดือน (ตัวเดียวกับในการ์ดไทม์ไลน์)"> บาท <span class="sub">ใช้ทุกเดือน</span></span><span>${floorV>0?'−'+fmt(floorV):'—'}</span></div>`
+    +`<div class="xsum-r tot${over?' low':''}"><span>= 💪 ใช้ได้อีก</span><span>${fmt(spend)}</span></div>`
     +(warn?`<div class="xsum-w">${warn}</div>`:'')
-    +`<div class="xsum-n">ยังไม่รวมเงินเดือนงวดนี้ — <strong>ยอดยกไปงวดถัดไป</strong> = เงินเดิมที่เหลือ + เหลือหลังหักงบ ± บัตรเครดิต (ดูได้ที่กล่องกระทบยอดใต้ไทม์ไลน์ และคอลัมน์ ⑥ ในตารางสรุปรายปี)</div>`
+    +(!lv?`<div class="xsum-n">ยังไม่รวมผลของงวดนี้ — กรอกเงินเดือนฐานก่อน แล้วยอดนี้จะหักส่วนที่งวดนี้ใช้เกินรายได้ (ถ้ามี) ให้เอง</div>`
+      :net>=0.005?`<div class="xsum-end">📅 ถ้างวดนี้เป็นไปตามแผน เงินเหลือของงวดนี้ <strong>+${fmt(net)}</strong> จะเข้าบัญชีตอนสิ้นงวด → ยอดยกไป <strong>${fmt(closeV)}</strong> · ใช้ได้ <strong>${fmt(spendEnd)}</strong> <span class="sub">(ยังไม่นับในยอดใช้ได้ข้างบน เพราะเงินก้อนนี้ยังมาไม่ถึง)</span></div>`:'')
+    +`<div class="xsum-n">คิดจากยอดยกมาต้นงวด รายการในการ์ดนี้ และผลของงวดนี้ (เหลือหลังหักงบ ± บัตรเครดิต ตามที่กรอกไว้ตอนนี้) — <strong>ยอดยกไปงวดถัดไป</strong> ดูได้ที่กล่องกระทบยอดใต้ไทม์ไลน์ และคอลัมน์ ⑥ ในตารางสรุปรายปี</div>`
     +`</div>`;
 }
 function rI(){
@@ -3267,9 +3333,10 @@ function wdDaysIn(ym){
 /* แคชใช้เฉพาะระหว่างวาดหนึ่งรอบ (ledBatch) — ข้อมูลเปลี่ยนได้ทุกเมื่อ จึงห้ามค้างข้ามรอบ */
 let _ledC=null;
 function ledBatch(fn){const own=!_ledC;if(own)_ledC={};try{return fn();}finally{if(own)_ledC=null;}}
-function monthLedger(ym){
-  if(_ledC&&(ym in _ledC))return _ledC[ym];
-  const rec=DB[ym],t=compM(ym);
+/* r0 = record ที่ยังไม่ได้บันทึก (ฟอร์มที่เปิดอยู่) — คิดสดด้วยสูตรเดียวกัน ไม่เก็บลงแคช */
+function monthLedger(ym,r0){
+  if(!r0&&_ledC&&(ym in _ledC))return _ledC[ym];
+  const rec=r0||DB[ym],t=r0?(nf(r0.base)?computeRec(r0,ym):null):compM(ym);
   let L=null;
   if(rec&&t){
     const sm=slipMonth(rec,ym,t),av=actVarOf(rec.d,rec.p);
@@ -3280,10 +3347,10 @@ function monthLedger(ym){
     L={ym,rec,t,sm,av,thS,finS,finA,wkd,wkN,wkm,wdd,wdN,wdm,bud,
        lft:finA-bud,               /* เหลือหลังหักงบ ตามจริง (สลิป + ยอดจ่ายจริง) */
        planLft:t.final-bud,        /* เหลือหลังหักงบ ตามแผน (ยอดคำนวณล้วน) */
-       ccD:ccDefList(ym).sum,      /* บัตรเครดิตที่ยกไปออกงวดหลังจากนี้ */
+       ccD:r0?ccDeferredOf(ym,flowCtxFromRec(ym,r0)).sum:ccDefList(ym).sum,   /* บัตรเครดิตที่ยกไปออกงวดหลังจากนี้ */
        xa:acctOf(rec.x)};          /* 🏦 จ่ายจากยอดเงินในบัญชี — ลดเฉพาะยอดยกไป */
   }
-  if(_ledC)_ledC[ym]=L;
+  if(!r0&&_ledC)_ledC[ym]=L;
   return L;
 }
 /* ยอดยกมาต้นงวด ym — กรอกเอง (rec.ob) มาก่อนเสมอ ไม่งั้นยกมาจากยอดยกไปของงวดก่อน
@@ -5426,7 +5493,7 @@ async function setCfg(k,v){
 function cfgRefresh(){
   setTimeout(()=>{
     if(CT===12){renderSum();return;}
-    _xOb=null;updXSum();              /* เงินสำรองขั้นต่ำเปลี่ยน → คำเตือนใต้การ์ด 🏦 จ่ายจากบัญชีต้องตาม */
+    _xOb=null;updXSumNow();           /* เงินสำรองขั้นต่ำเปลี่ยน → คำเตือนใต้การ์ด 🏦 จ่ายจากบัญชีต้องตาม */
     if(ge('res')?.style.display==='block'&&num('fBase')>0)doCalc(true);
   },0);
 }
@@ -7628,8 +7695,8 @@ function renderSlipYear(){
 
 /* ประกอบ context ของไทม์ไลน์จากข้อมูลที่บันทึกไว้ ไม่ใช่จากฟอร์มที่เปิดอยู่
    เพื่อให้หน้าสรุปแสดงเดือนไหนก็ได้ ตัวเลขทั้งหมดมาจาก computeRec() ตัวเดียวกับตารางสรุป */
-function flowCtxFromRec(ym){
-  const rec=DB[ym],t=compM(ym);
+function flowCtxFromRec(ym,r0){
+  const rec=r0||DB[ym],t=r0?(nf(r0.base)?computeRec(r0,ym):null):compM(ym);
   if(!rec||!t)return null;
   return{ym,baseDt:rec.baseDt,ssoDt:rec.ssoDt,pvdDt:rec.pvdDt,ssoDn:!!rec.ssoDn,pvdDn:!!rec.pvdDn,
     base:t.base,aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],iArr:rec.i||[],pArr:rec.p||[],
@@ -8101,6 +8168,7 @@ window.addEventListener('beforeunload',e=>{
     const t=e.target;
     if(t&&t.closest&&t.closest('[data-nosave]'))return;   /* ตัวเลือกมุมมอง (เช่นสวิตช์ยอดยกมาในกราฟ) ไม่ใช่การแก้ข้อมูล */
     if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')){formDirty=true;_blankYm=null;autoSaveSoon();}
+    if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'))updXSum();   /* 💪 ใช้ได้อีก ขึ้นกับผลของงวดนี้ทั้งเดือน */
     /* ช่องวันที่สามช่องนี้ไม่มี handler ของตัวเอง แต่กำหนดว่าอะไรอยู่ในสลิปเงินเดือน */
     if(t&&(t.id==='fBaseDt'||t.id==='fSsoDt'||t.id==='fPvdDt'))updSlip();
   });
