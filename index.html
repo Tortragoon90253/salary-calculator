@@ -1561,6 +1561,15 @@ function payDate(ym){
   if(!y||!m)return'';
   return m===12?`${y+1}-01-05`:`${y}-${p2(m+1)}-05`;
 }
+/* วันเงินเดือนออกจริงของงวด — ที่กรอกไว้ในช่อง "วันเงินเดือนออก" หรือค่าเริ่มต้นวันที่ 5 */
+const salDay=(ym,baseDt)=>isDt(baseDt)?baseDt:payDate(ym);
+let _salDayOld='';   /* วันเงินเดือนออกที่ฟอร์มเปิดอยู่ใช้ล่าสุด — onBaseDtChg() ย้ายรายการในสลิปจากวันนี้ไปวันใหม่ */
+/* รายการในสลิปเงินเดือน (ค่าเพิ่มเติม · ภาษี · ประกันสังคม · กองทุนฯ) ที่ยังค้างอยู่ "วันที่ 5 ค่าเริ่มต้น"
+   ทั้งที่ย้ายวันเงินเดือนออกไปวันอื่นแล้ว = วันที่ระบบเติมให้ตอนเปิดเดือน ไม่ใช่วันที่ตั้งใจ
+   (เวอร์ชันก่อนเติมวันที่ 5 เสมอ และเลื่อนวันเงินเดือนออกแล้วรายการพวกนี้ไม่ย้ายตาม)
+   ถ้าไม่ถือว่าอยู่วันเงินเดือนออก การเทียบสลิปจะนับว่าเงินเดือนยังไม่ถูกหักภาษี/ประกันสังคม/กองทุนฯ
+   → ยอดคำนวณสูงเกินจริงเท่ายอดหักทั้งก้อน แล้ว "ขาด" ปลอมนี้ไหลไปถึงเงินใช้จริงและยอดยกไปทุกเดือนถัดไป */
+const payrollDt=(dt,ym,baseDt)=>{const d0=payDate(ym),sd=salDay(ym,baseDt);return(dt===d0&&sd!==d0)?sd:dt;};
 /* ── อายุผู้ใช้ ── วันเกิด 7 กันยายน 2534 (ค.ศ. 1991) */
 const BIRTH_DT='1991-09-07';
 const BIRTH_TXT='7 กันยายน 2534';
@@ -3031,7 +3040,21 @@ function ssoMax(ym){
   const y=parseInt(String(ym||'').slice(0,4),10)||new Date().getFullYear();
   return y<2026?750:y<2029?875:y<2032?1000:1150;
 }
-const ssoAuto=(base,ym)=>Math.min(Math.max(0,nf(base))*.05,ssoMax(ym));
+/* ── เงินเป็นสตางค์เสมอ ──
+   ยอดที่ "คำนวณ" ขึ้นมาเอง (OT แต่ละเรต · ประกันสังคม/กองทุนฯ อัตโนมัติ · แบ่งลงทุนแบบ %) ปัดเป็นสตางค์ตั้งแต่ต้นทาง
+   เหมือนที่สลิปจริงพิมพ์ทีละบรรทัด — เดิมเก็บเศษเล็กกว่าสตางค์ไว้แล้วไปปัดตอนแสดงทีละช่อง
+   ตัวเลขที่เห็นจึงบวกลบกันคลาด 0.01 ได้ในบางแถว (เช่น ยอดยกมา + เหลือ ≠ ยอดยกไป ที่ตาราง ⑥)
+   toFixed(6) ก่อนเลื่อนจุด = ตัดเศษเลขฐานสองทิ้ง 1.005 จึงปัดเป็น 1.01 ไม่ใช่ 1.00 */
+const sat=v=>{v=+v||0;const a=Math.abs(v);if(a<1e-9)return 0;const r=+(Math.round(+(a.toFixed(6)+'e2'))+'e-2');return v<0?-r:r;};
+/* ค่า OT แยกเรต (ปัดสตางค์ทีละบรรทัดแบบสลิป) — ตัวกลางตัวเดียวของทุกจุดที่คิด OT */
+function otPay(base,h15,h20,h30){
+  const hr=nf(base)/23/8,ot15=sat(hr*1.5*h15),ot20=sat(hr*2*h20),ot30=sat(hr*3*h30);
+  return{hr,ot15,ot20,ot30,tot:ot15+ot20+ot30};
+}
+/* ยอดแบ่งลงทุนของแถว — แบบ % คิดจากยอดรายได้รับจริง แล้วปัดเป็นสตางค์ */
+const invAmt=(x,invBase)=>{const v=nf(x&&x.v);return x&&x.t==='%'?sat((invBase||0)*v/100):v;};
+const ssoAuto=(base,ym)=>sat(Math.min(Math.max(0,nf(base))*.05,ssoMax(ym)));
+const pvdAuto=base=>sat(nf(base)*.07);
 function getSso(){const v=gv('fSso');return v!==''?nf(v):ssoAuto(num('fBase'),gv('fPrd'));}
 /* ป้ายเพดาน + ค่าที่ระบบจะใช้ในช่องประกันสังคม — ตามปีของเดือนที่เปิดอยู่ */
 function updSsoCap(){
@@ -3039,7 +3062,7 @@ function updSsoCap(){
   const el=ge('fSso');if(el)el.placeholder=ssoAuto(num('fBase'),ym).toFixed(2);
   const sl=ge('ssoCapLbl');if(sl)sl.textContent=ssoMax(ym).toLocaleString('en-US');
 }
-function getPvd(){const v=gv('fPvd');return v!==''?nf(v):num('fBase')*.07;}
+function getPvd(){const v=gv('fPvd');return v!==''?nf(v):pvdAuto(num('fBase'));}
 /* ประเภทต้นทุนของรายการหัก — คงที่ (Fixed cost) / ผันแปร (Variable cost)
    คงที่ = เลี่ยงไม่ได้ในเดือนนั้น ถูกหักออกก่อนถึง Free Cash Flow
    ผันแปร = จ่ายจาก FCF ตามที่เลือกเอง จึงไม่ถูกหักก่อน
@@ -3120,8 +3143,8 @@ const liveDRows=()=>D.map(d=>({
    เดือนที่หัก/ภาษีมากกว่ารายได้ต้องติดลบได้ ไม่งั้นการ์ดกับหน้าผลคำนวณจะโชว์ไม่ตรงกัน */
 function liveTakeHome(){
   const base=num('fBase');if(!base)return 0;
-  const hr=base/23/8;const{h15,h20,h30}=getOTs();
-  const ot=hr*1.5*h15+hr*2.0*h20+hr*3.0*h30;
+  const{h15,h20,h30}=getOTs();
+  const ot=otPay(base,h15,h20,h30).tot;
   /* ?? a.v — ถ้าแถวยังไม่ถูก render (ระหว่างล้าง/วาดลิสต์ใหม่) ต้องใช้ค่าใน array ไม่ใช่ปัดเป็น 0
      กติกาเดียวกับ getOth() · getPaySummary() · liveInvRow() · liveDRows() ที่มี fallback ครบ
      (?? จับเฉพาะ null/undefined ช่องที่ผู้ใช้ล้างค่าจริงยังเป็น '' → 0 ตามเดิม) */
@@ -3201,9 +3224,9 @@ function slipPartsFromCtx(c){
    ผ่อน/ลงทุนไม่เกี่ยวกับสลิป (ไม่ใช่รายได้หรือรายการหักตามกฎหมาย) จึงไม่ต้องส่ง */
 function liveSlipParts(){
   const base=num('fBase');if(!base)return null;
-  const hr=base/23/8,{h15,h20,h30}=getOTs();
+  const{h15,h20,h30}=getOTs();
   return slipPartsFromCtx({ym:gv('fPrd'),baseDt:gv('fBaseDt'),ssoDt:gv('fSsoDt'),pvdDt:gv('fPvdDt'),
-    base,totOT:hr*1.5*h15+hr*2*h20+hr*3*h30,h15,h20,h30,
+    base,totOT:otPay(base,h15,h20,h30).tot,h15,h20,h30,
     aArr:colA(),oArr:colO(),dArr:colD(),pArr:[],iArr:[],invBase:0,sso:getSso(),pvd:getPvd()});
 }
 /* จาก record ที่บันทึกไว้ — หน้าสรุปรายปี/ผู้ช่วย AI (ตัวเลขมาจาก computeRec() ตัวเดียวกับตารางสรุป) */
@@ -3454,7 +3477,7 @@ function updOth(){
 }
 /* ยอดแบ่งลงทุนของแถวเดียว / ทั้งหมด จากฟอร์มสด — FCF ต้องหักเงินลงทุนออกด้วย
    จึงต้องอ่านได้จากการ์ดผ่อน/ประกันโดยไม่ต้องรอกดคำนวณ */
-const liveInvRow=(inv,base)=>{const v=nf(ge(`iv_${inv.id}`)?.value??inv.v);return inv.t==='%'?(base*v/100):v;};
+const liveInvRow=(inv,base)=>invAmt({t:inv.t,v:ge(`iv_${inv.id}`)?.value??inv.v},base);
 const liveInvTot=()=>{const b=calcBase();return I.reduce((s,inv)=>s+liveInvRow(inv,b),0);};
 /* รายการหักจากฟอร์มสด แยกคงที่/ผันแปร — อ่านจากแหล่งเดียวกับ liveTakeHome() */
 const liveDedSplit=()=>dedSplit(liveDRows());
@@ -3533,7 +3556,7 @@ function onBonusMthChg(){
 function onBaseChg(){
   const base=num('fBase');
   updSsoCap();
-  ge('fPvd').placeholder=(base*.07).toFixed(2);
+  ge('fPvd').placeholder=pvdAuto(base).toFixed(2);
   onBonusMthChg();
   updInv();
 }
@@ -3843,20 +3866,22 @@ function loadMonth(mi){
     /* ต่างจาก SSO/กองทุนฯ ข้างล่าง — ช่องนี้ "เคารพการล้างค่า" ตามที่ buildCopyRec() ยึดไว้
        เทียบ undefined ไม่ใช่ falsy ไม่งั้นวันที่ที่ผู้ใช้ตั้งใจลบทิ้งจะเด้งกลับทุกครั้งที่เปิดเดือน */
     sv('fBaseDt',rec.baseDt!==undefined?rec.baseDt:payDate(ym));
+    const sd=salDay(ym,rec.baseDt);_salDayOld=sd;
     /* SSO/PVD ผูกกับวันเงินเดือนออก — ว่างเมื่อไหร่ก็เติมกลับ (ต่างจาก baseDt ที่เคารพการล้างค่า) */
-    sv('fSsoDt',rec.ssoDt||payDate(ym));sv('fPvdDt',rec.pvdDt||payDate(ym));
+    sv('fSsoDt',payrollDt(rec.ssoDt,ym,rec.baseDt)||sd);sv('fPvdDt',payrollDt(rec.pvdDt,ym,rec.baseDt)||sd);
     setStatDn(rec.ssoDn,rec.pvdDn);
     _wkb=rec.wkb||_wkbDef;
     _ob=rec.ob||'';
-    A=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.a||defA()))),ym,ym,true);
-    D=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.d||defD()))),ym,ym,true);
+    /* เติมวันที่ว่างด้วยวันเงินเดือนออกจริง (ไม่ใช่วันที่ 5 เสมอ) · รายการในสลิปที่ค้างวันที่ 5 แบบเก่าย้ายมาวันเงินเดือนออก (ดู payrollDt) */
+    A=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.a||defA()))),ym,ym,true,sd).map(x=>({...x,dt:payrollDt(x.dt,ym,rec.baseDt)}));
+    D=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.d||defD()))),ym,ym,true,sd).map(x=>isTaxRow(x)?{...x,dt:payrollDt(x.dt,ym,rec.baseDt)}:x);
     I=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.i||defI()))),ym,ym,false);
     O=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.o||defO()))),ym,ym,false);
     XA=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.x||[]))),ym,ym,false);
     /* เดือนนี้เคยบันทึกไว้ "ก่อนมีฟีเจอร์นี้" (ยังไม่มีฟิลด์ p เลย) → ส่งแผนจากงวดก่อนหน้ามาให้
        ถ้ามีฟิลด์ p อยู่แล้ว (แม้เป็น array ว่าง) = ผู้ใช้ตั้งใจไว้แบบนั้น ต้องเคารพ ห้ามเติมกลับ */
     if(Array.isArray(rec.p)){
-      P=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.p))),ym,ym,true).map(x=>({...x,type:planTy(x.type)}));
+      P=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.p))),ym,ym,true,sd).map(x=>({...x,type:planTy(x.type)}));
     }else{
       const pvp=getPrev(mi);
       const fw=pvp?forwardPlans(pvp.rec.p,pvp.ym,ym):{list:defP(),done:[]};
@@ -3879,7 +3904,7 @@ function loadMonth(mi){
     if(pv){
       const s=pv.ym,prev=pv.rec;
       sv('fBase',prev.base);sv('fSso','');sv('fPvd','');sv('fSlip','');sv('fSlipB','');   /* สลิปไม่ไหลตามเดือนก่อน */
-      sv('fBaseDt',payDate(ym));sv('fSsoDt',payDate(ym));sv('fPvdDt',payDate(ym));
+      sv('fBaseDt',payDate(ym));sv('fSsoDt',payDate(ym));sv('fPvdDt',payDate(ym));_salDayOld=payDate(ym);
       setStatDn(false,false);
       _wkb=_wkbDef;_ob='';
       A=anchorDates(blankItems((prev.a||defA()).filter(x=>x.id!==BONUS_ID)),s,ym,true);
@@ -3893,7 +3918,7 @@ function loadMonth(mi){
       onBaseChg();
     }else{
       ['fBase','fSso','fPvd','fSlip','fSlipB'].forEach(id=>sv(id,''));
-      ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));
+      ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));_salDayOld=payDate(ym);
       setStatDn(false,false);
       _wkb=_wkbDef;_ob='';
       A=anchorDates(defA(),ym,ym,true);D=anchorDates(defD(),ym,ym,true);I=defI();O=defO();P=defP();XA=[];
@@ -4180,7 +4205,7 @@ let _sortOrig={};  /* kind → [id,...] ลำดับก่อนเรีย�
    แบ่งลงทุนแบบ % ต้องแปลงเป็นบาทก่อน ไม่งั้น "10%" จะไปอยู่ต่ำกว่า "฿500" ทั้งที่เงินจริงมากกว่า */
 function sortVal(m,x,k){
   if(k==='v'){
-    if(m.key==='i')return x.t==='%'?calcBase()*nf(x.v)/100:nf(x.v);
+    if(m.key==='i')return invAmt(x,calcBase());
     return nf(x[m.vf]);
   }
   if(k==='dt')return isDt(x.dt)?x.dt:'';
@@ -4909,12 +4934,12 @@ function blankItems(arr,keepAmt){return dedupeIds((arr||[]).map(x=>({...x,v:keep
    - มีวันที่อยู่แล้ว → เลื่อนตามระยะเดือน (คงเลขวันเดิมของรอบ) ไม่ค้างวันที่เดือนเก่า
    - ยังไม่เคยมีฟิลด์ dt (เรคคอร์ดเก่าก่อนมีฟีเจอร์นี้) → เติม default
    - dt==='' (ผู้ใช้ตั้งใจล้างทิ้ง) → คงความว่างไว้ ห้ามเติมกลับ */
-function anchorDates(arr,srcYm,dstYm,payday){
+function anchorDates(arr,srcYm,dstYm,payday,pd){
   const n=ymDelta(srcYm,dstYm);
   const want=typeof payday==='function'?payday:()=>!!payday;
   return (arr||[]).map(x=>{
     let dt=x.dt;
-    if(want(x)&&!dt)dt=payDate(dstYm);      /* กลุ่มที่ผูกกับวันเงินเดือนออก (เงินเดือนฐาน/ค่าเพิ่มเติม/
+    if(want(x)&&!dt)dt=pd||payDate(dstYm);   /* pd = วันเงินเดือนออกจริงของเดือนนั้น (ถ้าย้ายไปจากวันที่ 5) */      /* กลุ่มที่ผูกกับวันเงินเดือนออก (เงินเดือนฐาน/ค่าเพิ่มเติม/
                                                รายการหัก/SSO/กองทุนฯ) — ว่างเมื่อไหร่ก็เติมวันที่ 5 กลับ */
     else if(dt===undefined)dt='';           /* รายได้อื่นๆ / แบ่งลงทุน — ว่างไว้ให้กรอกเอง */
     else if(dt&&n)dt=shiftDt(dt,n);         /* ลอกข้ามเดือน → เลื่อนตามระยะเดือน */
@@ -5220,9 +5245,8 @@ function reOT(){
 function doCalc(quiet){
   const base=num('fBase');
   if(!base){if(!quiet)alert('กรุณากรอกเงินเดือนฐานก่อนครับ');return;}
-  const hr=base/23/8;
   const{h15,h20,h30}=getOTs();
-  const ot15=hr*1.5*h15,ot20=hr*2.0*h20,ot30=hr*3.0*h30,totOT=ot15+ot20+ot30;
+  const{ot15,ot20,ot30,tot:totOT}=otPay(base,h15,h20,h30);
   const aArr=colA();
   const totA=aArr.reduce((s,x)=>s+nf(x.v),0);
   const oArr=colO();
@@ -5233,7 +5257,7 @@ function doCalc(quiet){
   const taxAmt=getTaxFromD(dArr);
   const invBase=Math.max(0,totInc-sso-pvd-taxAmt);
   const iArr=colI();
-  const totInv=iArr.reduce((s,x)=>{const v=nf(x.v);return s+(x.t==='%'?(invBase*v/100):v);},0);
+  const totInv=iArr.reduce((s,x)=>s+invAmt(x,invBase),0);
   const custDed=dArr.reduce((s,x)=>s+nf(x.v),0);
   const totDed=sso+pvd+custDed;
   const takeHome=totInc-sso-pvd-taxAmt;          /* = Net Income */
@@ -5317,7 +5341,7 @@ function doCalc(quiet){
     +'<br>* รายการหักที่เหลือ (คงที่/ผันแปร) · ผ่อน & ประกัน · แบ่งลงทุน จ่ายออกจากยอดรายได้รับจริงนี้';
   /* esc() ที่ชื่อ — ป้ายนี้ถูกยัดเข้า innerHTML ด้านล่าง และชื่อรายการมาจากผู้ใช้ได้หลายทาง
      (พิมพ์เอง · ไฟล์ CSV ที่ import · เอกสาร Firebase ที่แชร์กันหลายเครื่อง · ชื่อที่ AI สร้าง) */
-  const invD=iArr.map(x=>{const v=nf(x.v);const a=x.t==='%'?(invBase*v/100):v;return x.n?[`${esc(x.n)}${x.t==='%'?` (${v}%)`:''}`,a]:null;}).filter(Boolean);
+  const invD=iArr.map(x=>{const v=nf(x.v);const a=invAmt(x,invBase);return x.n?[`${esc(x.n)}${x.t==='%'?` (${v}%)`:''}`,a]:null;}).filter(Boolean);
   ge('rInvL').innerHTML=invD.length
     ?invD.map(([l,a])=>`<div class="li"><span>${l}</span><span class="vat">${fmt(a)}</span></div>`).join('')
     :'<div class="li" style="color:#a0aec0;font-style:italic">— ไม่มีแผนลงทุน —</div>';
@@ -5720,16 +5744,16 @@ function buildFlowEvents(c){
   /* ── เงินเข้า ── */
   push(pay,'in','base','เงินเดือนฐาน',c.base);
   if(c.totOT>0)push(pay,'in','ot',`OT รวม (${(c.h15+c.h20+c.h30).toFixed(2)} ชม.)`,c.totOT);
-  c.aArr.forEach(x=>push(isDt(x.dt)?x.dt:pay,'in','a',x.n||NN,nf(x.v),null,x.dn,x.id));
+  c.aArr.forEach(x=>push(isDt(x.dt)?payrollDt(x.dt,c.ym,c.baseDt):pay,'in','a',x.n||NN,nf(x.v),null,x.dn,x.id));
   c.oArr.forEach(x=>push(x.dt,'in','o',x.n||NN,nf(x.v),null,x.dn,x.id));
 
   /* ── เงินออก ── */
   /* SSO/PVD ไม่มีฟิลด์วิธีจ่าย แต่ getPaySummary() นับเป็น "บัญชี" มาตลอด — ยึดตามนั้น */
-  push(isDt(c.ssoDt)?c.ssoDt:pay,'out','sso','ประกันสังคม',c.sso,'bank',c.ssoDn);
-  push(isDt(c.pvdDt)?c.pvdDt:pay,'out','pvd','กองทุนสำรองเลี้ยงชีพ',c.pvd,'bank',c.pvdDn);
+  push(isDt(c.ssoDt)?payrollDt(c.ssoDt,c.ym,c.baseDt):pay,'out','sso','ประกันสังคม',c.sso,'bank',c.ssoDn);
+  push(isDt(c.pvdDt)?payrollDt(c.pvdDt,c.ym,c.baseDt):pay,'out','pvd','กองทุนสำรองเลี้ยงชีพ',c.pvd,'bank',c.pvdDn);
   c.dArr.forEach(x=>{
     /* ภาษีหัก ณ ที่จ่ายถูกหักตอนเงินเดือนออก — ตาข่ายรองรับกรณีวันที่ยังว่าง */
-    const at=isDt(x.dt)?x.dt:(isTaxRow(x)?pay:'');
+    const at=isDt(x.dt)?(isTaxRow(x)?payrollDt(x.dt,c.ym,c.baseDt):x.dt):(isTaxRow(x)?pay:'');
     /* แยก kind ของแถวภาษีไว้ เพื่อให้ tooltip สรุป "ก่อนหัก → หลังหัก" ได้
        ใช้ isTaxRow() ตัวเดียวกับที่ getTaxFromD() ใช้ ยอดจึงตรงกับ takeHome เสมอ
        (ครอบคลุมแถวภาษีโบนัสด้วย ทั้งจาก BONUS_TAX_ID และจากชื่อที่มีคำว่า "ภาษี") */
@@ -5743,7 +5767,7 @@ function buildFlowEvents(c){
     push(isDt(x.dt)?x.dt:pay,'out','plan',(x.name||NN)+meta,planAmt(x),PM_META[x.pm]?x.pm:'bank',x.dn,x.id,x);
   });
   c.iArr.forEach(x=>{
-    const v=x.t==='%'?c.invBase*nf(x.v)/100:nf(x.v);
+    const v=invAmt(x,c.invBase);
     push(x.dt,'out','inv',x.n||NN,v,'inv',x.dn);
   });
 
@@ -6332,7 +6356,7 @@ function renderFlowTimeline(c,opts){
   /* ── 📊 KPI ของงวด — คิดจากตัวเลขชุดเดียวกับกล่องกระทบยอดด้านล่าง ── */
   const taxK=getTaxFromD(c.dArr),takeK=(c.totInc||0)-(c.sso||0)-(c.pvd||0)-taxK;
   const dsp=dedSplit(c.dArr),planK=planTotal(c.pArr);
-  const invK=(c.iArr||[]).reduce((a,x)=>{const v=nf(x.v);return a+(x.t==='%'?(c.invBase||0)*v/100:v);},0);
+  const invK=(c.iArr||[]).reduce((a,x)=>a+invAmt(x,c.invBase),0);
   const thK=takeK+smo.d;
   const saveK=invK+leftFull,rateK=thK>0?saveK/thK:null;
   const fixK=thK>0?(dsp.fix+planK)/thK:null;
@@ -6617,6 +6641,24 @@ function flowHoverOut(svg){
   if(t)t.style.display='none';
 }
 
+/* เลื่อนวันเงินเดือนออก → รายการในสลิปเงินเดือนที่อยู่วันเดิม (ค่าเพิ่มเติม · ภาษี · ประกันสังคม · กองทุนฯ) ย้ายตามไปด้วย
+   เดิมย้ายแต่เงินเดือน รายการหักพวกนี้ค้างวันเก่า → การเทียบสลิปนับว่าเงินเดือนยังไม่ถูกหัก แล้ว "ขาด" เท่ายอดหักทั้งก้อน
+   รายการอื่น (รายการหักทั่วไป · ผ่อน · ลงทุน) อาจตั้งใจลงวันนั้นจริง จึงไม่ย้าย */
+function onBaseDtChg(){
+  const ym=gv('fPrd');if(!ym)return;
+  const nw=salDay(ym,gv('fBaseDt')),old=_salDayOld;
+  _salDayOld=nw;
+  if(!isDt(old)||old===nw)return;
+  A=colA();D=colD();
+  let n=0;
+  A.forEach(x=>{if(x.dt===old){x.dt=nw;n++;}});
+  D.forEach(x=>{if(isTaxRow(x)&&x.dt===old){x.dt=nw;n++;}});
+  ['fSsoDt','fPvdDt'].forEach(id=>{if(gv(id)===old){sv(id,nw);n++;}});
+  if(!n)return;
+  ['aList','dList'].forEach(id=>{const el=ge(id);if(el)el.innerHTML='';});
+  rA();rD();
+  toast(`📅 ย้ายรายการในสลิปเงินเดือน ${n} รายการ (ค่าเพิ่มเติม · ภาษี · ประกันสังคม · กองทุนฯ) ไปวันเงินเดือนออกใหม่ด้วย`);
+}
 /* เติมวันเงินเดือนออกให้ทุกรายการที่ยังไม่ได้ระบุวันที่ แล้วคำนวณใหม่ */
 function fillBlankDates(){
   const ym=gv('fPrd'),pd=gv('fBaseDt')||payDate(ym);
@@ -6665,7 +6707,7 @@ function doResetM(){
   ge('resetMonthModal').classList.remove('open');
   const ym=ymk(CT);
   ['fBase','fSso','fPvd','fSlip','fSlipB'].forEach(id=>sv(id,''));
-  ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));
+  ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));_salDayOld=payDate(ym);
   setStatDn(false,false);
   _wkb=_wkbDef;
   _ob='';clearTimeout(_actSt);      /* ยอดยกมาที่กรอกเองเป็นของเดือนนี้ — ล้างไปด้วย ไม่งั้นคำนวณครั้งถัดไปเขียนกลับเข้า record */
@@ -6820,14 +6862,14 @@ function personalDeduct(){
   const p5=nf(gv('tx5'));
   return p1+p2v+p3+p4+p5;
 }
-function progTax(inc){if(inc<=0)return 0;let t=0;for(const b of BRAK){if(inc>b.a)t+=(Math.min(inc,b.b)-b.a)*b.r;}return t;}
+function progTax(inc){if(inc<=0)return 0;let t=0;for(const b of BRAK){if(inc>b.a)t+=(Math.min(inc,b.b)-b.a)*b.r;}return sat(t);}   /* ภาษีเป็นสตางค์ */
 function calcBonusTax(){
   const bonusItem=A.find(x=>x.id===BONUS_ID);
   const bonusAmt=nf(ge(`av_${BONUS_ID}`)?.value||bonusItem?.v||'0');
   if(!bonusAmt)return 0;
   const base=num('fBase');if(!base)return 0;
-  const hr=base/23/8;const{h15,h20,h30}=getOTs();
-  const totOT=hr*1.5*h15+hr*2.0*h20+hr*3.0*h30;
+  const{h15,h20,h30}=getOTs();
+  const totOT=otPay(base,h15,h20,h30).tot;
   const regularA=A.reduce((s,a)=>a.id===BONUS_ID?s:s+nf(ge(`av_${a.id}`)?.value??a.v),0);
   const ssoA=getSso()*12,pvdA=getPvd()*12;
   const perD=personalDeduct();
@@ -6851,8 +6893,8 @@ function onTxMode(){
 function calcTax(){
   const base=num('fBase');const res=ge('txRes');
   if(!base){res.innerHTML='<div style="color:#a0aec0;font-size:.78rem;text-align:center;padding:8px">กรุณากรอกเงินเดือนฐานก่อนครับ</div>';return;}
-  const hr=base/23/8;const{h15,h20,h30}=getOTs();
-  const totOT=hr*1.5*h15+hr*2.0*h20+hr*3.0*h30;
+  const{h15,h20,h30}=getOTs();
+  const totOT=otPay(base,h15,h20,h30).tot;
   const totA=A.reduce((s,a)=>a.id===BONUS_ID?s:s+nf(ge(`av_${a.id}`)?.value??a.v),0);
   const totInc=base+totA+totOT;
   const mode=gv('txMode');
@@ -6904,7 +6946,7 @@ function calcTax(){
        เริ่มใช้แอปเดือน ต.ค. จึงถูกแนะนำให้หักเกินจริงราว 4 เท่า ทั้งที่บริษัทหักเดือนก่อนๆ ไปตามปกติแล้ว
        ถือว่าเดือนที่ขาดถูกหักไปแล้วเดือนละ ภาษีทั้งปี÷12 (เท่ากับที่วิธีนี้ให้ผลเมื่อทุกเดือนรายได้เท่ากัน) */
     const missTax=annTax/12*missing.length;
-    mTax=Math.max(0,(annTax-ytdTax-missTax)/remaining);
+    mTax=sat(Math.max(0,(annTax-ytdTax-missTax)/remaining));
     topR=(BRAK.slice().reverse().find(b=>taxable>b.a)?.r||0)*100;
     for(const b of BRAK){if(taxable<=b.a)break;const seg=Math.min(taxable,b.b)-b.a;const st=seg*b.r;
       if(seg>0&&b.r>0)bRows+=`<div style="display:grid;grid-template-columns:1fr auto auto;gap:4px;font-size:.72rem;padding:2px 0;border-bottom:1px solid #feebc8"><span style="color:#718096">${(b.a/1000).toFixed(0)}K–${b.b===Infinity?'∞':(b.b/1000).toFixed(0)+'K'} (${b.r*100}%)</span><span style="text-align:right">฿${f2(seg)}</span><span style="color:#c53030;font-weight:600;text-align:right">฿${f2(st)}</span></div>`;}
@@ -6939,7 +6981,7 @@ function calcTax(){
     const annual=(mode==='sal'?base:totInc)*12;
     empD=Math.min(annual*.5,100000);
     taxable=Math.max(0,annual-empD-perD-ssoA-pvdA);
-    annTax=progTax(taxable);mTax=annTax/12;
+    annTax=progTax(taxable);mTax=sat(annTax/12);
     topR=(BRAK.slice().reverse().find(b=>taxable>b.a)?.r||0)*100;
     for(const b of BRAK){if(taxable<=b.a)break;const seg=Math.min(taxable,b.b)-b.a;const st=seg*b.r;
       if(seg>0&&b.r>0)bRows+=`<div style="display:grid;grid-template-columns:1fr auto auto;gap:4px;font-size:.72rem;padding:2px 0;border-bottom:1px solid #feebc8"><span style="color:#718096">${(b.a/1000).toFixed(0)}K–${b.b===Infinity?'∞':(b.b/1000).toFixed(0)+'K'} (${b.r*100}%)</span><span style="text-align:right">฿${f2(seg)}</span><span style="color:#c53030;font-weight:600;text-align:right">฿${f2(st)}</span></div>`;}
@@ -6978,7 +7020,7 @@ function applyTax(){
      และต้องข้ามแถวภาษีโบนัส ซึ่งมีปุ่มคำนวณของตัวเองอยู่แล้ว (applyBonusTax) */
   const it=D.find(x=>x.id!==BONUS_TAX_ID&&dedCt({id:x.id,n:gv(`dn_${x.id}`)||x.n,ct:gv(`dc_${x.id}`)||x.ct})==='tax');
   if(it){const v=lastTax.toFixed(2);it.v=v;it.ok=true;it.ct='tax';setRowVal(`dv_${it.id}`,v);rD();}
-  else{const id=uid();D.push({id,n:'ภาษีหัก ณ ที่จ่าย',v:lastTax.toFixed(2),pm:'bank',ct:'tax',ok:true,dn:false,dt:payDate(gv('fPrd'))});rD();}
+  else{const id=uid();D.push({id,n:'ภาษีหัก ณ ที่จ่าย',v:lastTax.toFixed(2),pm:'bank',ct:'tax',ok:true,dn:false,dt:salDay(gv('fPrd'),gv('fBaseDt'))});rD();}
   updInv();toast(`✓ บันทึกภาษี ฿${lastTax.toFixed(2)}/เดือน`);
 }
 /* quiet = อัปเดตเงียบๆ ตอนยอดโบนัสเปลี่ยนเอง (ไม่ต้องเด้ง toast ทุกตัวอักษรที่พิมพ์) */
@@ -7186,14 +7228,14 @@ function otMinutes(rec,ym){
 /* แกนกลางการคำนวณ 1 เดือน — ใช้ร่วมกันทั้งหน้าสรุปและ "ตัวจำลองสถานการณ์" ของ AI
    แก้สูตรที่นี่ที่เดียว ตัวเลขของจริงกับตัวเลขที่ AI จำลองจะตรงกันเสมอ */
 function computeRec(rec,ym){
-  const base=nf(rec.base),hr=base/23/8;
+  const base=nf(rec.base);
   const{m15,m20,m30}=otMinutes(rec,ym);
   const h15=m15/60,h20=m20/60,h30=m30/60;
-  const ot15=hr*1.5*h15,ot20=hr*2.0*h20,ot30=hr*3.0*h30,totOT=ot15+ot20+ot30;
+  const{hr,ot15,ot20,ot30,tot:totOT}=otPay(base,h15,h20,h30);
   const totA=(rec.a||[]).reduce((s,x)=>s+nf(x.v),0);
   const totO=(rec.o||[]).reduce((s,x)=>s+nf(x.v),0);   /* รายได้อื่นๆ — ไม่เข้าฐานภาษี */
   const sso=rec.sso?nf(rec.sso):ssoAuto(base,ym);
-  const pvd=rec.pvd?nf(rec.pvd):base*.07;
+  const pvd=rec.pvd?nf(rec.pvd):pvdAuto(base);
   const dArr=rec.d||[];
   const custDed=dArr.reduce((s,x)=>s+nf(x.v),0);
   const taxDed=getTaxFromD(dArr);
@@ -7201,7 +7243,7 @@ function computeRec(rec,ym){
   const totDed=sso+pvd+custDed;
   const takeHome=totInc-sso-pvd-taxDed;
   const invBase=Math.max(0,totInc-sso-pvd-taxDed);
-  const totInv=(rec.i||[]).reduce((s,x)=>{const v=nf(x.v);return s+(x.t==='%'?(invBase*v/100):v);},0);
+  const totInv=(rec.i||[]).reduce((s,x)=>s+invAmt(x,invBase),0);
   /* ภาระผูกพันคงที่ + Free Cash Flow — สูตรเดียวกับ doCalc() เป๊ะ ตัวเลขสองหน้าจึงตรงกันเสมอ */
   const{fix:fixDed,vari:varDed,other:otherDed}=dedSplit(dArr);
   const totPlan=planTotal(rec.p);
@@ -7291,7 +7333,7 @@ function buildDedCats(){
     const rec=DB[ymk(i)];if(!rec||!nf(rec.base))continue;
     const base=nf(rec.base);
     const sso=rec.sso?nf(rec.sso):ssoAuto(base,ymk(i));
-    const pvd=rec.pvd?nf(rec.pvd):base*.07;
+    const pvd=rec.pvd?nf(rec.pvd):pvdAuto(base);
     if(sso)add('sso','ประกันสังคม (SSO)',i,sso);
     if(pvd)add('pvd','กองทุนสำรองเลี้ยงชีพ (PVD)',i,pvd);
     /* ห้ามกรองด้วยชื่อ — computeRec() รวมทุกแถวโดยไม่สนชื่อ ถ้าตรงนี้ตัดแถวที่ยังไม่ตั้งชื่อทิ้ง
@@ -8170,6 +8212,7 @@ window.addEventListener('beforeunload',e=>{
     if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')){formDirty=true;_blankYm=null;autoSaveSoon();}
     if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'))updXSum();   /* 💪 ใช้ได้อีก ขึ้นกับผลของงวดนี้ทั้งเดือน */
     /* ช่องวันที่สามช่องนี้ไม่มี handler ของตัวเอง แต่กำหนดว่าอะไรอยู่ในสลิปเงินเดือน */
+    if(t&&t.id==='fBaseDt')onBaseDtChg();
     if(t&&(t.id==='fBaseDt'||t.id==='fSsoDt'||t.id==='fPvdDt'))updSlip();
   });
 });
