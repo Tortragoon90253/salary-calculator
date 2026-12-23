@@ -941,7 +941,7 @@ body.ix-lock{overflow:hidden}
 .ix-wait .g{display:grid;gap:14px;margin:14px 16px 0}
 .ix-wait .g i{height:250px;animation:ixwait 1.6s ease-in-out .5s infinite alternate}
 @keyframes ixwait{to{opacity:.55}}
-@media screen and (min-width:900px){.ix-wait .g{grid-template-columns:1fr 1fr}.ix-wait .g i{height:330px}.ix-wait .g i:first-child{grid-column:1/-1;height:310px}}
+@media screen and (min-width:900px){.ix-wait .g{grid-template-columns:1fr 1fr}.ix-wait .g i{height:330px}.ix-wait .g i:first-child{grid-column:1/-1;height:405px}}
 
 /* ── โครงหน้า ── */
 #ix-view{width:100%;max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(116px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
@@ -1043,6 +1043,14 @@ body.ix-lock{overflow:hidden}
 .ix-part .p{font-size:13px;color:var(--ix-sub);font-variant-numeric:tabular-nums}
 .ix-part .v{min-width:88px;text-align:right;font-variant-numeric:tabular-nums}
 .ix-part.b .n,.ix-part.b .v{font-weight:700}
+.ix-pays{border-top:1px solid var(--ix-line);padding:14px 0 12px}
+.ix-pays .t>span{display:block}
+.ix-pays .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#ios .ix-pays button{padding:10px 8px 10px 12px;border-radius:16px;background:var(--ix-bg);min-width:0}
+.ix-pays .k{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--ix-sub)}
+.ix-pays b{display:block;margin-top:2px;font-size:17px;line-height:24px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.ix-pays button>.ix-s12{display:block}
+@media screen and (max-width:374px){.ix-pays .g{gap:6px}#ios .ix-pays button{padding:9px 4px 9px 9px}.ix-pays .k svg{display:none}.ix-pays b{font-size:15px;letter-spacing:-.5px}}
 .ix-due-h{padding:14px 20px 12px}
 .ix-due-h>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
 .ix-due-h b{font-size:20px;line-height:28px;font-weight:700}
@@ -1379,6 +1387,7 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   .ix-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:center;padding-bottom:20px}
   .ix-cols.r .ix-sect>*{white-space:nowrap}   /* หัวข้อสองฝั่งต้องสูงเท่ากัน การ์ดจึงเริ่มระดับเดียวกัน */
   .ix-hero .ix-grid2{margin:8px 0 0;gap:8px}
+  .ix-pays{grid-column:1/-1;margin-top:18px;padding:14px 0 0}
   #ios .ix-hero .ix-tile{background:var(--ix-bg);border-radius:16px;padding:12px 14px}
   #ios .ix-hero .ix-tile b{font-size:19px;line-height:26px}
   #ix-nav{left:0;right:auto;top:0;bottom:0;width:252px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:26px 14px;background:rgba(255,255,255,.7);border-right:1px solid var(--ix-line);pointer-events:auto}
@@ -1400,6 +1409,8 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   body.ix-rp #legacy{margin-left:252px!important}
 }
 /* มือถือแนวนอน: หน้ารายเดือนแสดงตารางเต็มทุกช่อง */
+@media screen and (min-width:1100px){.ix-pays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:0 20px;align-items:center}.ix-pays .g{margin:0}
+#ios .ix-pays button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 14px}.ix-pays b{margin:0;grid-row:1/3;grid-column:2}.ix-pays .k{grid-column:1}.ix-pays button>.ix-s12{grid-column:1;padding-left:24px}}
 @media screen and (min-width:900px) and (max-width:1099px){.ix-hero{gap:0 20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ix-hero .amt{font-size:42px}.ix-hero .amt.l{font-size:35px}.ix-hero .ix-part .v{min-width:66px}.ix-due-n{display:none}
 #ios .ix-hero .ix-io button,#ios .ix-hero .ix-tile{padding-left:12px;padding-right:8px}#ios .ix-hero .ix-tile b{font-size:17px;letter-spacing:-.5px}.ix-cols.r .ix-tile.k{padding:14px 10px 14px 14px}.ix-cols.r .ix-tile.k b{font-size:20px;letter-spacing:-.6px}}
 @media screen and (orientation:landscape) and (max-height:500px){
@@ -9809,6 +9820,19 @@ function mainInc(l,L){
 <div style="margin-top:8px">${src.map(x=>`<button class="ix-inr" data-h="${x[3]}" data-a="${x[0]==='ค่า OT'?'tab':'toItems'}" data-v="${x[0]==='ค่า OT'?'ot':'in'}"><span><span class="n">${x[0]}${x[2]?` <span class="ix-s13">${x[2]}</span>`:''}</span><span class="p">${pc(x[1],t.totInc,0)}</span><span class="v">${b0(x[1])}</span></span><i><u style="width:${(x[1]/t.totInc*100).toFixed(1)}%"></u></i></button>`).join('')}</div>
 ${cut>0.004?li('หักก่อนถึงมือ','−'+bt(cut),'',cs):''}${L.sm.has&&Math.abs(L.sm.d)>=0.005?li(L.sm.d<0?'สลิปจริงขาดไป':'สลิปจริงเกินมา',(L.sm.d<0?'−':'+')+'฿'+f2(L.sm.d)):''}${li('รับจริง','<span class="ix-ok">'+bt(L.thS)+'</span>',' b')}</section>`;
 }
+/* เงินออกแยกตามวิธีจ่าย: บัญชี · เงินสด · บัตร — ใช้ยอดจ่ายจริงถ้ากรอกไว้ รวมสามช่อง = "เงินออกทั้งหมด" พอดี
+   แบ่งลงทุนไม่มีช่องวิธีจ่าย ถือว่าออกจากบัญชี · ไม่นับที่ถูกหักก่อนเงินถึงมือ และไม่นับที่จ่ายจากเงินเดิมในบัญชี */
+const PAYS=[['bank','บัญชี','bank'],['cash','เงินสด','cash'],['credit','บัตร','card']];
+function payRows(k){
+  const it=items(),am=r=>r.va!=null?r.va:r.amt,pm=r=>r.k==='i'?'bank':PM_N[r.pm]?r.pm:'bank';
+  return it.d.filter(r=>catOf(r)!=='stat').concat(it.p,it.i).filter(r=>pm(r)===k).map(r=>({...r,amt:am(r)}));
+}
+const paySum=k=>payRows(k).reduce((t,r)=>t+r.amt,0);
+const payNote=()=>{const l=live(),inv=l.L.t.totInv,x=l.xa.n?l.xa.u:0;return[inv>0.004?'บัญชีรวมแบ่งลงทุน '+b0(inv):'',x>0.004?'ไม่นับที่จ่ายจากเงินเดิมในบัญชี '+b0(x):''].filter(Boolean);};
+function mainPays(){
+  const v=PAYS.map(p=>paySum(p[0])),tot=v.reduce((a,b)=>a+b,0);if(!(tot>0.004))return'';
+  return`<div class="ix-pays" role="group" aria-label="เงินออกแยกตามวิธีจ่าย"><div class="t"><span class="ix-lbl">เงินออกแยกตามวิธีจ่าย</span>${payNote().map(x=>`<span class="ix-s12">${x}</span>`).join('')}</div><div class="g">${PAYS.map((p,i)=>`<button data-a="pay" data-v="${p[0]}" data-h="pay:${p[0]}"><span class="k">${ic(p[2],18)}<span>${p[1]}</span></span><b>${b0(v[i])}</b><span class="ix-s12">${pc(v[i],tot,0)}</span></button>`).join('')}</div></div>`;
+}
 TB.main=()=>{
   const l=live(),L=l.L,st=saveTxt();
   const head=`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div><button class="ix-circ plain" data-a="mv" data-v="-1" aria-label="เดือนก่อนหน้า">${ic('left',22,2.2)}</button><button class="ix-circ plain" data-a="mv" data-v="1" aria-label="เดือนถัดไป">${ic('right',22,2.2)}</button></div><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">งวด ${dS(l.pay)} – ${dS(l.end)} · <span class="${st[1]?'w':''}">${esc(st[0])}</span></p></header>`;
@@ -9823,7 +9847,7 @@ TB.main=()=>{
 <div class="amt${fin[0].length>7?' l':''}${L.finA<0?' ix-red':''}" data-h="left"><span>${L.finA<-0.004?'−':''}฿${fin[0]}</span><small>.${fin[1]}</small></div>
 <div class="ix-io"><button data-a="toItems" data-v="in"><span>รายรับ${L.sm.has?'ตามสลิป':'หลังหัก'}</span><b class="ix-ok">+${b0(th)}</b></button><button data-a="toItems" data-v="out"><span>เงินออกทั้งหมด</span><b>−${b0(th-L.finA)}</b></button></div>${wide?tiles:''}</div><div>
 <div class="ix-stack" role="img" aria-label="${parts.map(p=>p[0]+' '+pc(p[1],th,0)).join(', ')}">${parts.filter(p=>p[1]>0).map(p=>`<div style="flex:${Math.max(0,p[1]).toFixed(2)} 1 0;background:${p[2]}"></div>`).join('')}</div>
-${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+p[4]+'"':'div'} data-h="${i<4?'cat:'+p[4]:'left'}" class="ix-part${i===4?' b':''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],th,0)}</span><span class="v">${b0(p[1])}</span></${i<4?'button':'div'}>`).join('')}</div></section>`;
+${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+p[4]+'"':'div'} data-h="${i<4?'cat:'+p[4]:'left'}" class="ix-part${i===4?' b':''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],th,0)}</span><span class="v">${b0(p[1])}</span></${i<4?'button':'div'}>`).join('')}</div>${mainPays()}</section>`;
   const f=flow();
   let chart='';
   if(f){
@@ -9886,6 +9910,13 @@ act.budSave=()=>{
 act.wkDef=()=>{S.sheet=null;setWkbDefault();draw();};
 act.wkReset=()=>{S.sheet=null;resetWkbToDefault();draw();};
 act.wkSend=()=>{act.budSave();setTimeout(()=>{if(!document.querySelector('.modal-overlay.open'))openWkbFwd('send');},60);};
+/* แผ่น: รายการที่จ่ายด้วยวิธีนี้ */
+act.pay=v=>openSheet('pay',{a:v});
+SH.pay=s=>{
+  const p=PAYS.find(x=>x[0]===s.a)||PAYS[0],a=payRows(p[0]).filter(r=>r.amt>0).sort((x,y)=>y.amt-x.amt);
+  return sheet('จ่ายผ่าน'+(p[0]==='credit'?'บัตรเครดิต':p[1]),`<p class="ix-d">${p[0]==='bank'?'หักจากเงินเดือนงวดนี้และออกจากบัญชี รวมแบ่งลงทุนด้วย':p[0]==='cash'?'รายการของงวดนี้ที่จ่ายเป็นเงินสด':'ยอดรูดของงวดนี้ เงินออกจากบัญชีวันที่ครบกำหนดจ่ายบัตร'}</p>
+${a.length?`<div class="ix-t6">${a.map(r=>row('edit',r.k+':'+r.id,nm(r),bt(r.amt),{sub:[isDt(r.dt)?dS(r.dt):'',CAT[catOf(r)].s,r.dn?(r.k==='i'?'ลงทุนแล้ว':'จ่ายแล้ว'):''].filter(Boolean).join(' · ')})).join('')}<div class="ix-line b"><span>รวม ${a.length} รายการ</span><span>${bt(a.reduce((t,r)=>t+r.amt,0))}</span></div></div>`:`<p class="ix-d">งวดนี้ยังไม่มีรายการที่จ่ายด้วยวิธีนี้ เปลี่ยนวิธีจ่ายได้ในหน้าแก้ไขของแต่ละรายการ</p>`}`,{k:'pay'});
+};
 /* แผ่น: ยอดยกมาต้นงวด */
 SH.open=s=>{
   const l=live(),auto=slipHas(_ob)?openingAuto(l.ym):l.op,v=s.v==null?money(_ob):s.v;
@@ -10252,10 +10283,15 @@ function yrRows(){
 }
 const METR={left:['เหลือ','เหลือหลังหักงบสะสม',r=>r.L.lft],th:['รับจริง','รับจริงสะสม',r=>r.L.thS],inv:['ลงทุน','เงินลงทุนสะสม',r=>r.t.totInv],h:['OT','ชั่วโมง OT สะสม',r=>r.t.h15+r.t.h20+r.t.h30]};
 const kfmt=v=>{const a=Math.abs(v);return a>=1e6?+(v/1e6).toFixed(1)+'M':a>=1000?+(v/1000).toFixed(1)+'K':String(Math.round(v));};
+/* ตัวเลือกปี: ปีปัจจุบันอยู่บนสุด แล้วไล่ปีถัดไปลงมา · ถ้ามีข้อมูลปีก่อนๆ แยกกลุ่มไว้ต่อจากปีปัจจุบัน จะได้ไม่ต้องเลื่อนผ่านปีอนาคตทั้งหมด */
+function yearOpts(){
+  const r=yearRange(),now=new Date().getFullYear(),o=y=>`<option value="${y}"${y===CY?' selected':''}>ปี ${y+543}</option>`;
+  let past='',next='';for(let y=now-1;y>=r.lo;y--)past+=o(y);for(let y=now+1;y<=r.hi;y++)next+=o(y);
+  return o(now)+(past?`<optgroup label="ปีก่อนหน้า">${past}</optgroup><optgroup label="ปีถัดไป">${next}</optgroup>`:next);
+}
 TB.year=()=>{
-  const rows=yrRows(),n=rows.length,age=ageYearTxt(CY),r=yearRange();
-  let opt='';for(let y=r.hi;y>=r.lo;y--)opt+=`<option value="${y}"${y===CY?' selected':''}>ปี ${y+543}</option>`;
-  const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY+543}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${opt}</select></span><div class="ix-gap"></div>${circ('print','รายงานฉบับเต็มและพิมพ์','go','report:year')}</div><h1 class="ix-h1">สรุปปี</h1><p class="ix-lead">มีข้อมูล ${n} จาก 12 เดือน${age&&age!=='—'?' · '+esc(noEmo(age)):''}</p></header>`;
+  const rows=yrRows(),n=rows.length,age=ageYearTxt(CY);
+  const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY+543}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div>${circ('print','รายงานฉบับเต็มและพิมพ์','go','report:year')}</div><h1 class="ix-h1">สรุปปี</h1><p class="ix-lead">มีข้อมูล ${n} จาก 12 เดือน${age&&age!=='—'?' · '+esc(noEmo(age)):''}</p></header>`;
   const sg=`<div class="ix-t14" style="margin-left:16px;margin-right:16px">${seg([['ov','ภาพรวม'],['mo','รายเดือน'],['fc','คาดการณ์'],['tax','ภาษี']],S.yseg,'yseg','มุมมองสรุปปี')}</div>`;
   if(!n)return head+`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('chart',32)}</div><h2>ปี ${CY+543} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน หรือลอกรายการจากปีก่อนมาทั้งปี</p><button class="ix-cta" data-a="tab" data-v="main">ไปหน้าเดือน</button><button class="ix-ghost ix-t6" data-a="copyYear">ลอกรายการจากปีก่อน</button></section>`;
   return head+`<main>${sg}${({ov:yrOv,mo:yrMo,fc:yrFc,tax:yrTax})[S.yseg](rows,n)}</main>`;
@@ -10310,7 +10346,7 @@ function yrMo(rows){
   const src=$('sBody')&&$('sBody').closest('table');
   let tbl='';if(src){const c=src.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));tbl=`<div class="ix-tblw" data-k="tbl">${c.outerHTML}</div>`;}
   return`<section class="ix-card ix-t14" style="padding:14px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div><div class="ix-s13">รับจริงรวม</div><div style="font-size:20px;line-height:28px;font-weight:700">${b0(sum(r=>r.L.thS))}</div></div><div><div class="ix-s13">เหลือหลังหักงบรวม</div><div style="font-size:20px;line-height:28px;font-weight:700">${b0(sum(r=>r.L.lft))}</div></div></section>${tbl}
-<div class="ix-acc" data-k="acc"><div class="ix-lr ix-s13" style="padding:0 60px 0 36px;margin:20px 0 6px"><span>เดือน</span><span>เหลือหลังหักงบ</span></div><section class="ix-card clip">${rows.slice().reverse().map(r=>{const on=!!S.open[r.mi];return`<div class="ix-mo" data-k="mo${r.mi}"><button class="ix-mrow" data-a="yexp" data-v="${r.mi}" aria-expanded="${on}"><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1" style="font-weight:600">${MF[r.mi]}</span><span class="ix-s13">รับจริง ${b0(r.L.thS)}</span></span><span class="v ${r.L.lft<-0.004?'ix-red':''}">${b0(r.L.lft)}</span><span class="ix-rot${on?' on':''}" style="color:#7C7C86">${ic('down',18,2.4)}</span></button>${on?`<div class="ix-steps">${steps(r)}<button class="ix-ghost" data-a="toMonth" data-v="${r.mi}">เปิดเดือน${MF[r.mi]}</button></div>`:''}</div>`;}).join('')}</section>
+<div class="ix-acc" data-k="acc"><div class="ix-lr ix-s13" style="padding:0 60px 0 36px;margin:20px 0 6px"><span>เดือน</span><span>เหลือหลังหักงบ</span></div><section class="ix-card clip">${rows.map(r=>{const on=!!S.open[r.mi];return`<div class="ix-mo" data-k="mo${r.mi}"><button class="ix-mrow" data-a="yexp" data-v="${r.mi}" aria-expanded="${on}"><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1" style="font-weight:600">${MF[r.mi]}</span><span class="ix-s13">รับจริง ${b0(r.L.thS)}</span></span><span class="v ${r.L.lft<-0.004?'ix-red':''}">${b0(r.L.lft)}</span><span class="ix-rot${on?' on':''}" style="color:#7C7C86">${ic('down',18,2.4)}</span></button>${on?`<div class="ix-steps">${steps(r)}<button class="ix-ghost" data-a="toMonth" data-v="${r.mi}">เปิดเดือน${MF[r.mi]}</button></div>`:''}</div>`;}).join('')}</section>
 <p class="ix-note" style="margin-top:12px">แต่ละเดือนไล่ 6 ขั้น จากรายได้จนถึงเงินในบัญชี หมุนเครื่องแนวนอนเพื่อดูตารางเต็มทุกช่อง</p></div>`;
 }
 function yrFc(){
@@ -10735,6 +10771,10 @@ function outParts(L){const t=L.t,a=L.av;return[['fix',t.fixDed+a.fix],['plan',t.
 HV.out=()=>{
   const L=live().L;if(!L)return'';const p=outParts(L);
   return hH('เงินออกทั้งหมด')+p.map(x=>hR(hDot(x[0])+CAT[x[0]].n,bt(x[1]))).join('')+hR('รวม',bt(p.reduce((t,x)=>t+x[1],0)),'t b')+(L.av.n?hP(`ใช้ยอดจ่ายจริงของ ${L.av.n} รายการที่กรอกไว้ ที่เหลือใช้ยอดตามแผน`):hP('ใช้ยอดตามแผน เพราะยังไม่ได้กรอกยอดจ่ายจริง'))+hGo('คลิกเพื่อดูรายการเงินออก');
+};
+HV.pay=k=>{
+  const p=PAYS.find(x=>x[0]===k);if(!p||!live().L)return'';const a=payRows(k),L=live().L;
+  return hH('จ่ายผ่าน'+(k==='credit'?'บัตรเครดิต':p[1]),`${a.length} รายการ`)+hList(a,'จัดการ')+(k==='bank'&&L.t.totInv>0.004?hR('ในนี้เป็นแบ่งลงทุน',bt(L.t.totInv),'s'):'')+(a.length?hR('เทียบกับเงินออกทั้งหมด',pc(paySum(k),L.thS-L.finA,0),'s'):'')+(k==='credit'&&a.length?hP('เงินออกจากบัญชีวันที่ครบกำหนดจ่ายบัตร ไม่ใช่วันที่รูด'):'')+hGo('คลิกเพื่อดูทุกรายการ');
 };
 HV.left=()=>{
   const L=live().L;if(!L)return'';
