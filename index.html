@@ -1153,13 +1153,21 @@ body.ix-lock{overflow:hidden}
 #ios .ix-mets button{flex:1 1 auto;height:44px;padding:0 8px;border-radius:22px;font-size:14px;font-weight:600;text-align:center}
 #ios .ix-mets button[aria-pressed=true]{color:#fff}
 .ix-mets>.ix-thumb{border-radius:22px;background:var(--ix-ink)}
-.ix-bars{position:relative;height:176px;margin-top:16px}
+.ix-bars{position:relative;height:182px;margin-top:10px}
 .ix-bars .g{position:absolute;left:0;right:0;height:1px}
 .ix-bars .gl{position:absolute;left:0;transform:translateY(-100%);font-size:11px;line-height:14px;color:var(--ix-sub);font-variant-numeric:tabular-nums}
 .ix-bars .w{position:absolute;left:36px;right:0;top:0;bottom:0;display:flex}
 #ios .ix-bars .w button{position:relative;flex:1 1 0;min-width:0;height:100%}
 .ix-bars .w i{position:absolute;left:50%;width:15px;margin-left:-7.5px}
 .ix-bars .w u{position:absolute;left:50%;width:21px;margin-left:-10.5px;height:2px;background:var(--ix-ink)}
+.ix-bars .w b{position:absolute;left:50%;transform:translate(-50%,-100%);font-size:10px;line-height:12px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;color:var(--ix-sub);font-variant-numeric:tabular-nums;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;pointer-events:none}
+.ix-bars .w b.dn{transform:translate(-50%,0);color:#B3152A}
+#ios .ix-bars .w button[aria-pressed=true] b{font-weight:700}#ios .ix-bars .w button[aria-pressed=true] b.up{color:var(--ix-ink)}
+.ix-bars .w b>span[class]{display:none}
+.ix-bars[data-l="0"] .l0,.ix-bars[data-l="1"] .l1,.ix-bars[data-l="2"] .l2,.ix-bars[data-l="3"] .l3{display:inline!important}
+.ix-bars:is([data-l="2"],[data-l="3"]) .w b{font-size:11px;line-height:13px}
+.ix-bars.sm .w b{font-size:8.5px;letter-spacing:-.5px}
+#ios .ix-ku[hidden]{display:none}
 .ix-bl{display:flex;margin:6px 0 0 36px;font-size:11px;line-height:15px;letter-spacing:-.4px;color:var(--ix-sub)}
 .ix-bl span{flex:1 1 0;min-width:0;text-align:center}
 .ix-bl .on{font-weight:700;color:var(--ix-ink)}
@@ -9511,7 +9519,7 @@ const relD=dt=>{const g=dayGap(dt);return g===0?'วันนี้':g===1?'พ�
 /* ── สถานะของหน้าจอ ── */
 const S={tab:'main',stack:[],seg:'out',yseg:'ov',mi:0,all:false,keep:{},menu:false,reorder:false,
   tip:lsGetSafe('sol_ix_tip')!=='1',swTip:true,otd:0,sheet:null,scroll:{},metric:'left',ysel:null,open:{},
-  dueBy:lsGetSafe('sol_ix_due')==='date'?'date':'cat',flowSel:null,yp:null,catAll:false,pmAll:false,rep:null};
+  dueBy:lsGetSafe('sol_ix_due')==='date'?'date':'cat',yob:lsGetSafe('sol_ix_yob')==='1',flowSel:null,yp:null,catAll:false,pmAll:false,rep:null};
 function lsGetSafe(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 
 /* ── วาดแบบเทียบของเดิม ── */
@@ -9677,7 +9685,7 @@ function draw(){
   drawSheet();
   const cb=$('conflictBanner'),on=!!(cb&&cb.style.display!=='none'&&cb.innerHTML);
   $('ix-warn').classList.toggle('on',on);
-  thumbs();tipSync();
+  thumbs();tipSync();fitBars();
 }
 /* ── พื้นหลังของปุ่มที่เลือกอยู่ ── แผ่นเดียวที่เลื่อนไปหาปุ่มใหม่ ไม่ใช่ดับแล้วติดทีละปุ่ม
    (ปุ่มแบ่งช่อง .ix-seg ช่องเท่ากันหมด ใช้ CSS ล้วนจาก --n/--i) */
@@ -10300,20 +10308,43 @@ inp.yr=v=>{const s=$('ySel');s.value=v;onYrChange();S.ysel=null;S.open={};draw()
 act.yseg=v=>{S.yseg=v;draw();};act.copyYear=()=>openCopyYear();
 const krow=(n,s,v,c,h)=>`<div class="ix-krow"${h?` data-h="${h}"`:''}><span class="n"><span class="ix-n1">${n}</span><span class="ix-s13">${s}</span></span><span class="v ${c||''}">${v}</span></div>`;
 const line=(n,v,b,c,h)=>`<div class="ix-line${b?' b':''}"${h?` data-h="${h}"`:''}><span>${n}</span><span class="${c||''}">${v}</span></div>`;
+/* ตัวเลขบนแท่ง — เตรียมไว้ 4 แบบ: 0 พันบาทไม่มี K · 1 ย่อ · 2 ย่อมีทศนิยม · 3 เต็ม
+   fitBars() วัดของจริงหลังวาด แล้วใช้แบบที่ละเอียดที่สุดที่ป้ายไม่ชนกันและไม่ทับแท่งข้างๆ */
+function barLbl(v,k,full){
+  if(k==='h')return`<span>${+v.toFixed(1)}</span>`;
+  const a=Math.abs(v),g=v<0?'−':'',K=a/1000,r=a<0.5?'0':null,m=a>=1e6?(a/1e6).toFixed(1)+'M':null;
+  return`<span class="l0">${r||g+(m||(K<9.95?K.toFixed(1):Math.round(K)))}</span><span class="l1">${r||g+(m||(a<1000?Math.round(a):K<9.95?K.toFixed(1)+'K':Math.round(K)+'K'))}</span><span class="l2">${r||g+(m||(a<1000?Math.round(a):K.toFixed(1)+'K'))}</span><span class="l3">${r||g+(full?Math.round(a).toLocaleString('en-US'):m||K.toFixed(1)+'K')}</span>`;
+}
+function fitBars(){
+  const g=document.querySelector('.ix-bars');if(!g||!g.clientWidth)return;
+  const bs=[...g.querySelectorAll('.w button')].map(b=>[b.querySelector('b'),b.querySelector('i')]),R=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right+1&&b.left<a.right+1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+  for(let l=3;l>=-1;l--){
+    g.dataset.l=Math.max(l,0);g.classList.toggle('sm',l<0);if(l<0)break;
+    const q=bs.map(x=>x[0]&&[R(x[0]),R(x[1])]);
+    if(!q.some((a,i)=>{const b=q[i+1];return a&&b&&(hit(a[0],b[0])||hit(a[0],b[1])||hit(b[0],a[1]));}))break;
+  }
+  const n=document.querySelector('.ix-ku');if(n)n.hidden=!(g.classList.contains('m')&&g.dataset.l==='0');
+}
+/* ที่มาของยอดเมื่อรวมยอดยกมา: ยกมา + เหลือหลังหักงบ ± จังหวะบัตร − จ่ายจากบัญชี = เงินในบัญชีสิ้นงวด (closingOf) */
+const yobParts=r=>[['ยอดยกมา',r.cl.o.v],['เหลือหลังหักงบ',r.L.lft],['จังหวะจ่ายบัตร',r.L.ccD-(r.cl.ccIn||0)],['จ่ายจากเงินในบัญชี',-r.L.xa.u]].filter((x,i)=>i<2||Math.abs(x[1])>=0.005);
 function yrOv(rows,n){
   const sum=f=>rows.reduce((a,r)=>a+f(r),0),k=S.metric,M=METR[k],by={};rows.forEach(r=>{by[r.mi]=r;});
-  const fv=v=>k==='h'?v.toFixed(1)+' ชม.':b0(v),vals=rows.map(M[2]),tot=sum(M[2]),plans=k==='left'?rows.map(r=>r.L.planLft):[];
-  const all=vals.concat(plans,[0]),mx=Math.max(...all),mn=Math.min(...all),st=niceStep(Math.max(mx-mn,1)/4),top=Math.max(st,Math.ceil(mx/st)*st),bot=mn<0?Math.floor(mn/st)*st:0,Y=v=>14+(top-v)/(top-bot)*160;
+  const fv=v=>k==='h'?v.toFixed(1)+' ชม.':b0(v),cum=k==='left'&&S.yob,val=cum?r=>r.cl.v:M[2],pln=r=>r.L.planLft+(cum?r.cl.v-r.L.lft:0),vals=rows.map(val),tot=sum(M[2]),plans=k==='left'?rows.map(pln):[];
+  const all=vals.concat(plans,[0]),mx=Math.max(...all),mn=Math.min(...all),st=niceStep(Math.max(mx-mn,1)/4),top=Math.max(st,Math.ceil(mx/st)*st),bot=mn<0?Math.floor(mn/st)*st:0,Y=v=>20+(top-v)/(top-bot)*160,H=182+(Math.min(...vals)<-0.5?16:0),full=Math.max(...vals.map(Math.abs))<1e6;
   let grid='';for(let g=bot;g<=top+st/100;g+=st){const y=Y(g).toFixed(1);grid+=`<div class="g" style="top:${y}px;background:${Math.abs(g)<st/100?'#A9A9B3':'#E6E6EC'}"></div><span class="gl" style="top:${y}px">${kfmt(g)}</span>`;}
-  const sel=S.ysel!=null&&by[S.ysel]?S.ysel:rows[n-1].mi,R=by[sel],rv=M[2](R),df=R.L.lft-R.L.planLft;
-  const bars=MS.map((m,i)=>{const r=by[i];if(!r)return`<button disabled aria-label="${MF[i]} ยังไม่มีข้อมูล"></button>`;const v=M[2](r),on=i===sel;
-    return`<button data-a="ysel" data-v="${i}" aria-pressed="${on}" aria-label="${MF[i]} ${fv(v)}"><i style="top:${Y(Math.max(0,v)).toFixed(1)}px;height:${Math.max(1,Math.abs(Y(v)-Y(0))).toFixed(1)}px;border-radius:${v<0?'0 0 4px 4px':'4px 4px 0 0'};background:${v<0?(on?'#C9182B':'#E58A8F'):on?'#0B62D6':'#84B9F3'}"></i>${k==='left'?`<u style="top:${(Y(r.L.planLft)-1).toFixed(1)}px"></u>`:''}</button>`;}).join('');
+  const sel=S.ysel!=null&&by[S.ysel]?S.ysel:rows[n-1].mi,R=by[sel],rv=val(R),df=R.L.lft-R.L.planLft;
+  const bars=MS.map((m,i)=>{const r=by[i];if(!r)return`<button disabled aria-label="${MF[i]} ยังไม่มีข้อมูล"></button>`;const v=val(r),on=i===sel,neg=v<-0.5,yv=Y(v),yp=k==='left'?Y(pln(r)):-99;
+    /* ป้ายอยู่ปลายแท่ง ถ้าขีดตามแผนพาดทับตรงนั้นให้ขยับพ้นขีด */
+    const ly=neg?(yp>yv-2&&yp<yv+17?yp+3:yv+2):(yp<yv+2&&yp>yv-17?yp-3:yv-2);
+    return`<button data-a="ysel" data-v="${i}" aria-pressed="${on}" aria-label="${MF[i]} ${fv(v)}"><i style="top:${Y(Math.max(0,v)).toFixed(1)}px;height:${Math.max(1,Math.abs(Y(v)-Y(0))).toFixed(1)}px;border-radius:${v<0?'0 0 4px 4px':'4px 4px 0 0'};background:${v<0?(on?'#C9182B':'#E58A8F'):on?'#0B62D6':'#84B9F3'}"></i>${k==='left'?`<u style="top:${(yp-1).toFixed(1)}px"></u>`:''}<b class="${neg?'dn':'up'}" aria-hidden="true" style="top:${ly.toFixed(1)}px">${barLbl(v,k,full)}</b></button>`;}).join('');
   const rg=k==='left'?linReg(rows.map(r=>({x:r.mi,y:r.L.lft}))):null;
-  const chart=`<section class="ix-card pad ix-t14" data-k="ych"><div class="ix-lbl">${M[1]} ${n} เดือน</div><div class="ix-big">${k==='h'?tot.toFixed(1)+' ชม.':bt(tot)}</div><div class="ix-s14">เฉลี่ยเดือนละ ${fv(tot/n)}${rg?` แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`:''}</div>
+  const op0=rows[0].cl.o,chg=rows[n-1].cl.v-op0.v;
+  const chart=`<section class="ix-card pad ix-t14" data-k="ych">${cum?`<div class="ix-lbl">เหลือรวมยอดยกมา สิ้นงวด${MF[rows[n-1].mi]}</div><div class="ix-big">${bt(rows[n-1].cl.v)}</div><div class="ix-s14">ต้นปีมี ${b0(op0.v)} ${chg<0?'ลดลง':'เพิ่มขึ้น'} ${b0(Math.abs(chg))} ใน ${n} เดือน</div>`:`<div class="ix-lbl">${M[1]} ${n} เดือน</div><div class="ix-big">${k==='h'?tot.toFixed(1)+' ชม.':bt(tot)}</div><div class="ix-s14">เฉลี่ยเดือนละ ${fv(tot/n)}${rg?` แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`:''}</div>`}
 <div class="ix-mets" data-thumb role="group" aria-label="เลือกตัวเลขในกราฟ">${THUMB}${Object.keys(METR).map(x=>`<button data-a="metric" data-v="${x}" aria-pressed="${x===k}"><span>${METR[x][0]}</span></button>`).join('')}</div>
-<div class="ix-bars">${grid}<div class="w">${bars}</div></div><div class="ix-bl">${MS.map((m,i)=>`<span class="${i===sel?'on':''}">${m}</span>`).join('')}</div>
-${k==='left'?'<div class="ix-leg"><span><i style="width:10px;height:10px;border-radius:3px;background:#6AABF1"></i>ตามจริง</span><span><i style="width:14px;height:2px;background:#1C1C1E"></i>ตามแผน</span></div>':''}
-<button class="ix-sel" data-a="yopen" data-v="${sel}"><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1 b">${MF[sel]} ${fv(rv)}</span><span class="ix-s13">${k==='left'?(Math.abs(df)<0.5?'ตรงตามแผน':(df<0?'ต่ำกว่าแผน ':'สูงกว่าแผน ')+b0(Math.abs(df)))+' · ':''}แตะเพื่อดูทีละขั้น</span></span>${CHEV}</button></section>`;
+<div class="ix-bars${k==='h'?'':' m'}" data-l="1" style="height:${H}px">${grid}<div class="w">${bars}</div></div><div class="ix-bl">${MS.map((m,i)=>`<span class="${i===sel?'on':''}">${m}</span>`).join('')}</div>
+${k==='left'?'<div class="ix-leg"><span><i style="width:10px;height:10px;border-radius:3px;background:#6AABF1"></i>ตามจริง</span><span><i style="width:14px;height:2px;background:#1C1C1E"></i>ตามแผน</span>'+'<span class="ix-ku" hidden>ตัวเลขบนแท่งเป็นพันบาท</span></div>':k==='h'?'':'<div class="ix-leg ix-ku" hidden>ตัวเลขบนแท่งเป็นพันบาท</div>'}
+${k==='left'?`<div class="ix-t6">${swRow(S.yob,'yOb',null,'รวมยอดยกมาต้นงวด',op0.src==='none'?'ยังไม่ได้ใส่ยอดต้นปี เริ่มนับจาก 0':`ต้นปี ${b0(op0.v)}${op0.src==='set'?' กรอกเอง':' ยกมาอัตโนมัติ'}`)}</div>`:''}
+<button class="ix-sel" data-a="yopen" data-v="${sel}"><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1 b">${MF[sel]} ${fv(rv)}</span><span class="ix-s13">${cum?yobParts(R).map((x,i)=>`${x[0]} <span style="white-space:nowrap">${i&&x[1]>0?'+':''}${b0(x[1])}</span>`).join(' · ')+' · ':k==='left'?(Math.abs(df)<0.5?'ตรงตามแผน':(df<0?'ต่ำกว่าแผน ':'สูงกว่าแผน ')+b0(Math.abs(df)))+' · ':''}แตะเพื่อดูทีละขั้น</span></span>${CHEV}</button></section>`;
   const thS=sum(r=>r.L.thS),inv=sum(r=>r.t.totInv),lft=sum(r=>r.L.lft),fix=sum(r=>r.t.fixDed),plan=sum(r=>r.t.totPlan),av={fix:0,vari:0,plan:0};
   rows.forEach(r=>{['fix','vari','plan'].forEach(x=>{av[x]+=r.L.av[x];});});
   const nA=sum(r=>r.L.av.n),aD=av.fix+av.vari+av.plan,spend=(thS-inv-lft)/n,last=rows[n-1].cl.v,cover=spend>0?last/spend:null,fl=cfgNum('floor');
@@ -10329,7 +10360,7 @@ ${k==='left'?'<div class="ix-leg"><span><i style="width:10px;height:10px;border-
   const rp=sect('ดูละเอียด')+`<section class="ix-card rows">${row('go','report:year','รายงานฉบับเต็มและพิมพ์','',{sub:'ตารางทุกช่อง กราฟทุกแบบ กระแสเงินรายเดือน'})}</section>`;
   return`<div class="ix-cols"><div>${chart}${kpi}</div><div>${cat}${slip}${rp}</div></div>`;
 }
-act.metric=v=>{S.metric=v;draw();};act.ysel=v=>{S.ysel=+v;draw();};act.ycat=v=>{S.cat=v;S.catAll=false;draw();};act.catAll=()=>{S.catAll=!S.catAll;draw();};
+act.metric=v=>{S.metric=v;draw();};act.yOb=()=>{S.yob=!S.yob;lsSet('sol_ix_yob',S.yob?'1':'0');draw();};act.ysel=v=>{S.ysel=+v;draw();};act.ycat=v=>{S.cat=v;S.catAll=false;draw();};act.catAll=()=>{S.catAll=!S.catAll;draw();};
 act.yopen=v=>{S.yseg='mo';S.open={[v]:1};draw();const r=document.querySelector(`[data-k="mo${v}"]`);if(r)window.scrollTo(0,Math.max(0,r.getBoundingClientRect().top+window.scrollY-90));};
 act.yexp=v=>{S.open[v]=!S.open[v];draw();};
 act.toMonth=v=>{setTab('main');if(+v!==S.mi)goMonth(CY,+v);window.scrollTo(0,0);};
@@ -10834,6 +10865,14 @@ HV.month=(ym,el)=>{
   const out=outParts(L).reduce((a,x)=>a+x[1],0),go=el&&{ysel:'คลิกเพื่อเลือกเดือนนี้ในกราฟ',yopen:'คลิกเพื่อดูทีละขั้น',yexp:'คลิกเพื่อดูทีละขั้น'}[el.dataset.a]||'คลิกเพื่อเปิดเดือนนี้';
   return hH(t)+hR('รายได้ก่อนหัก',bt(L.t.totInc))+hR('หักก่อนถึงมือ',hMi(L.t.sso+L.t.pvd+L.t.taxDed),'s')+(L.sm.has&&Math.abs(L.sm.d)>=0.005?hR('ต่างจากสลิป',hSg(L.sm.d),'s'):'')+hR('รับจริง',bt(L.thS),'t')+hR('เงินออก',hMi(out),'s')+hR('คงเหลือใช้จริง',bt(L.finA),'t')+(L.bud>0?hR('งบวันหยุดและวันธรรมดา',hMi(L.bud),'s')+hR('เหลือหลังหักงบ',bt(L.lft),'t'):'')+hR('เงินในบัญชีสิ้นงวด',bt(closingOf(ym).v),'t b')+hGo(go);
 };
+HV.yob=()=>{
+  const rows=yrRows(),o=rows.length?rows[0].cl.o:{v:0};
+  return hH('รวมยอดยกมาต้นงวด',S.yob?'เปิดอยู่':'ปิดอยู่')+hR('ยอดยกมาต้นปี',bt(o.v))+hP('เปิด: แท่งกราฟคือเงินในบัญชีสิ้นงวดของแต่ละเดือน นับต่อเนื่องจากเดือนก่อน<br>ปิด: เห็นเฉพาะเงินที่เหลือของเดือนนั้นๆ')+hP('เปลี่ยนเฉพาะกราฟนี้ในเครื่องนี้ ยอดในหน้าอื่นไม่เปลี่ยน');
+};
+HV.yobM=i=>{
+  const r=yrRows().find(x=>x.mi===+i);if(!r)return'';
+  return hH(MF[r.mi],'รวมยอดยกมา')+yobParts(r).map((x,j)=>hR(x[0],j?hSg(x[1]):bt(x[1]),j>1?'s':'')).join('')+hR('เงินในบัญชีสิ้นงวด',bt(r.cl.v),'t b')+hGo('คลิกเพื่อเลือกเดือนนี้ในกราฟ');
+};
 HV.slipM=v=>{
   const a=slipYearData('sal').rows.find(x=>x.mi===+v);if(!a)return'';
   return hH('สลิป '+MF[+v])+hR('แอปคำนวณได้',bt(a.c))+(a.has?hR('ตามสลิป',bt(a.slip))+hR('ผลต่าง',Math.abs(a.diff)<0.005?'ตรงกัน':hSg(a.diff),'t b'):hP('ยังไม่ได้กรอกสลิป'))+hGo('คลิกเพื่อกรอกหรือแก้');
@@ -10892,6 +10931,8 @@ function hvHtml(el){
   if(a==='toItems')return v==='in'?HV['in']():v==='out'?HV.out():HV.cat('inv',el);
   if(a==='mv'){let y=CY,m=S.mi+(+v);if(m<0){m=11;y--;}if(m>11){m=0;y++;}return HV.month(y+'-'+p2(m+1),el);}
   if(a==='pickM')return HV.month(S.sheet.y+'-'+p2(+v+1),el);
+  if(a==='yOb')return HV.yob();
+  if(a==='ysel'&&S.yob&&S.metric==='left')return HV.yobM(v);
   if(a==='ysel'||a==='yopen'||a==='yexp'||a==='toMonth')return HV.month(ymk(+v),el);
   if(a==='slipM')return HV.slipM(v);
   if(a==='otd')return HV.otd(v);
@@ -11041,8 +11082,8 @@ document.querySelectorAll('.modal-overlay').forEach(m=>{
 /* ── พิมพ์ ── ใช้หน้าผลคำนวณ/สรุปปีเดิม จัดรูปเป็น A4 เหมือนที่เคยพิมพ์ */
 window.addEventListener('beforeprint',()=>{if(CT!==12&&num('fBase')>0)doCalc(true);});
 window.addEventListener('pageshow',later);document.addEventListener('visibilitychange',()=>{if(!document.hidden)later();});
-let _rw=innerWidth;window.addEventListener('resize',()=>{thumbs(true);hideTip();if((innerWidth>=900)!==(_rw>=900))later();_rw=innerWidth;});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>thumbs(true));
+let _rw=innerWidth;window.addEventListener('resize',()=>{thumbs(true);fitBars();hideTip();if((innerWidth>=900)!==(_rw>=900))later();_rw=innerWidth;});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{thumbs(true);fitBars();});
 S.mi=CT>=0&&CT<12?CT:new Date().getMonth();
 try{if(history.state&&history.state.ix)history.replaceState(null,'');}catch(e){}
 $('ix-tabs').textContent='';$('ix-body').textContent='';   /* เอาหน้ารอโหลดออก */
