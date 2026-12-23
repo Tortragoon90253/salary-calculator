@@ -1233,6 +1233,7 @@ body.ix-lock{overflow:hidden}
 #ios .ix-scrub{outline:none}
 .ix-scrub:focus-visible .sel .mk:last-child circle{stroke:#7FB0F5;stroke-width:5}
 .ix-svg text{font-family:var(--ix-font);font-size:11px;fill:var(--ix-sub);font-variant-numeric:tabular-nums}
+.ix-svg .kd text{font-weight:600;fill:var(--ix-ink)}.ix-svg .kd text.n{fill:var(--ix-sub)}
 .ix-svg .mk{transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .15s ease}
 .ix-svg .hv .mk{transition-duration:.1s,.15s}
 .ix-svg .hv{opacity:0;transition:opacity .15s ease}
@@ -1240,7 +1241,7 @@ body.ix-lock{overflow:hidden}
 /* กล่องรายละเอียดของวัน (เมาส์) */
 #ix-tipbox{position:fixed;left:0;top:0;z-index:9100;width:292px;max-width:calc(100vw - 16px);padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 12px 36px rgba(20,20,40,.2);color:var(--ix-ink);font-family:var(--ix-font);font-size:13px;line-height:18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1),visibility 0s .16s}
 #ix-tipbox.on{opacity:1;visibility:visible;transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
-.ix-dt .h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:20px;font-weight:700;margin-bottom:6px}
+.ix-dt .h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:14px;line-height:20px;font-weight:700;margin-bottom:6px}
 .ix-dt .h i{font-style:normal;font-size:12px;line-height:18px;font-weight:600;padding:1px 9px;border-radius:10px;background:#DDE9FB;color:#0A55BA;white-space:nowrap}
 .ix-dt .r{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 0}
 .ix-dt .r>span:first-child{min-width:0;overflow-wrap:anywhere}
@@ -1253,7 +1254,7 @@ body.ix-lock{overflow:hidden}
 .ix-dt .b{font-size:15px;line-height:22px;font-weight:700}
 .ix-dt .b>span:last-child{font-weight:700}
 .ix-dt .dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:7px;vertical-align:1px}
-.ix-dt .h>span{min-width:0;overflow-wrap:anywhere}
+.ix-dt .h>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .ix-dt p{color:var(--ix-sub);font-size:12px;line-height:17px;padding:2px 0}
 .ix-dt p.go{margin-top:5px;padding-top:7px;border-top:1px solid var(--ix-line);color:var(--ix-tint);font-weight:600}
 /* จอสัมผัส: รายละเอียดวันอยู่ใต้กราฟ นิ้วจะได้ไม่บัง */
@@ -10038,9 +10039,9 @@ ${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+
   let chart='';
   if(f){
     const fl=f.floorV;
-    chart=sect('กระแสเงินงวดนี้','<button data-a="go" data-v="flow">ดูรายวัน</button>')+`<section class="ix-card" data-k="chart"><button class="ix-chart" data-a="go" data-v="flow" data-h="flow"><span class="ix-lbl">ยอดเงิน${f.full}</span>${flowSvg(f,{id:'mini',W:wide?455:318,H:wide?170:138,attr:`role="img" aria-label="ยอดเงินรายวัน${f.full} เริ่ม ${b0(f.line[f.a])} สูงสุด ${b0(f.line[f.hi])} สิ้นงวด ${b0(f.line[f.b])}"`})}
+    chart=sect('กระแสเงินงวดนี้','<button data-a="go" data-v="flow">ดูรายวัน</button>')+`<section class="ix-card" data-k="chart"><button class="ix-chart" data-a="go" data-v="flow" data-h="flow"><span class="ix-lbl">ยอดเงิน${f.full}</span>${flowSvg(f,{id:'mini',W:wide?455:318,H:wide?170:138,attr:`role="img" aria-label="ยอดเงินรายวัน${f.full} เริ่ม ${b0(f.line[f.a])} สูงสุด ${b0(f.line[f.hi])} สิ้นงวด ${b0(f.line[f.b])}${keyTxt(f)}"`})}
 <div class="ix-3"><span>${dS(f.dt(f.a))}<b>${b0(f.line[f.a])}</b></span><span>สูงสุด ${dS(f.dt(f.hi))}<b>${b0(f.line[f.hi])}</b></span><span>${dS(f.dt(f.b))}<b>${b0(f.line[f.b])}</b></span></div>
-<div class="ix-foot">${fl>0?`เส้นประคือเงินสำรองขั้นต่ำ ${b0(fl)} ${f.line[f.lo]>=fl-0.004?'งวดนี้ยอดไม่ต่ำกว่าเส้นนี้':`<span class="ix-warn">ยอดต่ำกว่าเส้นนี้ช่วง ${dS(f.dt(f.lo))}</span>`}`:'ยังไม่ได้ตั้งเงินสำรองขั้นต่ำ ตั้งได้ในหน้าดูรายวัน'}</div></button><div class="ix-sws">${viewSw(l)}</div></section>`;
+<div class="ix-foot">${fl>0?`เส้นประแนวนอนคือเงินสำรองขั้นต่ำ ${b0(fl)} ${f.line[f.lo]>=fl-0.004?'งวดนี้ยอดไม่ต่ำกว่าเส้นนี้':`<span class="ix-warn">ยอดต่ำกว่าเส้นนี้ช่วง ${dS(f.dt(f.lo))}</span>`}`:'ยังไม่ได้ตั้งเงินสำรองขั้นต่ำ ตั้งได้ในหน้าดูรายวัน'}</div></button><div class="ix-sws">${viewSw(l)}</div></section>`;
   }
   const actP=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(av[x[0]])>=0.005).map(x=>x[1]).join(' ');
   const kh=['save','duty','act','low'];
@@ -10634,7 +10635,8 @@ function viewSw(l){
   const wk=l.ro?l.wk:nf(_wkb),wd=cfgNum('wdb'),a=wkDaysIn(l.ym),b=wdDaysIn(l.ym),set=(t,v,g)=>l.ro?'':row('sheet',v,t,`<span class="ix-tint">${g}</span>`,{l:1,h:'sw:'+v});
   return(wk>0?swRow(budOn('k'),'fBud','k','หักงบวันหยุด',`${b0(wk)} × ${a} วัน รวม ${b0(wk*a)}`):set('หักงบวันหยุด','budget','ตั้งงบ'))
     +(wd>0?swRow(budOn('d'),'fBud','d','หักงบวันธรรมดา',`${b0(wd)} × ${b} วัน รวม ${b0(wd*b)}`):set('หักงบวันธรรมดา','budget','ตั้งงบ'))
-    +(l.op.src==='none'?set('รวมยอดยกมาต้นงวด','open','ใส่ยอด'):swRow(_obOff!=='1','fOb',null,'รวมยอดยกมาต้นงวด',b0(l.op.v)+(l.op.src==='set'?' กรอกเอง':' ยกมาอัตโนมัติ')));
+    +(l.op.src==='none'?set('รวมยอดยกมาต้นงวด','open','ใส่ยอด'):swRow(_obOff!=='1','fOb',null,'รวมยอดยกมาต้นงวด',b0(l.op.v)+(l.op.src==='set'?' กรอกเอง':' ยกมาอัตโนมัติ')))
+    +(!l.ro&&!ccOn()&&l.rec.d.concat(l.rec.p).some(x=>x.pm==='credit')?set('เส้นวันตัดรอบและวันจ่ายบัตร','cc','ตั้งวัน'):'');
 }
 act.fBud=v=>{
   const off=k=>k===v?budOn(k):!budOn(k);
@@ -10650,9 +10652,9 @@ PG.flow={t:'กระแสเงิน',one:false,h(){
   const tS=dSer(dtToday())-f.s0,inP=tS>=f.a&&tS<=f.b;
   let i=S.flowSel;if(i==null||i<f.a||i>f.b)i=inP?tS:f.b;
   const plan=flowPlan(f),two=!!f.act,wide=innerWidth>=900;
-  const dt=f.dt(i),lab=(i===tS?'วันนี้':DWL(dt))+' '+dS(dt);
+  const dt=f.dt(i),lab=(i===tS?'วันนี้':DWL(dt))+' '+dS(dt)+flowKeys(f).filter(k=>k.i===i).map(k=>' · '+KDAY[k.k][0]).join('');
   const chart=`<section class="ix-card pad ix-t6" data-k="fc"><div class="ix-lbl">${lab}</div><div class="ix-big${f.line[i]<0?' ix-red':''}">${bt(f.line[i])}</div><div class="ix-s14">${two?`${f.withBud?'หัก'+f.budN+'แล้ว · ':''}ตามแผน ${bt(plan[i])}`:f.name}</div>
-<div class="ix-fw">${flowSvg(f,{id:'day',W:wide?470:318,H:wide?230:190,full:1,sel:i,attr:`data-a="none" id="ix-scrub" tabindex="0" role="slider" aria-label="ยอดเงินรายวัน ลากนิ้วหรือกดลูกศรซ้ายขวาเพื่อดูแต่ละวัน" aria-valuemin="0" aria-valuemax="${f.b-f.a}" aria-valuenow="${i-f.a}" aria-valuetext="${lab} คงเหลือ ${bt(f.line[i])} ${(flowMap(f)[i]||[]).length} รายการ"`})}</div>
+<div class="ix-fw">${flowSvg(f,{id:'day',W:wide?470:318,H:wide?230:190,full:1,sel:i,attr:`data-a="none" id="ix-scrub" tabindex="0" role="slider" aria-label="ยอดเงินรายวัน ลากนิ้วหรือกดลูกศรซ้ายขวาเพื่อดูแต่ละวัน${keyTxt(f)}" aria-valuemin="0" aria-valuemax="${f.b-f.a}" aria-valuenow="${i-f.a}" aria-valuetext="${lab} คงเหลือ ${bt(f.line[i])} ${(flowMap(f)[i]||[]).length} รายการ"`})}</div>
 <div class="ix-dayp ix-dt" data-k="dayp">${dayHtml(f,i,{bare:1})}</div>
 <div class="ix-leg"><span><i style="width:16px;height:3px;border-radius:2px;background:#0B62D6"></i>${f.name}</span>${two?`<span><i style="width:16px;border-top:2px dashed ${COL.plan}"></i>ตามแผน</span>`:''}${f.floorV>0?`<span><i style="width:16px;border-top:2px dashed #5E5E68"></i>เงินสำรอง ${b0(f.floorV)}</span>`:''}<span><i style="width:9px;height:9px;border-radius:5px;background:var(--ix-ok)"></i>วันเงินเข้า</span><span><i style="width:8px;height:8px;border-radius:5px;border:1.500px solid #0B62D6"></i>วันที่มีรายจ่าย</span></div>
 <div style="margin-top:12px;border-top:1px solid var(--ix-line)">${viewSw(l)}</div></section>`;
@@ -10801,31 +10803,63 @@ function curve(p){
 }
 const flowPlan=f=>f._pl||(f._pl=f.withBud?f.bal.map((v,j)=>v-f.wkAt[j]):f.bal);
 const flowMap=f=>{if(!f._dm){f._dm={};flowDays(f).forEach(d=>{f._dm[d.s-f.s0]=d.l;});}return f._dm;};
+/* ── วันสำคัญของงวด ── เงินเดือนเข้า · ตัดรอบบัตร · จ่ายบัตร
+   วันที่ตั้งไว้เกินสิ้นเดือน = วันสิ้นเดือน (กติกาเดียวกับ ccDueOf) · ยังไม่ตั้งวันของบัตร = ไม่มีเส้นของบัตร */
+const KDAY={pay:['เงินเดือนเข้า','#1B7F37'],cut:['ตัดรอบบัตร','#4B3FA8'],due:['จ่ายบัตร','#B0336B'],now:['วันนี้','#8A8A94']};
+function flowKeys(f){
+  if(f._kd)return f._kd;
+  const r=[],add=(k,s)=>{const i=s-f.s0;if(i>=f.a&&i<=f.b)r.push({k,i});};
+  add('pay',f.sSal!=null?f.sSal:f.sPay);
+  if(ccOn()){
+    let[y,m]=f.dt(f.a).split('-').map(Number);const z=f.dt(f.b).slice(0,7);
+    for(let q;(q=`${y}-${p2(m)}`)<=z;){const L=new Date(y,m,0).getDate(),at=v=>dSer(`${q}-${p2(Math.min(+v,L))}`);add('cut',at(_cfg.ccCut));add('due',at(_cfg.ccDue));m++;if(m>12){m=1;y++;}}
+  }
+  return f._kd=r.sort((a,b)=>a.i-b.i);
+}
+const keyTxt=f=>flowKeys(f).map(k=>` ${KDAY[k.k][0]} ${dS(f.dt(k.i))}`).join('');
+let _mcx=null;
+const txW=s=>{if(!_mcx){_mcx=document.createElement('canvas').getContext('2d');_mcx.font='600 11px '+getComputedStyle(document.documentElement).getPropertyValue('--ix-font');}return _mcx.measureText(s).width;};
+/* จัดป้ายเหนือกราฟเป็นธงติดเส้น: ป้ายไม่ทับกัน และไม่มีเส้นไหนลากผ่านป้ายของเส้นอื่น · row 0 = แถวล่างสุด */
+function keyLay(f,X,W,now){
+  const g={};flowKeys(f).concat(now!=null?[{k:'now',i:now}]:[]).forEach(k=>{(g[k.i]=g[k.i]||[]).push(k.k);});
+  const a=Object.keys(g).map(Number).sort((p,q)=>p-q).map(i=>{const c=g[i],t=c.map(k=>KDAY[k][0]).join(' · ')+(c.length===1&&c[0]==='now'?'':' '+ +f.dt(i).slice(8));return{i,x:X(i),c,t,w:txW(t)+10,row:0,l:false};});
+  const sp=m=>m.l?[m.x-m.w,m.x]:[m.x,m.x+m.w],has=(m,x)=>{const s=sp(m);return x>=s[0]&&x<=s[1];};
+  for(let i=a.length-1;i>=0;i--){const m=a[i];m.l=m.x+m.w>W||(m.x-m.w>=0&&a.some((q,j)=>j>i&&q.l&&has(m,q.x)&&has(q,m.x)));}
+  for(let n=0;n<a.length;n++)a.forEach((p,i)=>a.forEach((q,j)=>{if(j<=i)return;const s=sp(p),u=sp(q);if(s[0]>u[1]||u[0]>s[1])return;if(has(p,q.x)||!has(q,p.x))p.row=Math.max(p.row,q.row+1);else q.row=Math.max(q.row,p.row+1);}));
+  return a;
+}
 const FX={};
 /* o: id · W,H ขนาดพื้นที่วาด · full = มีเส้นตาราง แกน และเส้นแผน · sel = วันที่เลือกอยู่ */
 function flowSvg(f,o){
-  const W=o.W,H=o.H,gut=o.full?38:6,x0=o.full?4:6,PW=W-x0-gut,n=f.b-f.a,plan=flowPlan(f),two=o.full&&!!f.act;
+  const W=o.W,H0=o.H,gut=o.full?38:6,x0=o.full?4:6,PW=W-x0-gut,n=f.b-f.a,plan=flowPlan(f),two=o.full&&!!f.act;
   let mx=Math.max(f.floorV,1),mn=0;for(let j=f.a;j<=f.b;j++){mx=Math.max(mx,f.line[j],two?plan[j]:0);mn=Math.min(mn,f.line[j],two?plan[j]:0);}
   const st=niceStep(Math.max(mx-mn,1)/3.4),top=mx+(mx-mn)*.08,bot=mn<0?mn-(mx-mn)*.06:0;
-  const X=j=>+(x0+(j-f.a)/n*PW).toFixed(1),Y=v=>+(10+(top-v)/(top-bot)*(H-10)).toFixed(1);
+  const X=j=>+(x0+(j-f.a)/n*PW).toFixed(1),tS=dSer(dtToday())-f.s0;
+  /* ป้ายวันสำคัญอยู่เหนือพื้นที่วาด (สูง hd) เส้นกราฟจึงสูงเท่าเดิมและไม่ถูกป้ายบัง */
+  const kl=keyLay(f,X,W,o.full&&tS>=f.a&&tS<=f.b?tS:null),hd=(Math.max(...kl.map(m=>m.row),-1)+1)*16,H=H0+hd,Y=v=>+(hd+10+(top-v)/(top-bot)*(H0-10)).toFixed(1);
   const pts=a=>{const r=[];for(let j=f.a;j<=f.b;j++)r.push([X(j),Y(a[j])]);return r;};
-  const c=curve(pts(f.line)),dm=flowMap(f),tS=dSer(dtToday())-f.s0,gid='ixg-'+o.id;
+  const c=curve(pts(f.line)),dm=flowMap(f),gid='ixg-'+o.id;
   let g='';
   if(o.full){
     for(let v=Math.ceil(bot/st)*st;v<=top;v+=st){const z=Math.abs(v)<st/100,y=Y(v);g+=`<line x1="0" x2="${W-gut+4}" y1="${y}" y2="${y}" stroke="${z?'#C9C9D1':'#EDEDF2'}"></line><text x="${W}" y="${y+4}" text-anchor="end">${z?'0':kfmt(v)}</text>`;}
     /* แกนวัน: นับจากวันเงินเดือนออก ทีละสัปดาห์ */
     const p0=Math.max(f.a,Math.min(f.b,f.sPay-f.s0));
     for(let j=p0;j<=f.b;j+=7)g+=`<text x="${Math.max(16,X(j))}" y="${H+18}" text-anchor="middle">${j===p0||serDt(f.s0+j).slice(5,7)!==serDt(f.s0+j-7).slice(5,7)?dS(f.dt(j)):+f.dt(j).slice(8)}</text>`;
-    if(tS>=f.a&&tS<=f.b)g+=`<line x1="${X(tS)}" x2="${X(tS)}" y1="4" y2="${H}" stroke="#A9A9B3" stroke-dasharray="1.500 4" stroke-linecap="round" stroke-width="1.500"></line>`;
   }
+  /* เส้นประแนวตั้ง · ตรงกันหลายอย่างในวันเดียว = สลับสีในเส้นเดียว */
+  const keys=kl.map(m=>{
+    const y=hd-m.row*16-4,c=m.c.filter(k=>k!=='now'),P=7*c.length;
+    const ln=c.length?c.map((k,j)=>`<line x1="${m.x}" x2="${m.x}" y1="${y-10}" y2="${H}" stroke="${KDAY[k][1]}" stroke-width="1.500" stroke-dasharray="4 ${P-4}" stroke-dashoffset="${-7*j}"></line>`).join(''):`<line x1="${m.x}" x2="${m.x}" y1="${y-9}" y2="${H}" stroke="#A9A9B3" stroke-dasharray="1.500 4" stroke-linecap="round" stroke-width="1.500"></line>`;
+    return`<g class="kd">${ln}<text class="${c.length?'':'n'}" x="${m.l?m.x-5:m.x+5}" y="${y}"${m.l?' text-anchor="end"':''}>${m.t}</text></g>`;
+  }).join('');
   const fl=f.floorV>0?`<line x1="0" x2="${W-gut+4}" y1="${Y(f.floorV)}" y2="${Y(f.floorV)}" stroke="#5E5E68" stroke-width="1.400" stroke-dasharray="6 4"></line>`:o.full?'':`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#C9C9D1"></line>`;
   /* จุดบนเส้น = วันที่มีรายการ (เขียว = มีเงินเข้า) บอกว่าควรชี้ตรงไหน */
   let dots='';
   Object.keys(dm).map(Number).filter(j=>j>=f.a&&j<=f.b).forEach(j=>{const inc=dm[j].some(e=>e.dir==='in'&&!e.sl);dots+=`<circle cx="${X(j)}" cy="${Y(f.line[j])}" r="${inc?4:2.8}" fill="${inc?'#1B7F37':'#fff'}" stroke="${inc?'#fff':'#0B62D6'}" stroke-width="${inc?1.8:1.500}"></circle>`;});
-  const mark=(k,j)=>`<g class="${k}"${k==='hv'?' data-keep':''}><g class="mk" style="transform:translate(${X(j)}px,0px)"><line x1="0" x2="0" y1="2" y2="${H}" stroke="#1C1C1E" stroke-opacity=".45"></line></g>${two?`<g class="mk" style="transform:translate(${X(j)}px,${Y(plan[j])}px)"><circle r="4" fill="${COL.plan}" stroke="#fff" stroke-width="2"></circle></g>`:''}<g class="mk" style="transform:translate(${X(j)}px,${Y(f.line[j])}px)"><circle r="6" fill="#0B62D6" stroke="#fff" stroke-width="2.500"></circle></g></g>`;
+  const mark=(k,j)=>`<g class="${k}"${k==='hv'?' data-keep':''}><g class="mk" style="transform:translate(${X(j)}px,0px)"><line x1="0" x2="0" y1="${hd+2}" y2="${H}" stroke="#1C1C1E" stroke-opacity=".45"></line></g>${two?`<g class="mk" style="transform:translate(${X(j)}px,${Y(plan[j])}px)"><circle r="4" fill="${COL.plan}" stroke="#fff" stroke-width="2"></circle></g>`:''}<g class="mk" style="transform:translate(${X(j)}px,${Y(f.line[j])}px)"><circle r="6" fill="#0B62D6" stroke="#fff" stroke-width="2.500"></circle></g></g>`;
   FX[o.id]={f,X,Y,W,x0,PW,n,two,plan};
   return`<svg class="ix-svg${o.full?' ix-scrub':''}" data-fx="${o.id}" ${o.attr} viewBox="0 0 ${W} ${H+(o.full?24:4)}" width="100%"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B62D6" stop-opacity=".26"></stop><stop offset="1" stop-color="#0B62D6" stop-opacity=".02"></stop></linearGradient></defs>
-${g}<path d="${c}V${Y(0)}H${X(f.a)}Z" fill="url(#${gid})"></path>${fl}${two?`<path d="${curve(pts(plan))}" fill="none" stroke="${COL.plan}" stroke-width="1.800" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"></path>`:''}<path d="${c}" fill="none" stroke="#0B62D6" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round"></path>${dots}${o.sel!=null?mark('sel',o.sel):''}${mark('hv',o.sel!=null?o.sel:f.b)}</svg>`;
+${g}<path d="${c}V${Y(0)}H${X(f.a)}Z" fill="url(#${gid})"></path>${fl}${keys}${two?`<path d="${curve(pts(plan))}" fill="none" stroke="${COL.plan}" stroke-width="1.800" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"></path>`:''}<path d="${c}" fill="none" stroke="#0B62D6" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round"></path>${dots}${o.sel!=null?mark('sel',o.sel):''}${mark('hv',o.sel!=null?o.sel:f.b)}</svg>`;
 }
 
 /* ── รายละเอียดของวันที่ i ── ยอดเมื่อวาน + ทุกบรรทัดในกล่อง = ยอดคงเหลือของวันนั้นเสมอ */
@@ -10839,8 +10873,8 @@ const evName=x=>x.n||noEmo(x.e.n).replace(/^↪︎?\s*/,'').replace(/ \(บั�
 function dayHtml(f,i,o){
   const d=dayInfo(f,i),s=f.s0+i,sg=(v,p)=>(p?'+':'−')+'฿'+f2(v),R=(n,v,c)=>`<div class="r${c?' '+c:''}"><span>${n}</span><span>${v}</span></div>`;
   const ck=x=>x.e&&!x.e.cin&&x.e.kind!=='base'&&x.e.kind!=='ot',nmX=x=>`${ck(x)&&x.e.dn?'<u>✓</u> ':''}${esc(evName(x))}${x.sub?` <small>${x.sub}</small>`:x.dir==='out'&&x.e&&!STATK[x.e.kind]?` <small>${x.e.kind==='acct'?'จากเงินในบัญชี':PM_N[x.e.pm]||''}</small>`:''}`;
-  const tag=s===f.sPay?'เงินเดือนออก':s===dSer(dtToday())?'วันนี้':'';
-  let h=o&&o.bare?'':`<div class="h"><span>${DWL(d.dt)} ${dL(d.dt)}</span>${tag?`<i>${tag}</i>`:''}</div>`;
+  const kd=flowKeys(f).filter(k=>k.i===i),tag=kd.map(k=>`<i style="background:${KDAY[k.k][1]}1c;color:${KDAY[k.k][1]}">${KDAY[k.k][0]}</i>`).join('')+(s===dSer(dtToday())?'<i>วันนี้</i>':'');
+  let h=o&&o.bare?'':`<div class="h"><span>${DWL(d.dt)} ${dL(d.dt)}</span>${tag}</div>`;
   const stat=d.out.filter(x=>x.sl||(x.e&&STATK[x.e.kind])),slI=d.inn.filter(x=>x.sl),inc=d.inn.filter(x=>!x.sl),rest=d.out.filter(x=>!stat.includes(x));
   const S1=a=>a.reduce((t,x)=>t+x.v,0),take=inc.length&&(stat.length||slI.length);
   inc.forEach(x=>{h+=R(nmX(x),`<span class="ix-ok">${sg(x.v,1)}</span>`);});
@@ -10856,6 +10890,7 @@ function dayHtml(f,i,o){
   const owe=d.out.filter(x=>ck(x)&&!x.e.dn),own=d.out.filter(ck);
   if(d.l.length>1||(d.l.length&&d.bud>0.004))h+=R('สุทธิวันนี้',(d.net<0?'−':'+')+'฿'+f2(d.net),'t');
   if(own.length)h+=owe.length?`<p class="ix-warn">ยังไม่จ่าย ${owe.length} จาก ${own.length} รายการ ${bt(S1(owe))}</p>`:'<p class="ix-ok">จ่ายครบแล้ว</p>';
+  if(kd.some(k=>k.k==='cut'))h+=`<p>รูดบัตรถึงวันที่ ${+d.dt.slice(8)} จ่าย ${dS(ccDueOf(d.dt))}<br>รูดหลังจากนั้น จ่าย ${dS(ccDueOf(serDt(s+1)))}</p>`;
   if(!(o&&o.bare)){
     h+=R('คงเหลือ',`<span class="${d.bal<-0.004?'ix-red':''}">${bt(d.bal)}</span>`,'t b');
     if(f.act&&Math.abs(d.plan-d.bal)>=0.005)h+=R('ตามแผน',bt(d.plan),'s');
@@ -11028,6 +11063,7 @@ HV.sw=k=>{
   if(k==='k')return hH('หักงบวันหยุด',budOn('k')?'เปิดอยู่':'ปิดอยู่')+hR(`${b0(wk)} × ${a} วัน`,bt(wk*a))+hP('หักจากเส้นกราฟทุกวันเสาร์และอาทิตย์ ตั้งแต่วันเงินเดือนออก')+swTail;
   if(k==='d')return hH('หักงบวันธรรมดา',budOn('d')?'เปิดอยู่':'ปิดอยู่')+hR(`${b0(wd)} × ${b} วัน`,bt(wd*b))+hP('หักจากเส้นกราฟทุกวันจันทร์ถึงศุกร์ ตั้งแต่วันเงินเดือนออก')+swTail;
   if(k==='ob')return hH('รวมยอดยกมาต้นงวด',_obOff!=='1'?'เปิดอยู่':'ปิดอยู่')+hR('ยอดยกมา',bt(l.op.v))+hP('เปิด: กราฟเริ่มจากเงินที่มีในบัญชีจริง<br>ปิด: เริ่มที่ 0 เห็นเฉพาะเงินเข้าออกของงวดนี้')+swTail;
+  if(k==='cc')return hH('วันตัดรอบและวันจ่ายบัตร')+hP('ตั้งวันของบัตรก่อน แล้วกราฟจะมีเส้นบอกวันตัดรอบกับวันจ่าย และย้ายยอดที่รูดบัตรไปลงวันที่เงินออกจริง')+hGo('คลิกเพื่อตั้งวัน');
   return k==='open'?hH('ยอดยกมาต้นงวด')+hP('ใส่เงินที่มีในบัญชีก่อนเงินเดือนงวดนี้เข้า กราฟจะเริ่มจากยอดนั้น')+hGo('คลิกเพื่อใส่ยอด'):hH('งบใช้จ่าย')+hP('ตั้งงบต่อวันก่อน แล้วกราฟจะหักให้ทุกวันตามงบ')+hGo('คลิกเพื่อตั้งงบ');
 };
 
@@ -11307,7 +11343,7 @@ function rFlow(m){
   const f=m.f;if(!f)return`<section class="ix-card pad">ยังไม่มีรายการที่ระบุวันที่ จึงยังวาดกราฟรายวันไม่ได้</section>`;
   const W=rCW(),pl=flowPlan(f),two=!!f.act,i=f.b,out=f.undated.concat(f.offRange);
   return`<section class="ix-card pad" data-k="rfc"><div class="ix-lbl">เงินคงเหลือสิ้นงวด ${dS(f.dt(i))}</div><div class="ix-big${f.line[i]<-0.004?' ix-red':''}">${bt(f.line[i])}</div><div class="ix-s14">${f.full}${two?` · ตามแผน ${bt(pl[i])}`:''}</div>${out.length?`<div class="ix-s14 ix-warn">กราฟยังไม่รวม ${out.length} รายการที่ไม่มีวันที่หรือวันที่อยู่นอกงวด</div>`:''}
-<div class="ix-fw">${flowSvg(f,{id:_rp.p?'rpp':'rp',W,H:rCH(240,190),full:1,attr:`role="img" aria-label="กราฟเงินคงเหลือรายวัน ต่ำสุด ${bt(f.line[f.lo])} วันที่ ${dS(f.dt(f.lo))}"`})}</div>
+<div class="ix-fw">${flowSvg(f,{id:_rp.p?'rpp':'rp',W,H:rCH(240,190),full:1,attr:`role="img" aria-label="กราฟเงินคงเหลือรายวัน ต่ำสุด ${bt(f.line[f.lo])} วันที่ ${dS(f.dt(f.lo))}${keyTxt(f)}"`})}</div>
 ${rLeg([[f.name,'line','#0B62D6'],two&&['ตามแผน','dash',COL.plan],f.floorV>0&&['เงินสำรอง '+b0(f.floorV),'dash','#5E5E68']])}${_rp.p?'':`<div class="rp-sw">${viewSw(m.l||{ym:m.ym,op:m.cl.o,wk:m.L.wkd,ro:1})}</div>`}</section>${rDays(m)}`;
 }
 
