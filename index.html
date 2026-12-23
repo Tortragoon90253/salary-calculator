@@ -907,7 +907,7 @@ input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;pad
 /* ══════════════════════════════════════════════════════════════════
    หน้าจอแบบ iOS — ครอบบนระบบคำนวณเดิม
    ฟอร์มเดิมทั้งก้อนอยู่ใน #legacy: ยังเป็นแหล่งข้อมูลจริง (ช่องกรอก · สูตร · บันทึก · ซิงค์)
-   แค่ไม่แสดงบนจอ · เปิดดูได้ที่ "รายงานฉบับเต็ม" (body.ix-rp) และเป็นหน้าที่ใช้พิมพ์ PDF
+   แค่ไม่แสดงบนจอ · รายงานฉบับเต็มและหน้าพิมพ์วาดใหม่จากตัวเลขชุดเดียวกัน (11-report)
    ห้ามใช้ display:none กับ #legacy — กราฟต้องมีขนาดจริงตอนวาด
    ══════════════════════════════════════════════════════════════════ */
 :root{--ix-bg:#F2F2F7;--ix-ink:#1C1C1E;--ix-sub:#5E5E68;--ix-tint:#0B62D6;--ix-line:#E6E6EC;--ix-ok:#1B7F37;--ix-warn:#B4480A;--ix-red:#C9182B;
@@ -1421,7 +1421,6 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   .ix-sheet,.ix-sheet.full{top:auto;bottom:auto;left:0;right:0;border-radius:32px;margin:0 auto;top:50%;transform:translateY(-50%);max-height:calc(100vh - 60px)}
   .ix-as{bottom:auto;top:50%;transform:translateY(-50%)}
   @keyframes ixUp{from{opacity:0}}
-  body.ix-rp #legacy{margin-left:252px!important}
   .ix-ysum{grid-template-columns:repeat(4,minmax(0,1fr))}
   .ix-mhd,#ios .ix-mrow{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) 18px;gap:0 16px}
   .ix-mhd{padding:0 32px 0 36px}.ix-mhd .w{display:block}.ix-mhd span+span{text-align:right}
@@ -1471,22 +1470,134 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 /* ลดการเคลื่อนไหวตามที่ตั้งไว้ในเครื่อง */
 @media (prefers-reduced-motion:reduce){#ios *,#ios *::before,#ios *::after,#ix-sheets *,#ix-sheets *::before,#ix-sheets *::after,#ix-toast,#ix-tipbox{animation:none!important;transition:none!important}#ios [data-press],#ix-sheets [data-press],#ios [data-press]>*{transform:none!important}}
 
-/* ── รายงานฉบับเต็ม (หน้าสรุปเดิม) ── */
 @media screen{
-body.ix-rp #ix-view{padding-bottom:0}
-body.ix-rp #ios{min-height:0}
-body.ix-rp #legacy{position:static;width:auto;height:auto;overflow:visible;visibility:visible;pointer-events:auto;z-index:auto;max-width:1240px;margin:0 auto;padding-bottom:40px}
-body.ix-rp #mv>*{display:none!important}
-body.ix-rp #mv>#res{display:block!important;margin-top:0}
-body.ix-rp #legacy .wrap{padding:8px 12px;max-width:none}
-body.ix-rp #legacy .sumhdr,body.ix-rp #legacy .pdfbtn,body.ix-rp #legacy .prbtn{display:none!important}
-body.ix-rp #legacy .card,body.ix-rp #legacy .cbx{border-radius:24px;box-shadow:none;border:0;background:#fff;overflow:hidden}
-body.ix-rp #legacy .card .ch{background:#fff!important;color:var(--ix-ink)!important;font-size:18px;line-height:26px;font-weight:700;padding:16px 18px 6px;border:0}
-body.ix-rp #legacy .card .ch .ch-sub{color:var(--ix-sub);font-weight:400;font-size:13px;line-height:18px}
-body.ix-rp #legacy .cbx .cbx{padding-left:0;padding-right:0}
-body.ix-rp #legacy button{min-height:36px}
 .ix-em{display:none}
 }
+
+/* ══════════ รายงานฉบับเต็ม ══════════ ใช้ทั้งบนจอ (#ios) และบนกระดาษ (#ix-print) */
+#ix-print{display:none}
+.ix-wrap[data-k=report]{max-width:1240px}
+.rp h1,.rp h2,.rp p,.rp table{margin:0}
+.rp b,.rp th{font-weight:600}
+.rp-s+.rp-s{margin-top:8px}
+.rp-s>.ix-sect{margin-top:28px}.rp-s:first-child>.ix-sect{margin-top:14px}
+.rp-s>:is(.ix-card,.rp-2,.rp-g,.rp-col,.ix-note)+:is(.ix-card,.rp-2,.rp-g,.rp-col){margin-top:10px}
+.rp-2>:is(.ix-card,div)+:is(.ix-card,div),.rp-2>div>.ix-card+.ix-card{margin-top:10px}
+.rp .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px;vertical-align:-1px}
+.rp-h3{margin:22px 20px 8px;font-size:17px;line-height:24px;font-weight:700}
+.rp .ix-big.s{font-size:28px;line-height:36px;letter-spacing:-.6px}
+.rp-end{margin:26px 16px 0}.rp-end .ix-cta{gap:8px}
+.rp-col{margin:0 16px}.rp-col>.ix-card{margin-left:0;margin-right:0}
+/* แถบหัวข้อและแถวชิปเลือก */
+.rp-nav{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:9;padding:2px 0 10px;background:linear-gradient(to bottom,var(--ix-bg) 82%,rgba(242,242,247,0))}
+.rp-chips{display:flex;gap:6px;padding:0 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.rp-chips::-webkit-scrollbar{display:none}
+#ios .rp-chips button{flex:none;height:40px;padding:0 14px;border-radius:20px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+#ios .rp-chips button[aria-pressed=true]{color:#fff}
+.rp-chips button::before{content:"";position:absolute;inset:0;border-radius:20px;background:#fff}
+.rp-chips button>span{position:relative;z-index:2}
+.rp-chips>.ix-thumb{border-radius:20px;background:var(--ix-ink)}
+.rp-chw{margin-bottom:10px}.rp-chw.rp-sg{margin:0 16px 10px}
+/* กล่องเปิดหัวเรื่อง: ตัวเลขใหญ่ + เงินไปไหน */
+.rp-hero{padding:20px 20px 12px}
+.rp-hero .ix-stack{margin:12px 0 4px}
+.rp-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:16px 0 18px}
+.rp-st span,.rp-st b{display:block}.rp-st b{font-size:18px;line-height:25px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.rp-pt{display:flex;align-items:center;gap:12px;padding:9px 0}
+.rp-pt+.rp-pt{border-top:1px solid var(--ix-line)}
+.rp-pt>i{flex:none;width:10px;height:10px;border-radius:5px}
+.rp-pt .n{flex:1 1 0;min-width:0}.rp-pt .n small{display:block;font-size:13px;line-height:18px;color:var(--ix-sub)}
+.rp-pt .p{font-size:13px;color:var(--ix-sub)}
+.rp-pt .v{text-align:right;white-space:nowrap}.rp-pt .p,.rp-pt .v{font-variant-numeric:tabular-nums}
+.rp-pt.b .n,.rp-pt.b .v{font-weight:700}
+/* ตัวชี้วัด */
+.rp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px}
+.rp-k{background:#fff;border-radius:22px;padding:14px 16px;min-width:0}
+.rp-k .t{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.rp-k .t>i{flex:none;padding:1px 8px;border-radius:10px;font-style:normal;font-size:12px;line-height:18px;background:#E2F2E6;color:#14602B}
+.rp-k .t>i.warn{background:#FDF1D8;color:#7A4A00}.rp-k .t>i.bad{background:#FCE6E8;color:#A81224}
+.rp-k>b{display:block;margin:4px 0 2px;font-size:21px;line-height:28px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rp-k>.ix-s13{display:block}
+/* ตาราง */
+.rp-tw{overflow-x:auto;overscroll-behavior-x:contain}
+.rp-t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.rp-t :is(th,td){padding:8px 10px;text-align:right;white-space:nowrap;border:0;background:#fff;color:var(--ix-ink);font-weight:400;vertical-align:middle}
+.rp-t thead th{padding-top:14px;font-size:13px;font-weight:600;color:var(--ix-sub);border-bottom:1px solid var(--ix-line)}
+.rp-t th.l{position:sticky;left:0;z-index:1;text-align:left;padding-left:20px;min-width:148px;max-width:250px;white-space:normal;overflow-wrap:anywhere;font-weight:500}
+.rp-t thead th.l{font-weight:600}
+.rp-t th.l small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--ix-sub)}
+.rp-t :is(th,td):last-child{padding-right:20px}
+.rp-t tr.g th{position:sticky;left:0;padding:16px 20px 4px;text-align:left;font-size:13px;font-weight:700;color:var(--ix-sub)}
+.rp-t tr.g span{position:sticky;left:20px;display:inline-flex;align-items:center}.rp-t tr.g i{width:10px;height:10px;border-radius:5px;margin-right:8px}
+.rp-t tr.b>*{font-weight:700;background:#F4F7FC}
+.rp-t td.t,.rp-t thead th.t{font-weight:700;color:var(--ix-ink)}
+.rp-t td.z{color:#8A8A94}
+.rp-t tbody tr:last-child>*{border-bottom:1px solid var(--ix-line)}.rp-t tbody:last-child tr:last-child>*{border-bottom:0}
+.rp-t tbody:last-child tr:not(.b):last-child>*{padding-bottom:14px}
+/* สัดส่วนพร้อมแถบ */
+.rp-sh{padding:9px 0}.rp-sh+.rp-sh{border-top:1px solid var(--ix-line)}
+.rp-sh>div:first-child{display:flex;align-items:baseline;gap:12px}
+.rp-sh .n{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.rp-sh .n i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px;vertical-align:-1px}
+.rp-sh .v{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.rp-sh small{font-size:13px;font-weight:400;color:var(--ix-sub)}
+.rp-sh .v small{display:inline-block;min-width:44px;text-align:right}.rp-sh .v small.w{min-width:0}
+.rp-sh .b{height:6px;margin-top:7px;border-radius:3px;background:#EFEFF4;overflow:hidden}.rp-sh .b u{display:block;height:6px;min-width:3px;border-radius:3px}
+.rp .ix-line.b{border-top:1px solid var(--ix-line)}
+/* กราฟ */
+.rp-c{display:block}
+.rp-c text.bl{font-size:11px;font-weight:600;fill:var(--ix-ink);paint-order:stroke;stroke:#fff;stroke-width:3.500px;stroke-linejoin:round}
+.rp-c>:not(.rp-hz){pointer-events:none}   /* แถบรับเมาส์อยู่หลังแท่ง ชี้ตรงแท่งก็ต้องติด */
+.rp-hz{fill:#1C1C1E;fill-opacity:0;transition:fill-opacity .15s ease}
+@media(hover:hover) and (pointer:fine){.rp-hz:hover{fill-opacity:.055}}
+.rp-ctl{display:flex;flex-direction:column;gap:10px;margin-top:12px}.rp-ctl .ix-key{margin:0}
+#ios .rp-key button{background:var(--ix-bg)}#ios .rp-key button[aria-pressed=false]{color:var(--ix-sub)}#ios .rp-key button[aria-pressed=false] i{background:#C4C4CD}
+.rp-sw{margin-top:12px;border-top:1px solid var(--ix-line);margin-bottom:-10px}
+/* รายการรายวัน · รายการในหมวด */
+.rp-days{padding:4px 20px 8px}
+.rp-day{padding:12px 0 10px;break-inside:avoid;border-bottom:1px solid var(--ix-line)}.rp-day:last-child{border-bottom:0}
+.rp-day .h{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.rp-day .h b{font-weight:700}.rp-day .h>span{font-size:13px;color:var(--ix-sub)}
+.rp-day .h .r{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}.rp-day .h .r b{color:var(--ix-ink);font-weight:600}
+.rp-day .f{padding:4px 0 0 28px;font-size:13px;line-height:18px}
+:is(.rp-day .e,.rp-it){display:flex;align-items:flex-start;gap:10px;padding:5px 0}
+:is(.rp-day .e,.rp-it)>i{flex:none;width:18px;height:18px;margin-top:2px;border-radius:9px;border:1.5px solid #A9A9B3;display:flex;align-items:center;justify-content:center;color:#fff}
+:is(.rp-day .e,.rp-it)>i.d{background:var(--ix-ok);border-color:var(--ix-ok)}:is(.rp-day .e,.rp-it)>i.x{border-color:transparent}
+:is(.rp-day .e,.rp-it) .n{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+:is(.rp-day .e,.rp-it) small{display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--ix-sub)}
+:is(.rp-day .e,.rp-it) .v{text-align:right;white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+.rp-grp>div:last-child{padding:4px 20px 8px 17px}
+.rp-it{padding:9px 0}.rp-it+.rp-it{border-top:1px solid var(--ix-line)}.rp-it>i.x{display:none}
+.rp-net{padding:4px 20px}.rp-net:has(>.b:last-child){padding-bottom:0}.rp-net .ix-line.b{border-top:0}
+.rp-eq{padding:6px 0 0}.rp-eq .ix-line{padding:9px 20px}.rp-eq .ix-line+.ix-line{border-top:0}.rp .rp-eq .ix-line.b,.rp .rp-net .ix-line.b{border-top:0}
+.rp-net .ix-line.hl{margin:0 -20px;padding-left:20px;padding-right:20px}
+.rp-eq .ix-line .ix-s13{font-weight:400}
+.rp-nl{padding:6px 20px}.rp-nl>div{display:flex;gap:16px;padding:10px 0}.rp-nl>div+div{border-top:1px solid var(--ix-line)}.rp-nl b{flex:none;width:76px}.rp-nl span{flex:1 1 0;min-width:0;color:var(--ix-sub);font-size:15px}
+.rp-tip summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 20px;list-style:none;cursor:pointer;font-weight:600;color:var(--ix-tint);border-radius:24px}
+.rp-tip summary::-webkit-details-marker{display:none}
+.rp-tip summary svg{transition:transform .3s ease}.rp-tip details[open] summary svg{transform:rotate(180deg)}
+#ios .rp-tip p{padding:0 20px 10px;font-size:15px;line-height:22px;color:var(--ix-sub);text-wrap:pretty}#ios .rp-tip p:last-child{padding-bottom:18px}
+.rp-tax>.ix-cols>div>.ix-card:first-child{margin-top:0}.rp-tax>.ix-cols>div>.ix-sect:first-child{margin-top:26px}
+.rp-s .ix-prog{margin:2px 0 6px}
+@media screen and (max-width:374px){.rp-k{padding:12px}.rp-k>b{font-size:19px}.rp-k .t{flex-direction:column;gap:2px}.rp-t th.l{min-width:128px;padding-left:16px}}
+@media screen and (min-width:900px){
+  .rp-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px;align-items:stretch}
+  .rp-2>:is(.ix-card,div)+:is(.ix-card,div){margin-top:0}
+  .rp-2>.ix-card:nth-child(1),.rp-2>div:nth-child(1)>.ix-card,.rp-tax>.ix-cols>div:nth-child(1)>.ix-card{margin-right:4px}.rp-2>.ix-card:nth-child(2),.rp-2>div:nth-child(2)>.ix-card,.rp-tax>.ix-cols>div:nth-child(2)>.ix-card{margin-left:4px}
+  .rp-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rp-g:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}.rp-g:has(>:nth-child(6):last-child),.rp-g:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rp-tax>.ix-cols>div>.ix-sect:first-child{margin-top:-36px}   /* ให้หัวข้อฝั่งขวาตรงระดับกับหัวข้อฝั่งซ้าย */
+  .rp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 44px;padding:24px 26px 16px}
+  .rp-hero .ix-big{font-size:46px;line-height:56px;letter-spacing:-1.4px}
+  .rp-st{gap:18px 20px;margin:26px 0 12px}.rp-st b{font-size:20px;line-height:28px}
+  .rp-t{font-size:13px}.rp-t :is(th,td){padding:7px 6px}.rp-t th.l{min-width:140px}
+  .rp-days>div{columns:2;column-gap:44px}.rp-days>div>.rp-day{break-inside:avoid}
+  .rp-eq{columns:2;column-gap:0}.rp-eq .ix-line{break-inside:avoid}.rp-eq .ix-line>span:last-child{padding-right:6px}
+  .rp-col{columns:2;column-gap:12px}.rp-col>.ix-card{break-inside:avoid;margin-bottom:10px}
+  .rp-ctl{flex-direction:row;align-items:center;gap:16px}.rp-ctl .ix-seg{flex:none;width:200px}
+  .rp-chw.rp-sg{max-width:300px}
+  .rp-end{max-width:360px;margin-left:auto;margin-right:auto}
+  .rp-chips{flex-wrap:wrap}
+}
+@media screen and (max-width:899px){.rp-col>.ix-card+.ix-card{margin-top:10px}.rp-g>:last-child:nth-child(odd){grid-column:1/-1}}
+@media screen and (orientation:landscape) and (max-height:500px){.rp-nav{position:static}}
 
 /* จอแคบ */
 @media screen and (max-width:374px){.ix-bar{gap:2px}#ios .ix-bar .ix-circ.plain{width:40px}.ix-big{font-size:32px;line-height:40px}}
@@ -1560,10 +1671,59 @@ body.ix-float #ix-veil{display:block}
 #calc-panel{left:auto!important;right:30px!important;width:360px!important}
 }
 @media (prefers-reduced-motion:reduce){.modal-box,#calc-panel,.modal-box button,#calc-panel button{animation:none!important;transition:none!important}}
-/* ── พิมพ์ ── */
+/* ── พิมพ์ ── รายงานทั้งปีเป็น A4 แนวนอน รายเดือนเป็นแนวตั้ง (กฎ @page อยู่กับสไตล์เดิม)
+   #ix-print ว่าง = เบราว์เซอร์เก่ามากที่ไม่บอกก่อนพิมพ์ → ใช้หน้าสรุปเดิมแทน */
 @media print{
 #ios,#ix-sheets,#ix-toast,#ix-veil,#ix-tipbox{display:none!important}
 body{overflow:visible!important}
+#ix-print:not(:empty){display:block}
+#ix-print:not(:empty)~*{display:none!important}
+#ix-print,#ix-print *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#ix-print{font-family:var(--ix-font);color:var(--ix-ink);font-size:11.500px;line-height:16px;background:#fff}
+#ix-print>header{display:flex;align-items:baseline;justify-content:space-between;background:none;color:inherit;padding:0 2px 4px;border-bottom:2px solid var(--ix-ink)}
+#ix-print>header{display:flex!important}
+#ix-print h1{font-size:21px;line-height:30px;font-weight:700}#ix-print header span{font-size:11px;color:var(--ix-sub)}
+#ix-print .ix-card,#ix-print .rp-g,#ix-print .rp-col{margin-left:0;margin-right:0}
+#ix-print .ix-card,#ix-print .rp-k{border:1px solid #DCDCE4;border-radius:12px;box-shadow:none}
+#ix-print .ix-card.pad{padding:10px 14px}
+#ix-print .ix-card.clip{overflow:visible}
+#ix-print .ix-gh{border-radius:11px 11px 0 0;padding:7px 14px 7px 12px;gap:9px}#ix-print .ix-gh>i{width:24px;height:24px;border-radius:8px}#ix-print .ix-gh>i svg{width:14px;height:14px}
+#ix-print .ix-gh h2,#ix-print .ix-gh>.v b{font-size:12.500px;line-height:17px;margin:0}#ix-print .ix-gh>.n>span,#ix-print .ix-gh>.v>span{font-size:10px;line-height:14px}
+#ix-print svg{display:block}
+#ix-print .ix-sect{padding:0 2px;margin:16px 0 6px;break-after:avoid}#ix-print .ix-sect h2{font-size:15px;line-height:21px;font-weight:700}#ix-print .ix-sect>span{font-size:11px}
+#ix-print .ix-note{margin:5px 2px 0;font-size:10px;line-height:14px;color:var(--ix-sub)}
+#ix-print .ix-lbl{font-size:12px;line-height:17px;break-after:avoid}#ix-print .ix-big{font-size:25px;line-height:32px;letter-spacing:-.6px}#ix-print .ix-big.s{font-size:19px;line-height:26px}
+#ix-print .ix-s14{font-size:11px;line-height:15px}#ix-print .ix-s13,#ix-print small{font-size:10px!important;line-height:14px!important}
+#ix-print .ix-tag{font-size:9px;line-height:13px;padding:0 5px;border-radius:6px}
+#ix-print .ix-leg{font-size:10px;line-height:14px;margin-top:6px}
+#ix-print .ix-line{padding:5px 0;gap:12px}#ix-print .rp-eq{columns:2;column-gap:0;padding-top:4px}#ix-print .rp-eq .ix-line{padding:4px 14px;break-inside:avoid}#ix-print .rp-net .ix-line.hl{margin:0;padding:5px 0;background:none}
+#ix-print .rp-s+.rp-s{margin-top:0}
+#ix-print .rp-s>:is(.ix-card,.rp-2,.rp-g,.rp-col)+:is(.ix-card,.rp-2,.rp-g,.rp-col){margin-top:7px}
+#ix-print :is(.rp-2,.rp-hero,.ix-cols){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+#ix-print .rp-2>:is(.ix-card,div)+:is(.ix-card,div){margin-top:0}#ix-print .rp-2>div>.ix-card+.ix-card,#ix-print .ix-cols>div>.ix-card+.ix-card{margin-top:7px}
+#ix-print .rp-hero{gap:0 28px;padding:12px 16px}#ix-print .rp-st{gap:7px 14px;margin:10px 0 0}#ix-print .rp-st b{font-size:14px;line-height:19px}
+#ix-print .rp-pt{padding:4px 0;gap:9px}#ix-print .rp-pt .p{font-size:10px}#ix-print .ix-stack{height:9px;margin:6px 0 2px}
+#ix-print .rp-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#ix-print .rp-g:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}#ix-print .rp-k{padding:8px 11px}
+#ix-print .rp-k .t{font-size:11px;line-height:15px}#ix-print .rp-k .t>i{font-size:9px;line-height:13px;padding:0 6px}#ix-print .rp-k>b{font-size:15px;line-height:20px;margin:2px 0 1px}
+#ix-print .rp-tw{overflow:visible}#ix-print .rp-t{font-size:10px;line-height:14px}
+#ix-print .rp-t :is(th,td){padding:3px 5px}#ix-print .rp-t th.l{position:static;min-width:0;padding-left:12px}#ix-print .rp-t :is(th,td):last-child{padding-right:12px}
+#ix-print .rp-t th.l small{display:inline;margin-left:6px}#ix-print .rp-t thead th{padding-top:7px;font-size:10px}#ix-print .rp-t tr.g th{position:static;padding:7px 12px 2px;font-size:10px;break-after:avoid}#ix-print .rp-t tr.g span{position:static}
+#ix-print .rp-t tbody:last-child tr:not(.b):last-child>*{padding-bottom:7px}
+#ix-print .rp-t tr{break-inside:avoid}#ix-print .rp-t tbody:first-of-type :is(th,td):first-child{border-radius:0}
+#ix-print .rp-t tbody:last-child tr:last-child>:first-child{border-bottom-left-radius:11px}#ix-print .rp-t tbody:last-child tr:last-child>:last-child{border-bottom-right-radius:11px}
+#ix-print .rp-t thead th:first-child{border-top-left-radius:11px}#ix-print .rp-t thead th:last-child{border-top-right-radius:11px}
+#ix-print .rp-sh{padding:4px 0}#ix-print .rp-sh .b,#ix-print .rp-sh .b u{height:4px;margin-top:3px}#ix-print .rp-sh .b u{margin:0}
+#ix-print .rp-days{padding:2px 14px 4px}#ix-print .rp-days>div{columns:2;column-gap:28px}
+#ix-print .rp-day{padding:6px 0 5px}#ix-print .rp-day .h{margin-bottom:1px}#ix-print .rp-day .h>span{font-size:10px}#ix-print .rp-day .f{padding:1px 0 0 20px;font-size:10px;line-height:14px}
+#ix-print :is(.rp-day .e,.rp-it){padding:2px 0;gap:7px}#ix-print :is(.rp-day .e,.rp-it)>i{width:13px;height:13px;margin-top:1px}#ix-print :is(.rp-day .e,.rp-it)>i svg{width:8px;height:8px}
+#ix-print .rp-it{padding:4px 0}#ix-print .rp-grp>div:last-child{padding:2px 14px 4px 12px}
+#ix-print .rp-col{columns:2;column-gap:8px}#ix-print .rp-col>.ix-card{margin-bottom:7px}
+#ix-print .rp-h3{margin:12px 2px 5px;font-size:13px;line-height:18px;break-after:avoid}
+#ix-print .rp-help{margin:7px 2px 0;font-size:10px;line-height:15px;color:var(--ix-sub);break-inside:avoid}#ix-print .rp-help b{color:var(--ix-ink)}
+#ix-print .rp-net{padding:3px 14px}#ix-print .rp-nl{padding:3px 14px}#ix-print .rp-nl>div{padding:5px 0}#ix-print .rp-nl b{width:60px}#ix-print .rp-nl span{font-size:10.500px}
+#ix-print .rp-tax .ix-card{padding:4px 14px!important}#ix-print .rp-tax .ix-card.pad{padding:10px 14px!important}#ix-print .rp-tax .ix-cols>div>.ix-sect:first-child{margin-top:-27px}
+#ix-print .rp-tax button,#ix-print .rp-chips{display:none}
+#ix-print :is(.rp-tc:not(.long),.rp-hero,.rp-k,.rp-2>.ix-card,.ix-card.pad,.rp-grp,.rp-eq,.rp-net,.rp-nl){break-inside:avoid}
 }
 
 /* กฎ Firestore ในกล่องตั้งค่าการเชื่อมต่อ */
@@ -1585,6 +1745,7 @@ body{overflow:visible!important}
 <div id="ix-sheets"></div>
 <div id="ix-tipbox" class="ix-dt" aria-hidden="true"></div>
 <div id="ix-toast"></div>
+<div id="ix-print"></div>
 <input type="file" id="fIn" accept=".csv" style="display:none" onchange="doImport(this)">
 
 <div id="legacy" inert>
@@ -9597,8 +9758,11 @@ function live(){
 }
 function flow(){
   if('f' in CTX)return CTX.f;
-  const l=live(),box=$('ix-flow'),c=l.hasBase?flowCtxFromRec(l.ym,l.rec):null;
-  let f=null;
+  const l=live();return CTX.f=mkFlow(l.hasBase?flowCtxFromRec(l.ym,l.rec):null);
+}
+/* เส้นเงินรายวันของเดือนใดก็ได้ — c จาก flowCtxFromRec() */
+function mkFlow(c){
+  const box=$('ix-flow');let f=null;
   if(c&&box){box._flow=null;try{renderFlowTimeline(c,{el:box,interactive:false});f=box._flow||null;}catch(e){console.warn('flow',e);}box.innerHTML='';}
   if(f){
     /* งบวันหยุดกับงบวันธรรมดาเปิดปิดแยกกันได้ — มุมมองของกราฟเท่านั้น ยอดในหน้าอื่นไม่เปลี่ยน */
@@ -9617,7 +9781,7 @@ function flow(){
     for(let i=f.a;i<=f.b;i++){if(f.line[i]>f.line[f.hi])f.hi=i;if(f.line[i]<f.line[f.lo])f.lo=i;}
     f.dt=i=>serDt(f.s0+i);
   }
-  return CTX.f=f;
+  return f;
 }
 const KM={a:'A',d:'D',o:'O',i:'I',p:'P',x:'X'};
 /* รายการของเดือนที่เปิดอยู่ ในรูปเดียวกันทุกกล่อง */
@@ -9698,7 +9862,7 @@ function draw(){
   drawSheet();
   const cb=$('conflictBanner'),on=!!(cb&&cb.style.display!=='none'&&cb.innerHTML);
   $('ix-warn').classList.toggle('on',on);
-  thumbs();tipSync();fitBars();
+  thumbs();tipSync();fitBars();if(top&&top.p==='report')rpAfter();
 }
 /* ── พื้นหลังของปุ่มที่เลือกอยู่ ── แผ่นเดียวที่เลื่อนไปหาปุ่มใหม่ ไม่ใช่ดับแล้วติดทีละปุ่ม
    (ปุ่มแบ่งช่อง .ix-seg ช่องเท่ากันหมด ใช้ CSS ล้วนจาก --n/--i) */
@@ -10370,7 +10534,7 @@ ${k==='left'?`<div class="ix-t6">${swRow(S.yob,'yOb',null,'รวมยอดย
   const cat=sect('เงินออกไปไหน',`<span>รวม ${b0(ct)}</span>`)+`<section class="ix-card" style="padding:14px 20px 12px" data-k="cat">${seg([['cat','หมวด'],['pay','วิธีจ่าย']],S.cat==='pay'?'pay':'cat','ycat','แบ่งตาม')}<div style="margin-top:8px">${show.map(c=>`<div class="ix-cat"><div><span>${esc(noEmo(c.label)||c.label)}</span><span class="v">${b0(c.total)} <small>${pc(c.total,ct)}</small></span></div><div class="b" style="width:${(c.total/cl[0].total*100).toFixed(1)}%"></div></div>`).join('')||'<p class="ix-s14" style="padding:12px 0">ยังไม่มีเงินออก</p>'}</div>${cl.length>6?`<button class="ix-ghost" style="height:44px" data-a="catAll">${S.catAll?'แสดงน้อยลง':`ดูครบ ${cl.length} หมวด`}</button>`:''}</section>`;
   const a=slipYearData('sal'),b=slipYearData('bon'),w=d=>Math.abs(d)<0.005?'ตรงกัน':(d<0?'ขาด ':'เกิน ')+'฿'+f2(d);
   const slip=sect('เทียบสลิปทั้งปี')+`<section class="ix-card rows"><button class="ix-row" data-a="go" data-v="slipyr"><span class="n"><span class="ix-n1 b">${a.nSlip?(Math.abs(a.diff)<0.005?'สลิปตรงกับที่คำนวณ':`ได้จริง${a.diff<0?'ขาดไป':'เกินมา'} ฿${f2(a.diff)}`):'ยังไม่ได้กรอกสลิป'}</span><span class="ix-s13" style="display:block">${a.nSlip?`ขาด ${a.nShort} เดือน เกิน ${a.nOver} เดือน ตรง ${a.nEven} เดือน`:'กรอกยอดรับสุทธิเพื่อเทียบแต่ละเดือน'}${b.nSlip?` · โบนัส${w(b.diff)}`:''}</span></span>${CHEV}</button></section>`;
-  const rp=sect('ดูละเอียด')+`<section class="ix-card rows">${row('go','report:year','รายงานฉบับเต็มและพิมพ์','',{sub:'ตารางทุกช่อง กราฟทุกแบบ กระแสเงินรายเดือน'})}</section>`;
+  const rp=sect('ดูละเอียด')+`<section class="ix-card rows">${row('go','report:year','รายงานฉบับเต็มและพิมพ์','',{sub:'ตารางทุกช่อง กราฟ และกระแสเงินรายวันของทุกเดือน'})}</section>`;
   return`<div class="ix-cols"><div>${chart}${kpi}</div><div>${cat}${slip}${rp}</div></div>`;
 }
 act.metric=v=>{S.metric=v;draw();};act.yOb=()=>{S.yob=!S.yob;lsSet('sol_ix_yob',S.yob?'1':'0');draw();};act.ysel=v=>{S.ysel=+v;draw();};act.ycat=v=>{S.cat=v;S.catAll=false;draw();};act.catAll=()=>{S.catAll=!S.catAll;draw();};
@@ -10436,17 +10600,18 @@ function flowDays(f){
     let at=s,v=e.v,sub='';
     if(e.va!=null){v=e.va;if(isDt(e.da)){const q=dSer(e.da);if(q>=f.s0&&q<=f.s1)at=q;}if(Math.abs(e.va-e.v)>=0.005)sub='แผน '+bt(e.v);}
     if(e.cin)sub='บัตรของงวดก่อน';else if(e.dt0&&e.dt0!==e.dt)sub='รูดบัตร '+dS(e.dt0);
-    put(at,{e,dir,v,sub});
+    put(at,{e,dir,v,sub,rc:f.rec});
   }));});
-  const sp=(f.useS||f.useSB)?liveSlipParts():null;
-  if(sp&&f.useS){const d=nf(gv('fSlip'))-sp.sal;if(Math.abs(d)>=0.005)put(f.sSal,{sl:1,dir:d<0?'out':'in',v:Math.abs(d),n:d<0?'สลิปขาดจากที่คำนวณ':'สลิปเกินจากที่คำนวณ'});}
-  if(sp&&f.useSB){const d=nf(gv('fSlipB'))-sp.bon;if(Math.abs(d)>=0.005)put(f.sBon,{sl:1,dir:d<0?'out':'in',v:Math.abs(d),n:d<0?'สลิปโบนัสขาดจากที่คำนวณ':'สลิปโบนัสเกินจากที่คำนวณ'});}
+  /* f.rec = เดือนที่บันทึกไว้ (รายงานทั้งปี) · ไม่มี = เดือนที่เปิดอยู่ อ่านจากฟอร์ม */
+  const R=f.rec,sp=(f.useS||f.useSB)?(R?slipPartsRec(R,f.ym):liveSlipParts()):null;
+  if(sp&&f.useS){const d=nf(R?R.slip:gv('fSlip'))-sp.sal;if(Math.abs(d)>=0.005)put(f.sSal,{sl:1,dir:d<0?'out':'in',v:Math.abs(d),n:d<0?'สลิปขาดจากที่คำนวณ':'สลิปเกินจากที่คำนวณ'});}
+  if(sp&&f.useSB){const d=nf(R?R.slipB:gv('fSlipB'))-sp.bon;if(Math.abs(d)>=0.005)put(f.sBon,{sl:1,dir:d<0?'out':'in',v:Math.abs(d),n:d<0?'สลิปโบนัสขาดจากที่คำนวณ':'สลิปโบนัสเกินจากที่คำนวณ'});}
   return Object.keys(D).map(Number).sort((a,b)=>a-b).map(s=>({s,l:D[s].sort((a,b)=>a.dir===b.dir?b.v-a.v:a.dir==='in'?-1:1)}));
 }
 /* หมวดของรายการบนกราฟ ('' = เงินเข้า) — บัตรของงวดก่อนดูจากแถวต้นทางของงวดนั้น */
 function evCat(x){
   const e=x.e;if(x.dir==='in')return'';if(x.sl||!e||STATK[e.kind])return'stat';
-  if(e.kind==='d'){const r=items().d.find(y=>y.id===e.id);return r?catOf(r):'fix';}
+  if(e.kind==='d'){if(x.rc){const y=(x.rc.d||[]).find(q=>q&&q.id===e.id);return y&&dedCt(y)==='var'?'vari':'fix';}const r=items().d.find(y=>y.id===e.id);return r?catOf(r):'fix';}
   if(e.kind==='cc'){const rc=DB[e.src]||{},has=k=>(rc[k]||[]).find(y=>y&&y.id===e.id),d=has('d');return d?(dedCt(d)==='var'?'vari':'fix'):has('p')?'plan':'';}
   return({plan:'plan',acct:'acct',inv:'inv'})[e.kind]||'';
 }
@@ -10464,7 +10629,8 @@ let _bv=lsGetSafe(BV_KEY);if(_bv==null)_bv=_budActOff==='1'?'kd':'';
 const budOn=k=>!_bv.includes(k);
 window.setBudActOff=off=>{_bv=off?'kd':'';lsSet(BV_KEY,_bv);_budAll(off);};
 function viewSw(l){
-  const wk=nf(_wkb),wd=cfgNum('wdb'),a=wkDaysIn(l.ym),b=wdDaysIn(l.ym),set=(t,v,g)=>row('sheet',v,t,`<span class="ix-tint">${g}</span>`,{l:1,h:'sw:'+v});
+  /* l.ro = เดือนที่ดูอย่างเดียว (รายงานทั้งปี) เปิดปิดได้ แต่ไม่มีปุ่มตั้งค่าของเดือนนั้น */
+  const wk=l.ro?l.wk:nf(_wkb),wd=cfgNum('wdb'),a=wkDaysIn(l.ym),b=wdDaysIn(l.ym),set=(t,v,g)=>l.ro?'':row('sheet',v,t,`<span class="ix-tint">${g}</span>`,{l:1,h:'sw:'+v});
   return(wk>0?swRow(budOn('k'),'fBud','k','หักงบวันหยุด',`${b0(wk)} × ${a} วัน รวม ${b0(wk*a)}`):set('หักงบวันหยุด','budget','ตั้งงบ'))
     +(wd>0?swRow(budOn('d'),'fBud','d','หักงบวันธรรมดา',`${b0(wd)} × ${b} วัน รวม ${b0(wd*b)}`):set('หักงบวันธรรมดา','budget','ตั้งงบ'))
     +(l.op.src==='none'?set('รวมยอดยกมาต้นงวด','open','ใส่ยอด'):swRow(_obOff!=='1','fOb',null,'รวมยอดยกมาต้นงวด',b0(l.op.v)+(l.op.src==='set'?' กรอกเอง':' ยกมาอัตโนมัติ')));
@@ -10584,15 +10750,6 @@ act.txN=v=>{const p=v.split(':'),n=Math.max(0,nf(gv(p[0]))+(+p[1]));setBox(p[0],
 inp.txF=v=>setBox('tx5',amtStr(v)||'0');inp.txNt=v=>setBox('txNonTax',amtStr(v)||'0');
 act.txUse=()=>{applyTax();formDirty=true;_blankYm=null;ckAutoSave();goBack();};
 act.txClr=()=>{clrTax();calcTax();draw();say('ล้างค่าลดหย่อนแล้ว');};
-
-/* ══════════ รายงานฉบับเต็ม ══════════ — หน้าคำนวณ/สรุปปีเดิมทั้งหน้า ใช้ดูละเอียดและพิมพ์ */
-PG.report={t:'รายงาน',one:false,enter(v){
-  if(v==='year'){if(CT!==12){S.mi=CT;switchTab(12);}else renderSum();}
-  else{if(CT===12)switchTab(S.mi);doCalc(true);}
-  $('legacy').inert=false;
-},leave(v){$('legacy').inert=true;if(S.tab!=='year'&&CT===12)switchTab(S.mi);if(S.tab==='year'&&CT!==12)switchTab(12);},
-h(v){return backHead(v==='year'?'รายงานปี '+(CY+543):'รายงาน '+mName(CY,S.mi),circ('print','พิมพ์หรือบันทึก PDF','print'))+(v==='year'||live().L?'':firstRun());}};
-act.print=()=>window.print();
 /* ══════════ เพิ่มเติม ══════════ */
 const MC={B:'#0B62D6',G:'#1B7F37',V:'#4B3FA8',O:'#B4480A',K:'#5E5E68'};
 const mi=(icon,c,n,val,a,v,red)=>`<button class="ix-mi${red?' ix-red':''}" data-a="${a}"${v!=null?` data-v="${v}"`:''}>${icon?`<i style="background:${c}">${ic(icon,19,2)}</i>`:''}<span><span>${n}</span><span class="v">${val||''}</span>${red?'':CHEV}</span></button>`;
@@ -10921,7 +11078,7 @@ HV.rate=()=>HV.item('b:ot').replace(/<p class="go">.*?<\/p>/,'');
 const TXT={
   cc:()=>hH('บัตรเครดิต')+(ccOn()?hR('ตัดรอบทุกวันที่',esc(_cfg.ccCut))+hR('จ่ายทุกวันที่',esc(_cfg.ccDue))+(live().L?hR('ยกไปจ่ายงวดหน้า',bt(live().L.ccD),'s'):''):'')+hP('ใช้บอกว่ารายการที่รูดบัตรจะตัดเงินจากบัญชีจริงวันไหน')+hGo('คลิกเพื่อตั้งวันตัดรอบและวันจ่าย'),
   bd:()=>hH('วันเกิดและอายุ')+hP('ใช้แสดงอายุในหน้าสรุป เก็บไว้ในเครื่องนี้เท่านั้น'),
-  rep:()=>hH('รายงานฉบับเต็ม')+hP('ตารางทุกช่อง กราฟทุกแบบ และพิมพ์หรือบันทึกเป็น PDF ได้'),
+  rep:()=>hH('รายงานฉบับเต็ม')+hP('ตารางทุกช่อง กราฟ กระแสเงินรายวัน และพิมพ์หรือบันทึกเป็น PDF ได้'),
   slipyr:()=>{const a=slipYearData('sal');return hH('เทียบสลิปทั้งปี')+(a.nSlip?hR('ตามสลิป',bt(a.slip))+hR('แอปคำนวณได้',bt(a.calc))+hR('ผลต่าง',Math.abs(a.diff)<0.005?'ตรงกัน':hSg(a.diff),'t b')+hP(`นับเฉพาะ ${a.nSlip} เดือนที่กรอกสลิปแล้ว`):hP('ยังไม่ได้กรอกสลิปของปีนี้'))+hGo('คลิกเพื่อดูทีละเดือน');},
   calc:()=>hH('เครื่องคิดเลข')+hP('พิมพ์ตัวเลขจากแป้นพิมพ์ได้เลย ไม่ต้องกดปุ่มบนจอ'),
   fb:()=>hH('ซิงค์ Firebase',esc(syncTxt()))+hP('เก็บข้อมูลไว้บนคลาวด์ของคุณเอง แล้วทุกเครื่องที่ตั้งค่าเหมือนกันจะเห็นข้อมูลชุดเดียวกัน')+hGo('คลิกเพื่อดูสถานะและตั้งค่า'),
@@ -10996,6 +11153,367 @@ document.addEventListener('keydown',e=>{if(e.key==='Tab')_hvTab=Date.now();else 
 /* แป้นพิมพ์: Tab ไปที่ปุ่มแล้วเห็นกล่องเดียวกัน กดปุ่มอื่นใดๆ กล่องหาย */
 document.addEventListener('focusin',e=>{if(Date.now()-_hvTab>250)return;const el=hvEl(e.target);hideTip();if(el&&el===e.target)hvShow(el,false,true);else hvOff();});
 document.addEventListener('focusout',()=>hvOff());
+/* ══════════ รายงานฉบับเต็ม ══════════
+   วาดใหม่ทั้งฉบับในหน้าตาเดียวกับหน้าอื่น · ตัวเลขทุกตัวอ่านจาก monthLedger()/closingOf()/buildForecast()/slipYearData()
+   ชุดเดียวกับหน้าสรุปปีและภาพรวม ไม่มีสูตรของตัวเอง
+   · บนจอ: อยู่ใน #ios · บนกระดาษ: เนื้อหาเดียวกันวาดลง #ix-print ตอนสั่งพิมพ์ (ปุ่มและสวิตช์ไม่ติดไป) */
+let _rp={p:0,l:0};
+const RPS={y:[['sum','สรุป'],['tbl','ตารางทั้งปี'],['pva','แผนเทียบจริง'],['cat','เงินออก'],['pm','วิธีจ่าย'],['flow','รายวัน'],['fc','คาดการณ์'],['slip','สลิป'],['tr','แนวโน้ม'],['tax','ภาษี']],
+  m:[['sum','สรุป'],['kpi','ตัวชี้วัด'],['inc','รายรับ'],['out','เงินออก'],['eq','กระทบยอด'],['pm','วิธีจ่าย'],['ck','ความคืบหน้า'],['flow','รายวัน']]};
+/* ความกว้างจริงของกราฟ (เต็มแถว / ครึ่งแถว) ตัวหนังสือในกราฟจึงเท่ากับตัวหนังสือปกติทุกขนาดจอ */
+const rWide=()=>_rp.p?_rp.l:innerWidth>=900;
+function rCW(half){
+  if(_rp.p)return _rp.l?(half?486:1010):half===2?320:660;
+  const w=rWide();let v=Math.min(1240,$('ix-body').clientWidth||innerWidth);
+  if(half&&w)v=(v-4)/2;
+  return Math.round(Math.max(240,v-72));
+}
+/* ความสูงของกราฟ: จอกว้าง / จอแคบ · บนกระดาษเตี้ยลง จะได้ไม่เปลืองหน้า */
+const rCH=(w,n)=>_rp.p?Math.round(w*.68):rWide()?w:n;
+const rN=(v,o)=>{o=o||{};const z=Math.abs(v)<0.005;return(v<-0.004?'−':o.g&&!z?'+':'')+f2(v);};
+const rSum=a=>a.reduce((t,v)=>t+Math.round((v||0)*100)/100,0);
+const rDiff=v=>v<-0.004?'ix-warn':v>0.004?'ix-ok':'';
+const rOver=v=>v>0.004?'ix-warn':v<-0.004?'ix-ok':'';
+
+/* ── ตารางการเงิน: รายการอยู่แถว เดือนอยู่คอลัมน์ ──
+   o: n ชื่อตาราง · h หัวคอลัมน์แรก · cols [ป้าย] · k [คีย์ของคอลัมน์] · t คอลัมน์แรกเป็นยอดรวม · g [{n,c,r:[แถว]}]
+   แถว: n ชื่อ · s คำอธิบายใต้ชื่อ · v [ตัวเลข|ข้อความ|null] · b ยอดสรุป · z ศูนย์แสดงเป็นขีด · e ข้อความแทนศูนย์ · g ใส่เครื่องหมาย + · c สี · h กล่องชี้เมาส์ */
+function finT(o){
+  const td=(v,r,i)=>{
+    const t=o.t&&i===0?'t':'';
+    if(v==null)return`<td class="z ${t}">—</td>`;
+    if(typeof v==='string')return`<td${t?' class="t"':''}>${v}</td>`;
+    const z=Math.abs(v)<0.005,no=z&&r.z,c=[t,no?'z':'',r.c?r.c(v):v<-0.004?'ix-red':''].filter(Boolean).join(' ');
+    return`<td${c?` class="${c}"`:''}${r.h&&!t&&!no?` data-h="${r.h}:${o.k[i]}"`:''}>${no?'—':z&&r.e?r.e:r.f?r.f(v):rN(v,r)}</td>`;
+  };
+  return`<section class="ix-card clip rp-tc${o.g.reduce((a,g)=>a+1+g.r.filter(Boolean).reduce((b,r)=>b+(r.s?1.6:1),0),0)>36?' long':''}" data-k="ft-${o.id}"><div class="rp-tw"${_rp.p?'':` tabindex="0" role="region" aria-label="${o.n}"`}><table class="rp-t"><thead><tr><th class="l" scope="col">${o.h||'รายการ'}</th>${o.cols.map((c,i)=>`<th scope="col"${o.t&&i===0?' class="t"':''}>${c}</th>`).join('')}</tr></thead>${o.g.filter(g=>g.r.filter(Boolean).length).map(g=>`<tbody>${g.n?`<tr class="g"><th scope="rowgroup" colspan="${o.cols.length+1}"><span>${g.c?`<i style="background:${g.c}"></i>`:''}${g.n}</span></th></tr>`:''}${g.r.filter(Boolean).map(r=>`<tr${r.b?' class="b"':''}><th class="l" scope="row">${r.n}${r.s?`<small>${r.s}</small>`:''}</th>${r.v.map((v,i)=>td(v,r,i)).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div></section>`;
+}
+
+/* ── กราฟ ── แท่ง (เดี่ยว · กลุ่ม · ซ้อน) เส้นโค้ง และแถบช่วง
+   o: id · W,H · labels · bars [{n,c,neg,d}] · stack · tick {c,d} ขีดเทียบ · lines [{n,c,dash,d,dot,st}] · band {lo,hi,c} · hl [{v,c}] · lb ป้ายบนแท่ง · f แปลงตัวเลขแกน */
+function rBar(x,y0,y1,w,r){
+  const h=Math.abs(y1-y0),q=Math.min(r,h,w/2),s=y1<y0?1:-1,f=v=>+v.toFixed(2);
+  return`M${f(x)} ${f(y0)}V${f(y1+s*q)}Q${f(x)} ${f(y1)} ${f(x+q)} ${f(y1)}H${f(x+w-q)}Q${f(x+w)} ${f(y1)} ${f(x+w)} ${f(y1+s*q)}V${f(y0)}Z`;
+}
+function rChart(o){
+  const W=o.W,H=o.H,n=o.labels.length,B=o.bars||[],LN=o.lines||[],F=o.f||(v=>Math.abs(v)<1e-9?'0':kfmt(v)),tk=o.tick;
+  const st=B.length&&o.stack?o.labels.map((_,i)=>B.reduce((a,b)=>a+Math.max(0,b.d[i]||0),0)):null,vs=[0];
+  if(st)vs.push(...st);else B.forEach(b=>b.d.forEach(v=>{if(v!=null)vs.push(v);}));
+  LN.forEach(l=>l.d.forEach(v=>{if(v!=null)vs.push(v);}));if(tk)tk.d.forEach(v=>{if(v!=null)vs.push(v);});
+  if(o.band)o.band.lo.concat(o.band.hi).forEach(v=>{if(v!=null)vs.push(v);});(o.hl||[]).forEach(h=>vs.push(h.v));
+  const mx=Math.max(...vs),mn=Math.min(...vs),s=niceStep(Math.max(mx-mn,1)/4),pd=o.lb?(mx-mn)*18/H:0,top=Math.max(s,mx+pd,Math.ceil(mx/s)*s),bot=mn<0?Math.min(Math.floor(mn/s)*s,mn-pd):0;
+  const tks=[];for(let v=Math.ceil(bot/s-1e-9)*s;v<=top+s/100;v+=s)tks.push(Math.abs(v)<s/100?0:v);
+  /* tw = ความกว้างโดยประมาณของตัวเลขขนาด 11px — ใช้กันที่ให้แกน และเลือกแบบป้ายที่ไม่ชนกัน */
+  const tw=t=>[...String(t)].reduce((a,c)=>a+(c==='.'?3.2:/[KM]/.test(c)?8.6:6.900),0),L=Math.ceil(Math.max(32,...tks.map(v=>tw(F(v))))+8),PW=W-L,cw=PW/n;
+  const Y=v=>+(8+(top-v)/(top-bot)*(H-8)).toFixed(1),X=i=>+(L+cw*(i+.5)).toFixed(1);
+  let g='';
+  tks.forEach(v=>{const y=Y(v);g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="${v?'#E9E9EF':'#A9A9B3'}"></line><text x="${L-8}" y="${y+4}" text-anchor="end">${F(v)}</text>`;});
+  if(o.band){const ix=o.band.hi.map((v,i)=>v!=null&&o.band.lo[i]!=null?i:-1).filter(i=>i>=0);if(ix.length>1)g+=`<path d="${curve(ix.map(i=>[X(i),Y(o.band.hi[i])]))}${curve(ix.slice().reverse().map(i=>[X(i),Y(o.band.lo[i])])).replace('M','L')}Z" fill="${o.band.c}" fill-opacity=".14"></path>`;}
+  (o.hl||[]).forEach(h=>{g+=`<line x1="${L}" x2="${W}" y1="${Y(h.v)}" y2="${Y(h.v)}" stroke="${h.c}" stroke-width="1.5" stroke-dasharray="6 4"></line>`;});
+  const nb=st?1:B.length,gap=nb>1?2:0,bw=Math.max(2,Math.min(nb>1?22:30,(cw*(nb>1?.74:.56)-gap*(nb-1))/Math.max(1,nb))),tot=bw*nb+gap*(nb-1),slim=cw<40;
+  /* ป้ายบนแท่ง: ย่อเท่าที่จำเป็น — 31.1K → 31 (พันบาท) → 1.2 (ล้านบาท) → ไม่ใส่ (ดูได้จากตารางและการชี้) */
+  const mi=v=>String(v).replace('-','−'),lbv=o.lb?(st||B[0].d.filter(v=>v!=null)):[],LF=(o.lf?[[o.lf,'']]:[[v=>mi(kfmt(v)),''],[v=>mi(+(v/1000).toFixed(Math.abs(v)<9950?1:0)),'พันบาท'],[v=>mi(+(v/1e6).toFixed(1)),'ล้านบาท']]).find((f,i)=>(i<2||Math.max(...lbv.map(Math.abs))>=1e6)&&lbv.every(v=>tw(f[0](v))<=cw-1)),lab=LF&&LF[0],lbOn=o.lb&&lab;
+  let lbs='';
+  if(st)o.labels.forEach((_,i)=>{
+    let a=0;const on=B.filter(b=>b.d[i]>0.004);
+    on.forEach((b,k)=>{const y0=Y(a),y1=Y(a+b.d[i]),e=k===on.length-1;a+=b.d[i];const lo=k?1:0,hg=y0-y1-lo;if(hg<=0.4)return;g+=e?`<path d="${rBar(X(i)-bw/2,y0-lo,y1,bw,4)}" fill="${b.c}"></path>`:`<rect x="${(X(i)-bw/2).toFixed(2)}" y="${(y1+1).toFixed(2)}" width="${bw.toFixed(2)}" height="${Math.max(.4,hg-1).toFixed(2)}" fill="${b.c}"></rect>`;});
+    if(lbOn&&a>0.004)lbs+=`<text class="bl" x="${X(i)}" y="${Y(a)-6}" text-anchor="middle">${lab(a)}</text>`;
+  });
+  else B.forEach((b,k)=>b.d.forEach((v,i)=>{
+    if(v==null)return;const x=X(i)-tot/2+k*(bw+gap),y=Y(v);
+    if(Math.abs(v)>0.004)g+=`<path d="${rBar(x,Y(0),y,bw,4)}" fill="${v<0&&b.neg?b.neg:b.c}"></path>`;
+    const q=tk&&tk.d[i]!=null?Y(tk.d[i]):-99;
+    if(lbOn&&nb===1){const dn=v<-0.004;lbs+=`<text class="bl" x="${X(i)}" y="${dn?(q>y-2&&q<y+16?q+15:y+14):(q<y+2&&q>y-17?q-6:y-6)}" text-anchor="middle"${dn?' style="fill:#B3152A"':''}>${lab(v)}</text>`;}
+  }));
+  if(tk)tk.d.forEach((v,i)=>{if(v!=null)g+=`<rect x="${(X(i)-bw/2-3).toFixed(1)}" y="${(Y(v)-1).toFixed(1)}" width="${(bw+6).toFixed(1)}" height="2" fill="${tk.c}"></rect>`;});
+  LN.forEach(l=>{
+    const seg=[];let c=[];l.d.forEach((v,i)=>{if(v==null){if(c.length)seg.push(c);c=[];}else c.push([X(i),Y(v)]);});if(c.length)seg.push(c);
+    seg.forEach(p=>{if(p.length>1)g+=`<path d="${l.st?`M${p[0].join(' ')}L${p[p.length-1].join(' ')}`:curve(p)}" fill="none" stroke="${l.c}" stroke-width="${l.w||2.4}"${l.dash?` stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"></path>`;if(l.dot||p.length===1)p.forEach(q=>{g+=`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="${l.c}" stroke="#fff" stroke-width="1.6"></circle>`;});});
+  });
+  const every=cw<24&&n>7?2:1;
+  const ax=o.labels.map((t,i)=>i%every?'':`<text x="${X(i)}" y="${H+18}" text-anchor="middle"${slim?' style="font-size:10px;letter-spacing:-.3px"':''}>${t}</text>`).join('');
+  const hz=_rp.p||!o.hk?'':o.labels.map((_,i)=>`<rect class="rp-hz" x="${(L+cw*i+1).toFixed(1)}" y="2" width="${(cw-2).toFixed(1)}" height="${H-2}" rx="8" data-h="rp:${o.hk}:${o.k?o.k[i]:i}"></rect>`).join('');
+  return`<svg class="ix-svg rp-c" role="img" aria-label="${o.al||''}" viewBox="0 0 ${W} ${H+24}" width="100%">${hz}${g}${lbs}${ax}</svg>${lbOn&&LF[1]?`<div class="ix-leg" style="margin-bottom:-4px">ตัวเลขบนแท่งเป็น${LF[1]}</div>`:''}`;
+}
+const rLeg=a=>`<div class="ix-leg">${a.filter(Boolean).map(x=>`<span><i style="${x[1]==='line'?`width:16px;height:3px;border-radius:2px;background:${x[2]}`:x[1]==='dash'?`width:16px;border-top:2px dashed ${x[2]}`:x[1]==='tick'?`width:14px;height:2px;background:${x[2]}`:x[1]==='band'?`width:14px;height:10px;border-radius:3px;background:${x[2]};opacity:.2`:`width:10px;height:10px;border-radius:3px;background:${x[2]}`}"></i>${x[0]}</span>`).join('')}</div>`;
+
+/* ── ชิ้นส่วนของรายงาน ── */
+const rSec=(id,t,right,body)=>`<section class="rp-s" data-k="rs-${id}"${_rp.p?'':` id="rp-${id}"`}>${sect(t,right?`<span>${right}</span>`:'')}${body}</section>`;
+const RLV={good:'ดี',warn:'พอใช้',bad:'ควรระวัง'};
+const rK=(n,v,sub,lv,h)=>`<div class="rp-k"${h&&!_rp.p?` data-h="${h}"`:''}><div class="t"><span>${n}</span>${lv?`<i class="${lv}">${RLV[lv]}</i>`:''}</div><b>${v}</b><span class="ix-s13">${sub}</span></div>`;
+const rChips=(opts,cur,a,label,cls)=>`<div class="rp-chips${cls||''}" data-thumb role="group" aria-label="${label}">${THUMB}${opts.map(o=>`<button data-a="${a}" data-v="${o[0]}" aria-pressed="${String(o[0])===String(cur)}"><span>${o[1]}</span></button>`).join('')}</div>`;
+const rTip=(t,ps)=>_rp.p?`<div class="rp-help"><b>${t}</b>${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:`<section class="ix-card rp-tip"><details><summary><span>${t}</span>${ic('down',17,2.4)}</summary>${ps.map(p=>`<p>${p}</p>`).join('')}</details></section>`;
+const rLine=(n,v,o)=>{o=o||{};return`<div class="ix-line${o.b?' b hl':''}"><span>${n}${o.s?`<span class="ix-s13" style="display:block">${o.s}</span>`:''}</span><span class="${o.c||''}">${v}</span></div>`;};
+function rHero(o){
+  const ps=o.parts.filter(p=>Math.abs(p[1])>0.004),pos=ps.reduce((a,p)=>a+Math.max(0,p[1]),0);
+  return`<section class="ix-card rp-hero"><div><div class="ix-lbl">${o.lbl}</div><div class="ix-big${o.big<-0.004?' ix-red':''}">${bt(o.big)}</div><div class="ix-s14">${o.sub}</div><div class="rp-st">${o.stats.map(s=>`<div><span class="ix-s13">${s[0]}</span><b class="${s[2]||''}">${s[1]}</b></div>`).join('')}</div></div>
+<div><div class="ix-lbl">${o.pt}</div><div class="ix-stack">${ps.filter(p=>p[1]>0).map(p=>`<div style="width:${(p[1]/pos*100).toFixed(2)}%;background:${p[2]}"></div>`).join('')}</div>${ps.map(p=>`<div class="rp-pt${p[3]?' b':''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],o.base,0)}</span><span class="v${p[1]<-0.004?' ix-red':''}">${bt(p[1])}</span></div>`).join('')}</div></section>`;
+}
+/* สัดส่วน: ชื่อ · ยอด · % พร้อมแถบสี */
+function rShare(a,tot,o){
+  const m=Math.max(1,...a.map(x=>x.v));
+  return a.map(x=>`<div class="rp-sh"><div><span class="n"><i style="background:${x.c}"></i>${x.n}</span><span class="v">${bt(x.v)} <small>${pc(x.v,tot)}</small></span></div><div class="b"><u style="width:${(x.v/m*100).toFixed(1)}%;background:${x.c}"></u></div></div>`).join('')+(o===0?'':rLine('รวม',bt(tot),{b:0}).replace('ix-line','ix-line b'));
+}
+const RPM={bank:['บัญชี','#257DE0'],cash:['เงินสด','#F2A600'],credit:['บัตรเครดิต','#4B3FA8'],inv:['แบ่งลงทุน','#00A884']};
+const RCAT=['stat','fix','plan','vari','inv'];
+
+/* ── ข้อมูลของเดือนหนึ่ง ── เดือนที่เปิดอยู่ใช้ข้อมูลสดจากฟอร์ม เดือนอื่นใช้ที่บันทึกไว้ */
+function rpMon(ym){
+  const k='rm'+(ym||'');if(CTX[k])return CTX[k];
+  let m;
+  if(!ym){const l=live();m={ym:l.ym,mi:S.mi,L:l.L,rec:l.rec,cl:{v:l.close,o:l.op,ccIn:closingOf(l.ym).ccIn},f:flow(),c:flowCtxFromRec(l.ym,l.rec),l};}
+  else{const L=monthLedger(ym),c=flowCtxFromRec(ym),f=mkFlow(c);if(f){f.rec=L.rec;f.ym=ym;}m={ym,mi:+ym.slice(5)-1,L,rec:L.rec,cl:closingOf(ym),f,c,ro:1};}
+  return CTX[k]=m;
+}
+function rTiles(m){
+  const L=m.L,t=L.t,f=m.f,th=L.thS,a=(t.totInv+L.lft)/th,b=(t.fixDed+t.totPlan)/th,fl=cfgNum('floor'),v=L.av,r=!m.ro;
+  const ev=m.c?(e=>e.dated.concat(e.undated))(buildFlowEvents(m.c)).filter(e=>e.dir==='out'):[],pd=ev.filter(e=>e.dn),ow=ev.filter(e=>!e.dn),S1=x=>x.reduce((q,e)=>q+e.v,0),pa=pd.reduce((q,e)=>q+(e.va!=null?e.va:e.v),0);
+  const lo=f?f.line[f.lo]:null,avT=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(v[x[0]])>=0.005).map(x=>x[1]+' '+(v[x[0]]>0?'+':'')+b0(v[x[0]])).join(' · ');
+  return`<div class="rp-g">${rK('อัตราการออม',pc(t.totInv+L.lft,th),`ลงทุน ${b0(t.totInv)} + เหลือ ${b0(L.lft)}`,th>0?(a>=.2?'good':a>=.1?'warn':'bad'):'',r?'kpi:save':'')}${rK('ภาระคงที่',pc(t.fixDed+t.totPlan,th),`คงที่ ${b0(t.fixDed)} + ผ่อน ${b0(t.totPlan)}`,th>0?(b<=.35?'good':b<=.5?'warn':'bad'):'',r?'kpi:duty':'')}${rK('จ่ายจริงต่างแผน',v.n?(Math.abs(v.d)<0.005?bt(0):(v.d>0?'+':'−')+'฿'+f2(v.d)):'—',v.n?(avT||'ตรงแผนทุกรายการ')+` · ${v.n} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',v.n?(v.d>0.005?'bad':'good'):'',r?'kpi:act':'')}${f?rK('เงินต่ำสุดของงวด',bt(lo),`${dS(f.dt(f.lo))}${f.floorV>0?(lo<f.floorV-0.004?' ต่ำกว่าเงินสำรอง':' เหนือเงินสำรอง'):''}`,lo<Math.max(0,f.floorV)-0.004?'bad':f.floorV>0&&lo<f.floorV*1.2?'warn':'good',r?'kpi:low':'')+rK('เงินพอใช้',f.iRun>=0?'ถึง '+dS(f.dt(f.iRun)):'ถึงงวดหน้า',f.iRun>=0?`หลังจากนั้นต่ำกว่า${f.floorV>0?'เงินสำรอง':' 0'}`:f.extraD!=null?`ใช้ต่อได้อีกราว ${Math.max(0,f.extraD)} วัน วันละ ${b0(f.burn)}`:'ยังไม่มีรายจ่ายรายวันให้เทียบ',f.iRun>=0?'bad':f.extraD!=null&&f.extraD<7?'warn':'good',r?'kpi:till':''):''}${rK('จ่ายแล้ว',bt(S1(pd)),`${pd.length} รายการ${Math.abs(pa-S1(pd))>=0.005?' จ่ายจริง '+bt(pa):''}`)}${rK('ยังไม่จ่าย',bt(S1(ow)),ow.length?`${ow.length} รายการที่ยังไม่ติ๊ก`:'จ่ายครบทุกรายการ')}${r&&fl>0?rK('ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<fl-0.004?`ต่ำกว่าเงินสำรอง ${b0(fl)}`:`สูงกว่าเงินสำรอง ${b0(fl)}`,m.cl.v<fl-0.004?'bad':'good'):''}</div>`;
+}
+/* ไล่จากรายได้รวมจนถึงยอดยกไป — ทุกบรรทัดบวกลบกันได้พอดี */
+function rEq(m){
+  const L=m.L,t=L.t,sm=L.sm,av=L.av,cl=m.cl,o=[],a=(n,v,s)=>{if(Math.abs(v)>=0.005)o.push(rLine(n,(v<0?'−':'+')+'฿'+f2(v),{s}));},A=(n,v,s)=>o.push(rLine(n,`<span class="${v<-0.004?'ix-red':''}">${bt(v)}</span>`,{b:1,s})),N=(...x)=>x.filter(Boolean).join(' · '),P=(n,v)=>v>0.004?n+' '+b0(v):'';
+  o.push(rLine('รายได้รวมก่อนหัก',bt(t.totInc),{s:N(P('เงินเดือน',t.base),P('OT',t.totOT),P('เพิ่มเติม',t.totA-t.bonusAmt),P('โบนัส',t.bonusAmt),P('อื่นๆ',t.totO))}));
+  a('หักก่อนเงินถึงมือ',-(t.sso+t.pvd+t.taxDed),N(P('ภาษี',t.taxDed),P('ประกันสังคม',t.sso),P('กองทุนฯ',t.pvd)));
+  A('รับจริงตามที่คำนวณ',t.takeHome);
+  a('ผ่อนและประกัน',-t.totPlan);a('ค่าใช้จ่ายคงที่',-t.fixDed);a('แบ่งลงทุน',-t.totInv);
+  A('เหลือหลังจ่ายภาระคงที่',t.fcf,'Free Cash Flow ใช้จ่ายรายการผันแปรจากก้อนนี้');
+  a('ค่าใช้จ่ายผันแปร',-t.varDed);
+  if(sm.has||av.n){
+    A('คงเหลือตามแผน',t.final);
+    a('ส่วนต่างตามสลิป',sm.d,N(sm.hs?`สลิปเงินเดือน ${rN(sm.dS,{g:1})}`:'',sm.hb?`สลิปโบนัส ${rN(sm.dB,{g:1})}`:''));
+    a('จ่ายจริงต่างจากแผน',-av.d,av.n+' รายการ');
+  }
+  A('คงเหลือใช้จริง',L.finA);
+  if(L.bud>0){a(`งบวันหยุด ${L.wkN} วัน × ${b0(L.wkd)}`,-L.wkm);a(`งบวันธรรมดา ${L.wdN} วัน × ${b0(L.wdd)}`,-L.wdm);A('เหลือหลังหักงบ',L.lft);}
+  a('ยอดยกมาต้นงวด',cl.o.v,cl.o.src==='set'?'กรอกเอง':cl.o.src==='auto'?'ยกมาจาก '+ymTh(cl.o.from):'');
+  a('บัตรที่ยกไปจ่ายงวดหน้า',L.ccD);a('บัตรของงวดก่อนที่จ่ายงวดนี้',-(cl.ccIn||0));a('จ่ายจากเงินในบัญชี',-L.xa.u,L.xa.n?L.xa.n+' รายการ':'');
+  A('ยอดยกไปงวดหน้า',cl.v,cl.o.src==='none'?'ยังไม่ได้ใส่ยอดยกมา เริ่มนับจาก 0':'');
+  return`<section class="ix-card clip rp-eq" data-k="req">${o.join('')}</section>`;
+}
+function rDays(m){
+  const f=m.f,ck=x=>x.e&&!x.e.cin&&x.e.kind!=='base'&&x.e.kind!=='ot',S1=a=>a.reduce((t,x)=>t+x.v,0);
+  const ev=x=>{const c=evCat(x),e=x.e,inn=x.dir==='in',k=ck(x),p=e&&!inn&&!STATK[e.kind]&&e.kind!=='acct'&&e.kind!=='inv'?PM_N[e.pm]||'':'';
+    return`<div class="e"><i class="${k?(e.dn?'d':''):'x'}"${k?` role="img" aria-label="${e.dn?'จัดการแล้ว':'ยังไม่จัดการ'}"`:''}>${k&&e.dn?ic('check',10,3.4):''}</i><span class="n">${esc(evName(x))} ${c?catTag(c):''}${x.sub||p?`<small>${[p,x.sub].filter(Boolean).join(' · ')}</small>`:''}</span><span class="v${inn?' ix-ok':''}">${inn?'+':'−'}฿${f2(x.v)}</span></div>`;};
+  const day=flowDays(f).map(d=>{const i=d.s-f.s0,dt=f.dt(i),own=d.l.filter(x=>x.dir==='out'&&ck(x)),ow=own.filter(x=>!x.e.dn);
+    return`<div class="rp-day"><div class="h"><b>${dS(dt)}</b><span>${DWL(dt)}</span><span class="r">คงเหลือ <b class="${f.line[i]<-0.004?'ix-red':''}">${bt(f.line[i])}</b></span></div>${d.l.map(ev).join('')}${own.length?`<div class="f ${ow.length?'ix-warn':'ix-ok'}">${ow.length?`ยังไม่จ่าย ${ow.length} จาก ${own.length} รายการ ${bt(S1(ow))}`:'จ่ายครบแล้ว'}</div>`:''}</div>`;}).join('');
+  const loose=(t,a)=>a.length?`<div class="rp-day"><div class="h"><b>${t}</b></div>${a.map(e=>ev({e,dir:e.dir,v:e.va!=null?e.va:e.v,sub:e.dt?dL(e.dt):'',rc:f.rec})).join('')}</div>`:'';
+  return`<section class="ix-card rp-days" data-k="rdays"><div>${day}${loose('ยังไม่ระบุวันที่',f.undated)}${loose('วันที่อยู่นอกช่วงของกราฟ',f.offRange)}${loose('จ่ายจากเงินในบัญชี',f.xDraw?[]:f.xEv)}${loose('บัตรที่จ่ายงวดหน้า',f.ccDef)}</div></section>`;
+}
+/* กระแสเงินรายวันของเดือนหนึ่ง: กราฟ + รายการแต่ละวัน */
+function rFlow(m){
+  const f=m.f;if(!f)return`<section class="ix-card pad">ยังไม่มีรายการที่ระบุวันที่ จึงยังวาดกราฟรายวันไม่ได้</section>`;
+  const W=rCW(),pl=flowPlan(f),two=!!f.act,i=f.b,out=f.undated.concat(f.offRange);
+  return`<section class="ix-card pad" data-k="rfc"><div class="ix-lbl">เงินคงเหลือสิ้นงวด ${dS(f.dt(i))}</div><div class="ix-big${f.line[i]<-0.004?' ix-red':''}">${bt(f.line[i])}</div><div class="ix-s14">${f.full}${two?` · ตามแผน ${bt(pl[i])}`:''}</div>${out.length?`<div class="ix-s14 ix-warn">กราฟยังไม่รวม ${out.length} รายการที่ไม่มีวันที่หรือวันที่อยู่นอกงวด</div>`:''}
+<div class="ix-fw">${flowSvg(f,{id:_rp.p?'rpp':'rp',W,H:rCH(240,190),full:1,attr:`role="img" aria-label="กราฟเงินคงเหลือรายวัน ต่ำสุด ${bt(f.line[f.lo])} วันที่ ${dS(f.dt(f.lo))}"`})}</div>
+${rLeg([[f.name,'line','#0B62D6'],two&&['ตามแผน','dash',COL.plan],f.floorV>0&&['เงินสำรอง '+b0(f.floorV),'dash','#5E5E68']])}${_rp.p?'':`<div class="rp-sw">${viewSw(m.l||{ym:m.ym,op:m.cl.o,wk:m.L.wkd,ro:1})}</div>`}</section>${rDays(m)}`;
+}
+
+/* ══════════ ทั้งปี ══════════ */
+function rpCats(rows){
+  const N=rows.length,g={};RCAT.forEach(k=>{g[k]={};});
+  rows.forEach((r,j)=>{
+    const rec=r.L.rec,ib=r.t.invBase,add=(k,n,v)=>{v=+v||0;if(!v)return;n=noEmo(n)||String(n||'').trim()||'ยังไม่ตั้งชื่อ';const q=g[k][n]||(g[k][n]={n,k,d:Array(N).fill(0),t:0});q.d[j]+=v;q.t+=v;};
+    add('stat','ประกันสังคม',r.t.sso);add('stat','กองทุนสำรองเลี้ยงชีพ',r.t.pvd);
+    (rec.d||[]).forEach(x=>add(isTaxRow(x)?'stat':dedCt(x)==='var'?'vari':'fix',x.n,nf(x.v)));
+    (rec.p||[]).forEach(x=>add('plan',x.name,planAmt(x)));(rec.i||[]).forEach(x=>add('inv',x.n,invAmt(x,ib)));
+  });
+  return RCAT.map(k=>{const l=Object.values(g[k]).sort((a,b)=>b.t-a.t);return{k,l,d:Array.from({length:N},(_,j)=>l.reduce((a,x)=>a+x.d[j],0)),t:l.reduce((a,x)=>a+x.t,0)};}).filter(x=>x.t>0.004);
+}
+function rYearKpi(rows){
+  const n=rows.length,sum=f=>rows.reduce((a,r)=>a+f(r),0),th=sum(r=>r.L.thS),inv=sum(r=>r.t.totInv),lf=sum(r=>r.L.lft),fx=sum(r=>r.t.fixDed),pl=sum(r=>r.t.totPlan),a=(inv+lf)/th,b=(fx+pl)/th;
+  const nA=sum(r=>r.L.av.n),aD=sum(r=>r.L.av.d),av=k=>sum(r=>r.L.av[k]),aT=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(av(x[0]))>=0.005).map(x=>x[1]+' '+(av(x[0])>0?'+':'')+b0(av(x[0]))).join(' · ');
+  const rg=linReg(rows.map(r=>({x:r.mi,y:r.L.lft}))),low=rows.reduce((m,r)=>!m||r.cl.v<m.cl.v?r:m,null),fl=cfgNum('floor'),nB=fl>0?rows.filter(r=>r.cl.v<fl).length:0,sp=(th-inv-lf)/n,la=rows[n-1].cl.v,cv=sp>0?la/sp:null;
+  const xu=sum(r=>r.L.xa.u),xn=sum(r=>r.L.xa.n),xb=rows.reduce((m,r)=>r.L.xa.n&&(!m||r.L.xa.u>m.L.xa.u)?r:m,null);
+  return`<div class="rp-g">${rK('อัตราการออม',pc(inv+lf,th),`ลงทุน ${b0(inv)} + เหลือ ${b0(lf)}`,th>0?(a>=.2?'good':a>=.1?'warn':'bad'):'','y:save')}${rK('ภาระคงที่เฉลี่ย',pc(fx+pl,th),`คงที่ ${b0(fx/n)} + ผ่อน ${b0(pl/n)} ต่อเดือน`,th>0?(b<=.35?'good':b<=.5?'warn':'bad'):'','y:duty')}${rK('เหลือหลังหักงบ เฉลี่ยต่อเดือน',b0(lf/n),rg?`แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`:'ต้องมีอย่างน้อย 2 เดือนเพื่อดูแนวโน้ม',lf<0?'bad':rg&&rg.b<-50?'warn':'good')}${rK('เงินสำรองพอใช้',cv==null?'—':cv.toFixed(1)+' เดือน',`ยอดล่าสุด ${b0(la)} ใช้เดือนละ ${b0(sp)}`,cv==null?'':cv>=6?'good':cv>=3?'warn':'bad','y:cover')}${rK('จ่ายจริงต่างแผน',nA?(Math.abs(aD)<0.005?bt(0):(aD>0?'+':'−')+'฿'+f2(aD)):'—',nA?(aT||'ตรงแผนทุกรายการ')+` · ${nA} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',nA?(aD>0.005?'bad':'good'):'','y:act')}${rK('ยอดเงินต่ำสุด',bt(low.cl.v),`สิ้นงวด${MF[low.mi]}${fl>0?(nB?` ต่ำกว่าเงินสำรอง ${nB} เดือน`:' เหนือเงินสำรองทุกเดือน'):''}`,low.cl.v<0||nB?'bad':'good','y:low')}${xn?rK('ใช้เงินในบัญชีทั้งปี',bt(xu),`${xn} รายการ ใน ${rows.filter(r=>r.L.xa.n).length} เดือน มากสุด ${MF[xb.mi]} ${b0(xb.L.xa.u)}`,'','y:acct'):''}</div>`;
+}
+function rYearTbl(rows){
+  const cols=['ทั้งปี'].concat(rows.map(r=>MS[r.mi])),k=[-1].concat(rows.map(r=>r.mi)),la=rows[rows.length-1];
+  const R=(n,f,o)=>{const v=rows.map(f);return Object.assign({n,v:[o&&'tot'in o?o.tot:v.some(x=>x!=null)?rSum(v):null].concat(v)},o);};
+  const nx=rows.some(r=>r.L.xa.n),cc=rows.some(r=>Math.abs(r.L.ccD-(r.cl.ccIn||0))>=0.005),bon=rows.some(r=>r.t.bonusAmt>0.004);
+  return finT({id:'yr',n:'ตารางสรุปทั้งปี เลื่อนซ้ายขวาเพื่อดูทุกเดือน',h:'รายการ',cols,k,t:1,g:[
+    {n:'รายได้',c:CAT.inc.c,r:[R('เงินเดือนฐาน',r=>r.t.base),R('ค่า OT',r=>r.t.totOT,{z:1,h:'rp:ot'}),R('ค่าเพิ่มเติมและเบี้ย',r=>r.t.totA-r.t.bonusAmt,{z:1}),bon&&R('โบนัส',r=>r.t.bonusAmt,{z:1}),R('รายได้อื่นๆ',r=>r.t.totO,{z:1}),R('รายได้รวม',r=>r.t.totInc,{b:1})]},
+    {n:'หักก่อนเงินถึงมือ',c:CAT.stat.c,r:[R('ประกันสังคม',r=>r.t.sso,{z:1}),R('กองทุนสำรองเลี้ยงชีพ',r=>r.t.pvd,{z:1}),R('ภาษีหัก ณ ที่จ่าย',r=>r.t.taxDed,{z:1})]},
+    {n:'รับจริง',c:CAT.inc.c,r:[R('ตามที่คำนวณ',r=>r.t.takeHome),R('ส่วนต่างตามสลิป',r=>r.L.sm.has?r.L.sm.d:null,{g:1,c:rDiff,h:'rp:sm'}),R('รับจริง',r=>r.L.thS,{b:1})]},
+    {n:'จ่ายออก',c:CAT.fix.c,r:[R('รายการหัก',r=>r.t.otherDed,{z:1}),R('ผ่อนและประกัน',r=>r.t.totPlan,{z:1,h:'rp:fcf'}),R('แบ่งลงทุน',r=>r.t.totInv,{z:1}),R('จ่ายจริงต่างแผน',r=>r.L.av.n?r.L.av.d:null,{g:1,c:rOver,h:'rp:av'})]},
+    {n:'คงเหลือ',c:COL.left,r:[R('คงเหลือใช้จริง',r=>r.L.finA,{b:1}),R('งบวันหยุดและวันธรรมดา',r=>r.L.bud,{z:1,h:'rp:bud'}),R('เหลือหลังหักงบ',r=>r.L.lft,{b:1})]},
+    {n:'เงินในบัญชี',c:CAT.acct.c,r:[R('ยอดยกมา',r=>r.cl.o.src==='none'?null:r.cl.o.v,{tot:rows[0].cl.o.src==='none'?null:rows[0].cl.o.v,h:'rp:ob'}),cc&&R('จังหวะจ่ายบัตร',r=>r.L.ccD-(r.cl.ccIn||0),{z:1,g:1,c:()=>''}),nx&&R('จ่ายจากเงินในบัญชี',r=>-r.L.xa.u,{z:1,c:()=>'',h:'rp:xa'}),R('ยอดยกไป',r=>r.cl.v,{b:1,tot:la.cl.v,h:'rp:cl'})]}]});
+}
+function rYear(){
+  const rows=yrRows(),n=rows.length,nm0=MF[rows[0].mi],la=rows[n-1],sum=f=>rows.reduce((a,r)=>a+f(r),0),avs=k=>sum(r=>r.L.av[k]),miss=MF.filter((_,i)=>!rows.some(r=>r.mi===i)),w=rWide(),fl=cfgNum('floor');
+  const th=sum(r=>r.L.thS),fix=sum(r=>r.t.fixDed)+avs('fix'),plan=sum(r=>r.t.totPlan)+avs('plan'),vari=sum(r=>r.t.varDed)+avs('vari'),inv=sum(r=>r.t.totInv),bud=sum(r=>r.L.bud),lft=sum(r=>r.L.lft),lab=rows.map(r=>MS[r.mi]),mk=rows.map(r=>r.mi);
+  let h='';
+  h+=rSec('sum','สรุปทั้งปี',`${n} เดือน ${n>1?MS[rows[0].mi]+' – '+MS[la.mi]:nm0}`,rHero({lbl:'เหลือหลังหักงบรวม',big:lft,sub:`เฉลี่ยเดือนละ ${b0(lft/n)}`,base:th,pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริงรวม',bt(th),'ix-ok'],['จ่ายออกและงบที่กัน',bt(th-lft)],['เงินในบัญชี สิ้นงวด'+MF[la.mi],bt(la.cl.v),la.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',fix,COL.fix],['ผ่อนและประกัน',plan,COL.plan],['ค่าใช้จ่ายผันแปร',vari,COL.vari],['แบ่งลงทุน',inv,COL.inv],['งบวันหยุดและวันธรรมดา',bud,'#8E8E98'],['เหลือหลังหักงบ',lft,COL.left,1]]})+rYearKpi(rows));
+  h+=rSec('tbl','ตารางทั้งปี',w||_rp.p?'บาท':'เลื่อนขวาดูแต่ละเดือน',rYearTbl(rows)+(miss.length?note('ยังไม่มีข้อมูล '+miss.join(' ')):'')+rTip('วิธีอ่านตาราง',['อ่านจากบนลงล่างได้เลย รายได้รวม ลบด้วยที่หักก่อนเงินถึงมือ ได้รับจริง ลบด้วยเงินที่จ่ายออก ได้คงเหลือใช้จริง ลบงบวันหยุดและวันธรรมดา ได้เหลือหลังหักงบ','ส่วนต่างตามสลิป คือยอดในสลิปจริงลบยอดที่แอปคำนวณ เดือนที่ยังไม่กรอกสลิปใช้ยอดคำนวณไปก่อน','จ่ายจริงต่างแผน เป็นบวกเมื่อจ่ายเกินแผน เป็นลบเมื่อจ่ายน้อยกว่าแผน นับเฉพาะรายการที่กรอกยอดจ่ายจริง','ยอดยกไป คือยอดยกมา บวกเหลือหลังหักงบ ปรับด้วยจังหวะจ่ายบัตร แล้วลบเงินที่จ่ายจากบัญชี','ช่อง “ทั้งปี” ของยอดยกมาคือยอดต้นปี และของยอดยกไปคือยอดของเดือนล่าสุด เพราะยอดคงค้างบวกกันไม่ได้']));
+  /* แผนเทียบกับจริง */
+  const rg=linReg(rows.map(r=>({x:r.mi,y:r.L.lft}))),C={fix:[0,0,0],vari:[0,0,0],plan:[0,0,0]};
+  rows.forEach(r=>r.L.av.rows.forEach(x=>{const c=C[x.k];c[0]++;c[1]+=x.pl;c[2]+=x.ac;}));
+  const ck=['fix','vari','plan'].filter(k=>C[k][0]),ct=ck.reduce((a,k)=>a.map((v,i)=>v+C[k][i]),[0,0,0]),cr=(nn,c,b)=>({n:nn,b,v:[String(c[0]),c[1],c[2],`<span class="${rOver(c[2]-c[1])}">${rN(c[2]-c[1],{g:1})}</span>`,c[1]?`<span class="${rOver(c[2]-c[1])}">${c[2]-c[1]>0.004?'+':''}${((c[2]-c[1])/c[1]*100).toFixed(1).replace('-','−')}%</span>`:null]});
+  h+=rSec('pva','แผนเทียบกับที่เกิดจริง','',`<section class="ix-card pad" data-k="pva"><div class="ix-lbl">เหลือหลังหักงบรายเดือน</div>
+<div class="ix-t10">${rChart({al:'กราฟเหลือหลังหักงบรายเดือน แผนเทียบกับจริง',W:rCW(),H:rCH(250,190),labels:lab,k:mk,hk:'pva',lb:1,bars:[{c:'#2F7FE0',neg:'#D4525C',d:rows.map(r=>r.L.lft)}],tick:{c:'#1C1C1E',d:rows.map(r=>r.L.planLft)},lines:rg&&n>2?[{c:'#5E5E68',w:1.8,st:1,dash:'2 5',d:rows.map(r=>rg.a+rg.b*r.mi)}]:[]})}</div>${rLeg([['ตามจริง','box','#2F7FE0'],['ตามแผน','tick','#1C1C1E'],rg&&n>2&&[`แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`,'dash','#5E5E68']])}</section>
+${ct[0]?finT({id:'pva',n:'แผนเทียบกับจ่ายจริงแยกหมวด',h:'หมวด',cols:['รายการ','แผน','จ่ายจริง','ต่างจากแผน','คิดเป็น'],k:[],g:[{r:ck.map(k=>Object.assign(cr(`<i class="dot" style="background:${CAT[k].c}"></i>${CAT[k].n}`,C[k]),{c:v=>''})).concat(cr('รวม',ct,1))}]}):note('ยังไม่มีรายการที่กรอกยอดจ่ายจริง ติ๊กรายการว่าจ่ายแล้วและใส่ยอดที่จ่ายจริง ตารางเทียบแผนจะแสดงที่นี่')}`);
+  /* เงินออกแยกตามหมวด */
+  const cs=rpCats(rows),cT=cs.reduce((a,c)=>a+c.t,0),sel=_rp.p||!cs.some(c=>c.k===S.rpC)?'':S.rpC,cv=sel?cs.filter(c=>c.k===sel):cs,vT=cv.reduce((a,c)=>a+c.t,0),y0=['ทั้งปี'].concat(lab),yk=[-1].concat(mk);
+  if(cs.length)h+=rSec('cat','เงินออกไปไหน','รวม '+b0(cT),(_rp.p?'':`<div class="rp-chw">${rChips([['','ทั้งหมด']].concat(cs.map(c=>[c.k,CAT[c.k].s])),sel,'rpC','เลือกหมวด')}</div>`)+`<div class="rp-2"><section class="ix-card pad" data-k="cc"><div class="ix-lbl">รายเดือน${sel?' '+CAT[sel].n:''}</div><div class="ix-t10">${rChart({al:'กราฟเงินออกรายเดือนแยกหมวด',W:rCW(1),H:rCH(230,190),labels:lab,k:mk,hk:'cat',lb:1,stack:1,bars:cv.map(c=>({c:CAT[c.k].c,d:c.d}))})}</div>${rLeg(cv.map(c=>[CAT[c.k].n,'box',CAT[c.k].c]))}</section><section class="ix-card pad" data-k="cs"><div class="ix-lbl">สัดส่วนทั้งปี</div>${sel?rShare(cv[0].l.map(x=>({n:esc(x.n),v:x.t,c:CAT[sel].c})),vT):rShare(cs.map(c=>({n:CAT[c.k].n,v:c.t,c:CAT[c.k].c})),cT)}</section></div>
+${finT({id:'cat',n:'เงินออกแต่ละรายการรายเดือน',cols:y0,k:yk,t:1,g:cv.map(c=>({n:CAT[c.k].n,c:CAT[c.k].c,r:c.l.map(x=>({n:esc(x.n),s:pc(x.t,cT),v:[x.t].concat(x.d),z:1})).concat(c.l.length>1?{n:'รวม'+CAT[c.k].n,s:pc(c.t,cT),b:1,v:[c.t].concat(c.d),z:1}:[])})).concat(sel?[]:[{r:[{n:'รวมเงินออก',b:1,v:[cT].concat(rows.map((_,j)=>cs.reduce((a,c)=>a+c.d[j],0))),z:1}]}])})}${note('ยอดตามแผน รวมที่หักก่อนเงินถึงมือด้วย')}`);
+  /* วิธีจ่าย */
+  const pm=buildPmYear(),pk=PM_ORDER.filter(k=>pm.tot[k]>0.004);
+  if(pk.length)h+=rSec('pm','จ่ายด้วยวิธีไหน','รวม '+b0(pm.grand),`<div class="rp-2"><section class="ix-card pad" data-k="pc"><div class="ix-lbl">รายเดือน</div><div class="ix-t10">${rChart({al:'กราฟเงินออกรายเดือนแยกวิธีจ่าย',W:rCW(1),H:rCH(210,180),labels:lab,k:mk,hk:'pm',stack:1,bars:pk.map(k=>({c:RPM[k][1],d:mk.map(i=>pm.per[k][i])}))})}</div>${rLeg(pk.map(k=>[RPM[k][0],'box',RPM[k][1]]))}</section><section class="ix-card pad" data-k="ps"><div class="ix-lbl">สัดส่วนทั้งปี</div>${rShare(pk.map(k=>({n:RPM[k][0],v:pm.tot[k],c:RPM[k][1]})),pm.grand)}</section></div>
+${finT({id:'pm',n:'เงินออกแยกวิธีจ่ายรายเดือน',h:'วิธีจ่าย',cols:y0,k:yk,t:1,g:[{r:pk.map(k=>({n:`<i class="dot" style="background:${RPM[k][1]}"></i>${RPM[k][0]}`,s:pc(pm.tot[k],pm.grand),v:[pm.tot[k]].concat(mk.map(i=>pm.per[k][i])),z:1})).concat({n:'รวม',b:1,v:[pm.grand].concat(mk.map(i=>pk.reduce((a,k)=>a+pm.per[k][i],0)))})}]})}${note('บัญชีรวมประกันสังคมและกองทุนฯ ส่วนแบ่งลงทุนแยกไว้ต่างหาก')}`);
+  /* กระแสเงินรายวัน */
+  const fm=rows.some(r=>r.mi===S.rpM)?S.rpM:la.mi,M=rpMon(ymk(fm));
+  h+=rSec('flow','กระแสเงินรายวัน',_rp.p?mName(CY,fm):'',(_rp.p?'':`<div class="rp-chw">${rChips(rows.map(r=>[r.mi,MS[r.mi]]),fm,'rpM','เลือกเดือน')}</div>`)+rTiles(M)+rFlow(M)+`<div class="rp-h3">กระทบยอด ${mName(CY,fm)}</div>`+rEq(M));
+  /* คาดการณ์ */
+  const fc=buildForecast(_fcN);
+  if(fc&&fc.months.length){
+    const Q=fc.months,z=Q[Q.length-1],hb=fc.hist.map(y=>closingOf(y).v),nh=hb.length,all=fc.hist.concat(Q.map(m=>m.ym)),pad=a=>Array(nh-1).fill(null).concat([fc.start],a),bw=Q.filter(m=>m.bB<fl),bn=Q.filter(m=>m.bN<fl),q=(nn,f,o)=>Object.assign({n:nn,v:Q.map(f)},o),nt=Q.filter(m=>m.notes.length);
+    h+=rSec('fc','คาดการณ์ล่วงหน้า',_rp.p?_fcN+' เดือน':'',(_rp.p?'':`<div class="rp-chw rp-sg">${seg([['3','3 เดือน'],['6','6 เดือน']],String(_fcN),'fcn','ช่วงคาดการณ์')}</div>`)+`<div class="rp-g">${rK('เริ่มจาก',bt(fc.start),'ยอดยกไปของ '+ymTh(fc.anchor))}${rK(`อีก ${Q.length} เดือน กรณีปกติ`,bt(z.bN),`${ymTh(z.ym)} ${z.bN>=fc.start?'เพิ่มขึ้น':'ลดลง'} ${b0(Math.abs(z.bN-fc.start))}`,z.bN<fl?'bad':z.bN<fc.start?'warn':'good')}${rK('ช่วงแย่ถึงดี',`${kfmt(z.bB).replace('-','−')} – ${kfmt(z.bG).replace('-','−')}`,`ห่างกัน ${b0(z.bG-z.bB)} จากประวัติ ${fc.nHist} เดือน`)}${fl>0?rK('เทียบเงินสำรอง',bw.length?bw.length+' เดือน':'ปลอดภัย',bn.length?`กรณีปกติต่ำกว่า ${b0(fl)} ตั้งแต่ ${ymTh(bn[0].ym)}`:bw.length?`กรณีแย่ต่ำกว่า ${b0(fl)} ตั้งแต่ ${ymTh(bw[0].ym)}`:`กรณีแย่ต่ำสุด ${b0(Math.min(...Q.map(m=>m.bB)))}`,bn.length?'bad':bw.length?'warn':'good'):''}</div>
+<section class="ix-card pad" data-k="fcc"><div class="ix-lbl">เงินในบัญชี</div><div class="ix-t10">${rChart({al:'กราฟคาดการณ์เงินในบัญชี',W:rCW(),H:rCH(250,190),labels:all.map((y,i)=>i===0||y.slice(5)==='01'?MS[+y.slice(5)-1]+(w?' '+String(+y.slice(0,4)+543).slice(2):''):MS[+y.slice(5)-1]),k:all,hk:'fc',band:{lo:pad(Q.map(m=>m.bB)),hi:pad(Q.map(m=>m.bG)),c:'#0B62D6'},lines:[{c:'#0B62D6',d:hb.concat(Q.map(()=>null)),dot:1},{c:'#0B62D6',dash:'5 6',d:pad(Q.map(m=>m.bN)),dot:1}],hl:fl>0?[{v:fl,c:'#5E5E68'}]:[]})}</div>${rLeg([['ยอดยกไปจริง','line','#0B62D6'],['คาดการณ์กรณีปกติ','dash','#0B62D6'],['ช่วงแย่ถึงดี','band','#0B62D6'],fl>0&&['เงินสำรอง '+b0(fl),'dash','#5E5E68']])}</section>
+${finT({id:'fc',n:'คาดการณ์แต่ละเดือนข้างหน้า',cols:Q.map(m=>ymTh(m.ym)),k:Q.map((_,i)=>i),g:[{r:[q('ที่มา',m=>m.src==='rec'?'กรอกไว้แล้ว':'คาดการณ์'),q('รับจริง',m=>m.t.takeHome),q('ค่าใช้จ่ายคงที่และผ่อน',m=>m.t.fixDed+m.t.totPlan,{z:1}),q('แบ่งลงทุน',m=>m.t.totInv,{z:1}),q('ผันแปรและงบวันหยุด/ธรรมดา',m=>m.t.varDed+m.bud,{z:1})]},{n:'เหลือของเดือน',c:COL.left,r:[q('กรณีแย่',m=>m.lB),q('กรณีปกติ',m=>m.lN,{b:1}),q('กรณีดี',m=>m.lG)]},{n:'เงินในบัญชีสิ้นงวด',c:CAT.acct.c,r:[q('กรณีแย่',m=>m.bB),q('กรณีปกติ',m=>m.bN,{b:1}),q('กรณีดี',m=>m.bG)]}]})}
+${nt.length?`<section class="ix-card rp-nl" data-k="fcn">${nt.map(m=>`<div><b>${ymTh(m.ym)}</b><span>${m.notes.map(x=>esc(era(noEmo(x)))).join('<br>')}</span></div>`).join('')}</section>`:''}
+${rTip('คาดการณ์นี้คิดจากอะไร',[`เริ่มจาก ${ymTh(fc.anchor)} ซึ่งเป็นงวดล่าสุดที่เงินเดือนออกแล้ว ยอดเริ่มคือยอดยกไปของเดือนนั้น ${bt(fc.start)}`,`เดือนที่กรอกไว้แล้วใช้ข้อมูลเดือนนั้น เดือนที่ยังไม่กรอกใช้รายการประจำที่มีอย่างน้อย 2 ใน 3 เดือนล่าสุด งวดผ่อนนับต่อและหายไปเมื่อผ่อนครบ`,'เดือนโบนัส (พ.ค. และ พ.ย.) ใช้โบนัสของเดือนเดียวกันปีก่อน หรือครั้งล่าสุด รายการที่มีเฉพาะเดือนเดียวกันของปีก่อนนับเป็นรายการรายปี',`ช่วงแย่ถึงดีมาจากประวัติ ${fc.nHist} เดือน OT ต่ำสุด ${b0(fc.otS.min)} เฉลี่ย ${b0(fc.otS.avg)} สูงสุด ${b0(fc.otS.max)} รายจ่ายผันแปร ต่ำสุด ${b0(fc.vrS.min)} เฉลี่ย ${b0(fc.vrS.avg)} สูงสุด ${b0(fc.vrS.max)}`,'หักงบวันหยุดและวันธรรมดาเต็มงวด ไม่รวมจังหวะจ่ายบัตรและผลตอบแทนเงินลงทุน ส่วนที่จ่ายจากเงินในบัญชีหักเฉพาะที่กรอกไว้ในเดือนนั้นแล้ว'])}`);
+  }
+  h+=rYearSlip(w);
+  h+=rYearTrend(rows,w);
+  h+=rSec('tax','สำหรับยื่นภาษี','',`<div class="rp-tax">${yrTax(rows,n)}</div>`);
+  return h;
+}
+/* เทียบสลิปทั้งปี: เงินเดือน · โบนัส · รวมสองใบ ในตารางเดียว */
+function rYearSlip(){
+  const a=slipYearData('sal'),b=slipYearData('bon'),R=a.rows.filter(r=>r.t),bm={};b.rows.forEach(r=>{if(r.t)bm[r.mi]=r;});if(!R.length)return'';
+  const w=d=>Math.abs(d)<0.005?'ตรงกัน':(d<0?'ขาด ':'เกิน ')+'฿'+f2(d),lv=d=>d<-0.004?'warn':'good',cnt=y=>[y.nShort?'ขาด '+y.nShort:'',y.nOver?'เกิน '+y.nOver:'',y.nEven?'ตรง '+y.nEven:''].filter(Boolean).join(' · ')+' เดือน';
+  const lvT={warn:'ขาด',good:'ครบ'},K=(n,v,s,l)=>rK(n,v,s,l).replace(RLV[l]||' ',l?lvT[l]:' ');
+  if(!a.nSlip&&!b.nSlip)return rSec('slip','เทียบกับสลิปจริง','',`<section class="ix-card pad">ยังไม่ได้กรอกยอดตามสลิปของปีนี้ กรอกได้ที่หน้าเพิ่มเติม › เทียบกับสลิปจริง</section>`);
+  const D={g:1,c:rDiff,e:'ตรงกัน'},pt=R.some(r=>r.cb&&r.cb.part);
+  return rSec('slip','เทียบกับสลิปจริง',`กรอกแล้ว ${a.nSlip} จาก ${R.length} เดือน`,`<div class="rp-g">${K('สลิปเงินเดือน',a.nSlip?w(a.diff):'—',a.nSlip?cnt(a):'ยังไม่ได้กรอก',a.nSlip?lv(a.diff):'')}${rK('รวมเดือนที่ขาด',a.nShort?bt(Math.abs(a.shortSum)):'—',a.nShort?a.nShort+' เดือน':'ไม่มีเดือนที่ขาด')}${rK('รวมเดือนที่เกิน',a.nOver?bt(a.overSum):'—',a.nOver?a.nOver+' เดือน':'ไม่มีเดือนที่เกิน')}${b.rows.length?K('สลิปโบนัส',b.nSlip?w(b.diff):'—',b.nSlip?cnt(b):'ยังไม่ได้กรอก',b.nSlip?lv(b.diff):''):''}${a.nSlip&&b.nSlip?K('รวมทั้งสองสลิป',w(a.diff+b.diff),'เงินเดือนและโบนัส',lv(a.diff+b.diff)):''}</div>
+${finT({id:'slip',n:'เทียบสลิปรายเดือน',cols:['ทั้งปี'].concat(R.map(r=>MS[r.mi])),k:[-1].concat(R.map(r=>r.mi)),t:1,g:[{n:'สลิปเงินเดือน',c:'#257DE0',r:[{n:'แอปคำนวณ',v:[a.nSlip?a.calc:null].concat(R.map(r=>r.c))},{n:'ตามสลิป',v:[a.nSlip?a.slip:null].concat(R.map(r=>r.has?r.slip:null))},Object.assign({n:'ขาดหรือเกิน',b:1,h:'rp:slip',v:[a.nSlip?a.diff:null].concat(R.map(r=>r.has?r.diff:null))},D)]},
+{n:'สลิปโบนัส',c:'#4B3FA8',r:b.rows.length?[{n:'แอปคำนวณ',s:'หลังหักภาษี',v:[b.nSlip?b.calc:null].concat(R.map(r=>bm[r.mi]?bm[r.mi].c:null))},{n:'ตามสลิป',v:[b.nSlip?b.slip:null].concat(R.map(r=>bm[r.mi]&&bm[r.mi].has?bm[r.mi].slip:null))},Object.assign({n:'ขาดหรือเกิน',b:1,v:[b.nSlip?b.diff:null].concat(R.map(r=>bm[r.mi]&&bm[r.mi].has?bm[r.mi].diff:null))},D)]:[]},
+{n:a.anyBon?'รวมสองสลิป':'',r:a.anyBon?[Object.assign({n:'ขาดหรือเกิน',b:1,v:[a.cbSum].concat(R.map(r=>r.cb?r.cb.part?`<span class="${rDiff(r.cb.v)}">${rN(r.cb.v,{g:1})}*</span>`:r.cb.v:null))},D)]:[]}]})}
+${note([a.missing.length?`ยังไม่ได้กรอกสลิปเงินเดือน ${a.missing.map(i=>MS[i]).join(' ')} จึงไม่นับในยอดทั้งปี`:'กรอกสลิปเงินเดือนครบทุกเดือนที่มีข้อมูล',b.missing.length?`ยังไม่ได้กรอกสลิปโบนัส ${b.missing.map(i=>MS[i]).join(' ')}`:'',pt?'* ยังกรอกไม่ครบสองใบ':'','ขาดคือได้จริงน้อยกว่าที่คำนวณ เกินคือได้มากกว่า รายได้ที่ลงวันอื่นไม่อยู่ในสลิปทั้งสองใบ'].filter(Boolean).join(' · '))}`);
+}
+const RINC=[['inc','รายได้รวม','#1B7F37',r=>r.t.totInc],['th','รับจริง','#257DE0',r=>r.L.thS],['fin','คงเหลือใช้จริง','#F2A600',r=>r.L.finA],['ded','รายการหัก','#B0356B',r=>r.t.totDed]];
+function rYearTrend(rows,w){
+  const lab=rows.map(r=>MS[r.mi]),mk=rows.map(r=>r.mi),n=rows.length,sum=f=>rows.reduce((a,r)=>a+f(r),0),on=RINC.filter(s=>_rp.p||!S.rpO[s[0]]),ln=S.rpT==='line'&&!_rp.p;
+  const H=['h15','h20','h30'],HC=['#84B9F3','#2F7FE0','#123F86'],HN=['×1.5','×2.0','×3.0'],hT=sum(r=>r.t.h15+r.t.h20+r.t.h30);
+  let run=0;const acc=Array(12).fill(null),fw=Array(12).fill(null);rows.forEach(r=>{run+=r.t.totInv;acc[r.mi]=run;});
+  const la=rows[n-1].mi,av=run/n,rem=11-la;if(rem>0){let v=run;fw[la]=v;for(let i=la+1;i<12;i++){v+=av;fw[i]=v;}}
+  return rSec('tr','แนวโน้มรายเดือน','',`<section class="ix-card pad" data-k="ti"><div class="ix-lbl">รายได้ รับจริง คงเหลือ และรายการหัก</div>${_rp.p?'':`<div class="rp-ctl">${seg([['bar','แท่ง'],['line','เส้น']],ln?'line':'bar','rpT','รูปแบบกราฟ')}<div class="ix-key rp-key">${RINC.map(s=>`<button data-a="rpO" data-v="${s[0]}" aria-pressed="${!S.rpO[s[0]]}" style="--c:${s[2]}"><i></i><span>${s[1]}</span></button>`).join('')}</div></div>`}
+<div class="ix-t10">${rChart({al:'กราฟรายได้ รับจริง คงเหลือ และรายการหักรายเดือน',W:rCW(),H:rCH(250,200),labels:lab,k:mk,hk:'inc',[ln?'lines':'bars']:on.map(s=>({c:s[2],d:rows.map(s[3]),dot:1}))})}</div>${_rp.p?rLeg(on.map(s=>[s[1],'box',s[2]])):''}</section>
+<div class="rp-2"><section class="ix-card pad" data-k="to"><div class="ix-lbl">ชั่วโมง OT</div><div class="ix-big s">${hT.toFixed(1)} ชม.</div><div class="ix-s14">เฉลี่ยเดือนละ ${(hT/n).toFixed(1)} ชม. ได้ค่า OT รวม ${bt(sum(r=>r.t.totOT))}</div><div class="ix-t10">${rChart({al:'กราฟชั่วโมง OT รายเดือน',W:rCW(1),H:rCH(200,180),labels:lab,k:mk,hk:'ot',lb:1,stack:1,f:v=>String(+v.toFixed(1)),lf:v=>String(+v.toFixed(v<99.95?1:0)),bars:H.map((k,i)=>({c:HC[i],d:rows.map(r=>r.t[k])}))})}</div>${rLeg(HN.map((t,i)=>[t,'box',HC[i]]))}</section>
+<section class="ix-card pad" data-k="ta"><div class="ix-lbl">เงินลงทุนสะสม</div><div class="ix-big s">${bt(run)}</div><div class="ix-s14">เฉลี่ยเดือนละ ${bt(av)}${rem>0?` ถ้าลงทุนเท่านี้ต่อ สิ้นปีจะมี ${bt(run+av*rem)}`:' ครบทั้งปีแล้ว'}</div><div class="ix-t10">${rChart({al:'กราฟเงินลงทุนสะสม',W:rCW(1),H:rCH(200,180),labels:MS,hk:'acc',lines:[{c:'#00A884',d:acc,dot:1},{c:'#7A7A84',dash:'5 6',d:fw}]})}</div>${rLeg([['สะสมจริง','line','#00A884'],rem>0&&['คาดการณ์','dash','#7A7A84']])}</section></div>`);
+}
+
+/* ══════════ รายเดือน ══════════ */
+function rMonth(){
+  const m=rpMon(),l=m.l,L=m.L,t=L.t,av=L.av,it=items(),w=rWide();let h='';
+  const age=noEmo(ageMonthTxt(CY,S.mi));
+  h+=rSec('sum','สรุปเดือนนี้',`งวด ${dS(l.pay)} – ${dS(l.end)}`,rHero({lbl:'เงินคงเหลือใช้จริง',big:L.finA,base:L.thS,sub:[age&&age!=='—'?esc(age):'',L.sm.has||av.n?`ตามแผนเหลือ ${bt(t.final)}`:''].filter(Boolean).join(' · '),pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริง'+(L.sm.has?'ตามสลิป':''),bt(L.thS),'ix-ok'],['เงินออกทั้งหมด',bt(L.thS-L.finA)],['เหลือหลังหักงบ',bt(L.lft),L.lft<-0.004?'ix-red':''],['ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan],['แบ่งลงทุน',t.totInv,COL.inv],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari],['คงเหลือใช้จริง',L.finA,COL.left,1]]}));
+  h+=rSec('kpi','ตัวชี้วัด','',rTiles(m));
+  /* รายรับ */
+  const o=getOTs(),q=otPay(l.rec.base,o.h15,o.h20,o.h30),dn=r=>`<i class="${r.dn?'d':''}" role="img" aria-label="${r.dn?'จัดการแล้ว':'ยังไม่จัดการ'}">${r.dn?ic('check',10,3.4):''}</i>`;
+  const I=(r,s)=>`<div class="rp-it">${r.x?'<i class="x"></i>':dn(r)}<span class="n">${r.h||nm(r)}${s?`<small>${s}</small>`:''}</span><span class="v">${bt(r.amt)}${r.va!=null?`<small class="${rOver(r.va-r.amt)}">จ่ายจริง ${bt(r.va)}</small>`:''}</span></div>`,X=(n,v,s)=>I({x:1,h:n,amt:v},s),dt=r=>isDt(r.dt)?dS(r.dt):'ยังไม่ระบุวันที่',J=(...a)=>a.filter(Boolean).join(' · ');
+  const G=(k,tt,sub,v,rows)=>`<section class="ix-card clip rp-grp" data-k="g-${k}">${catHead(k,tt,sub,v,'',{x:'r'})}<div>${rows}</div></section>`,wk=[['×1.5',o.h15,q.ot15],['×2.0',o.h20,q.ot20],['×3.0',o.h30,q.ot30]].filter(x=>x[1]>0),pos=a=>a.filter(r=>r.amt>0),ot=pos(it.o),ad=pos(it.a);
+  h+=rSec('inc','รายรับ','',`<div class="rp-2"><div>${G('inc','รายได้ก่อนหัก','คิดภาษี '+bt(t.totInc-t.totO)+(t.totO>0.004?' ไม่คิดภาษี '+bt(t.totO):''),bt(t.totInc),X('เงินเดือนฐาน',t.base,'ออก '+dL(l.pay))+wk.map(x=>X('OT '+x[0],x[2],x[1].toFixed(2)+' ชม.')).join('')+ad.map(r=>I(r,J(dt(r),r.sub,'คิดภาษี'))).join('')+ot.map(r=>I(r,J(dt(r),'ไม่คิดภาษี'))).join(''))}</div>
+<div>${G('stat',CAT.stat.n,'ภาษี ประกันสังคม และกองทุนฯ','−'+bt(t.sso+t.pvd+t.taxDed),pos(it.d.filter(r=>r.ct==='tax')).map(r=>I(r,J(dt(r),PM_N[r.pm]))).join('')+pos(it.stat).map(r=>I(r,J(dt(r),r.sub))).join(''))}<section class="ix-card clip rp-net" data-k="net">${rLine('รับจริงตามที่คำนวณ',bt(t.takeHome),{s:t.taxDed>0.004?'หลังหักภาษีเหลือ '+bt(t.totInc-t.taxDed)+' แล้วหักประกันสังคมและกองทุนฯ':''})}${L.sm.has?rLine('ส่วนต่างตามสลิป',Math.abs(L.sm.d)<0.005?'ตรงกัน':rN(L.sm.d,{g:1}).replace(/^([+−])/,'$1฿'),{c:rDiff(L.sm.d),s:[L.sm.hs?`สลิปเงินเดือน ${bt(nf(l.rec.slip))} แอปคำนวณ ${bt(L.sm.salC)}`:'',L.sm.hb?`สลิปโบนัส ${bt(nf(l.rec.slipB))} แอปคำนวณ ${bt(L.sm.bonC)}`:''].filter(Boolean).join('<br>')})+rLine('รับจริงตามสลิป',bt(L.thS),{b:1}):''}</section></div></div>`);
+  /* เงินออก */
+  const R4=(k,a,v,sub)=>a.length?G(k,CAT[k].n,sub||a.length+' รายการ',bt(v),a.map(r=>I(r,J(dt(r),r.k==='i'?r.sub:r.k==='x'?'':PM_N[r.pm],r.k==='p'?r.sub:'',r.note?esc(r.note):''))).join('')):'';
+  const D=k=>pos(it.d.filter(r=>r.ct===k));
+  const out=[R4('fix',D('fix'),t.fixDed),R4('plan',pos(it.p),t.totPlan),R4('vari',D('var'),t.varDed),R4('inv',pos(it.i),t.totInv),R4('acct',pos(it.x),L.xa.p,'ใช้เงินเดิมในบัญชี ไม่หักจากเงินเดือนงวดนี้')].filter(Boolean);
+  h+=rSec('out','เงินออก','ตามแผน '+b0(t.otherDed+t.totPlan+t.totInv),out.length?`<div class="rp-col">${out.join('')}</div>`:'<section class="ix-card pad">เดือนนี้ยังไม่มีรายการเงินออก</section>');
+  h+=rSec('eq','กระทบยอดทีละบรรทัด','',rEq(m)+note([cfgNum('floor')>0?'เงินสำรองขั้นต่ำ '+b0(cfgNum('floor')):'',ccOn()?`บัตรเครดิตตัดรอบวันที่ ${esc(_cfg.ccCut)} จ่ายวันที่ ${esc(_cfg.ccDue)}`:''].filter(Boolean).join(' · '))+(_rp.p?'':`<section class="ix-card rows ix-t10">${row('go','flow','แก้งบ ยอดยกมา และบัตรเครดิต','')}</section>`));
+  /* วิธีจ่าย */
+  const pk=['bank','cash','credit'],pv=(a,k)=>a.filter(r=>(PM_N[r.pm]?r.pm:'bank')===k).reduce((s,r)=>s+r.amt,0),pr=(k,a,n)=>{const v=pk.map(x=>pv(a,x)),s=v.reduce((x,y)=>x+y,0);return s>0.004?{n:`<i class="dot" style="background:${CAT[k].c}"></i>${n||CAT[k].n}`,v:v.concat(s),z:1,raw:v}:null;};
+  const pa=[pr('stat',it.stat.concat(it.d.filter(r=>r.ct==='tax'))),pr('fix',D('fix')),pr('plan',it.p),pr('vari',D('var'))].filter(Boolean),pi=pr('inv',it.i.map(r=>({...r,pm:'bank'}))),pt=(a,n)=>{const v=pk.map((_,i)=>a.reduce((s,r)=>s+r.raw[i],0));return{n,b:1,v:v.concat(v.reduce((x,y)=>x+y,0)),z:1};};
+  const all=['a','o','stat','d','p','i','x'].reduce((a,k)=>a.concat(it[k].filter(r=>r.amt>0)),[]),ck=['inc'].concat(CATO).map(k=>{const l=all.filter(r=>catOf(r)===k),dn=l.filter(r=>r.dn),s=a=>a.reduce((t,r)=>t+r.amt,0);return{k,l,dn,t:s(l),d:s(dn)};}).filter(x=>x.l.length),cn=all.length,cd=all.filter(r=>r.dn).length,pend=ck.reduce((a,x)=>a.concat(x.l.filter(r=>!r.dn).map(r=>[r,x.k])),[]),cnm=k=>k==='inc'?'เงินเข้า':CAT[k].n;
+  h+=rSec('pm','จ่ายด้วยวิธีไหน','',finT({id:'mpm',n:'เงินออกแยกหมวดและวิธีจ่าย',h:'หมวด',cols:['บัญชี','เงินสด','บัตรเครดิต','รวม'],k:[],g:[{r:pa.concat(pt(pa,'รวมรายการหัก'))},{r:pi?[pi,pt(pa.concat(pi),'รวมกับแบ่งลงทุน')]:[]}]})+note(`ยอดตามแผน รวมที่หักก่อนเงินถึงมือด้วย ถ้าไม่นับผ่อนและประกัน รวมรายการหักคือ ${bt(t.sso+t.pvd+t.otherDed+t.taxDed)} · หน้าภาพรวมนับเฉพาะเงินที่จ่ายหลังเงินถึงมือ และใช้ยอดจ่ายจริงเมื่อกรอกไว้`));
+  if(cn)h+=rSec('ck','ความคืบหน้า',`${cd} จาก ${cn} รายการ`,`<div class="rp-2"><section class="ix-card pad" data-k="ck"><div class="ix-prog"><i style="width:${(cd/cn*100).toFixed(1)}%"></i></div>${ck.map(x=>`<div class="rp-sh"><div><span class="n"><i style="background:${CAT[x.k].c}"></i>${cnm(x.k)} <small>${x.dn.length}/${x.l.length}</small></span><span class="v">${b0(x.d)} <small class="w">จาก ${b0(x.t)}</small></span></div><div class="b">${x.dn.length?`<u style="width:${(x.dn.length/x.l.length*100).toFixed(1)}%;background:${CAT[x.k].c}"></u>`:''}</div></div>`).join('')}</section>
+<section class="ix-card pad" data-k="pd"><div class="ix-lbl">${pend.length?`ยังไม่จัดการ ${pend.length} รายการ`:'จัดการครบทุกรายการแล้ว'}</div>${pend.map(p=>`<div class="rp-pt"><i style="background:${CAT[p[1]].c}"></i><span class="n">${nm(p[0])}<small>${cnm(p[1])}${isDt(p[0].dt)?' · '+dS(p[0].dt):''}</small></span><span class="v">${bt(p[0].amt)}</span></div>`).join('')}</section></div>`);
+  h+=rSec('flow','กระแสเงินรายวัน','',rFlow(m));
+  return h;
+}
+
+/* ══════════ หน้าจอ ══════════ */
+S.rpC='';S.rpM=null;S.rpT='bar';S.rpO={};S.rpS='sum';
+PG.report={t:'รายงาน',one:false,enter(v){
+  S.rpS='sum';
+  if(v==='year'){if(CT!==12){S.mi=CT;switchTab(12);}}
+  else{if(CT===12)switchTab(S.mi);if(num('fBase')>0)saveM('auto');}
+},leave(){if(S.tab!=='year'&&CT===12)switchTab(S.mi);if(S.tab==='year'&&CT!==12)switchTab(12);},
+h(v){
+  const y=v==='year',ok=y?yrRows().length:live().L,hd=backHead(y?'รายงานปี '+(CY+543):'รายงาน '+mName(CY,S.mi),ok?circ('print','พิมพ์หรือบันทึก PDF','print'):'');
+  if(!ok)return hd+(y?`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('report',32)}</div><h2>ปี ${CY+543} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน แล้วรายงานจะแสดงที่นี่</p></section>`:firstRun());
+  const body=y?rYear():rMonth();
+  const has=RPS[y?'y':'m'].filter(x=>body.includes(`id="rp-${x[0]}"`));
+  return hd+`<nav class="rp-nav" aria-label="ไปยังหัวข้อ">${rChips(has,has.some(x=>x[0]===S.rpS)?S.rpS:'sum','rj','หัวข้อในรายงาน')}</nav><main class="rp">${body}<div class="rp-end"><button class="ix-cta" data-a="print">${ic('print',20)}<span>พิมพ์หรือบันทึก PDF</span></button></div></main>`;
+}};
+act.rpC=v=>{S.rpC=v||'';draw();};act.rpM=v=>{S.rpM=+v;draw();};act.rpT=v=>{S.rpT=v;draw();};
+act.rpO=v=>{S.rpO[v]=!S.rpO[v];if(RINC.every(s=>S.rpO[s[0]]))S.rpO[v]=false;draw();};
+/* แถบหัวข้อ: แตะแล้วเลื่อนไปหา · เลื่อนเองแถบก็ตามให้ */
+let _rjT=0;
+const rSm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+function rpMark(id){
+  S.rpS=id;const n=document.querySelector('.rp-nav .rp-chips');if(!n)return;
+  n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===id));thumbs();
+  const b=n.querySelector('[aria-pressed=true]');if(b)n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:rSm()});
+}
+/* หลังวาด: แถวชิปเลื่อนให้เห็นตัวที่เลือก (เฉพาะเมื่อตัวที่เลือกเปลี่ยน จะได้ไม่แย่งนิ้วที่กำลังเลื่อนอยู่) */
+const _rcS=new WeakMap();
+function rpAfter(){
+  document.querySelectorAll('#ix-body .rp-chips').forEach(c=>{
+    const b=c.querySelector('[aria-pressed=true]'),v=b?b.dataset.a+b.dataset.v:'';if(!b||_rcS.get(c)===v)return;
+    const first=!_rcS.has(c);_rcS.set(c,v);
+    if(b.offsetLeft<c.scrollLeft+16||b.offsetLeft+b.offsetWidth>c.scrollLeft+c.clientWidth-16)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:first?'auto':rSm()});
+  });
+}
+const rpOff=()=>{const n=document.querySelector('.rp-nav');return n?n.offsetTop===undefined?120:parseFloat(getComputedStyle(n).top||0)+n.offsetHeight:120;};
+act.rj=v=>{const e=$('rp-'+v);if(!e)return;_rjT=Date.now()+900;rpMark(v);window.scrollTo({top:v==='sum'?0:Math.max(0,e.getBoundingClientRect().top+window.scrollY-rpOff()+10),behavior:rSm()});};
+window.addEventListener('scroll',()=>{
+  if(Date.now()<_rjT||!document.body.classList.contains('ix-rp'))return;
+  const s=[...document.querySelectorAll('#ix-body .rp-s')];if(!s.length)return;
+  const y=rpOff()+60;let c=s[0];s.forEach(e=>{if(e.getBoundingClientRect().top<=y)c=e;});
+  if(innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)c=s[s.length-1];
+  const id=c.id.slice(3);if(id!==S.rpS)rpMark(id);
+},{passive:true});
+
+/* ── กล่องชี้เมาส์ของรายงาน ── */
+const RH={
+  ot:r=>hH('ค่า OT '+MF[r.mi])+[['×1.5',r.t.h15],['×2.0',r.t.h20],['×3.0',r.t.h30]].filter(x=>x[1]>0).map(x=>hR(x[0],x[1].toFixed(2)+' ชม.')).join('')+hR('รวม',(r.t.h15+r.t.h20+r.t.h30).toFixed(2)+' ชม.','t')+hR('ได้ค่า OT',bt(r.t.totOT),'b'),
+  sm:r=>{const s=r.L.sm,c=r.L.rec;return hH('ส่วนต่างตามสลิป '+MF[r.mi])+(s.hs?hR('สลิปเงินเดือน',bt(nf(c.slip)))+hR('แอปคำนวณ',bt(s.salC),'s')+hR('ต่างกัน',Math.abs(s.dS)<0.005?'ตรงกัน':hSg(s.dS),'t'):hP('ยังไม่ได้กรอกสลิปเงินเดือน'))+(s.hb?hR('สลิปโบนัส',bt(nf(c.slipB)))+hR('แอปคำนวณ',bt(s.bonC),'s')+hR('ต่างกัน',Math.abs(s.dB)<0.005?'ตรงกัน':hSg(s.dB),'t'):'')+(s.hs&&s.hb?hR('รวมสองสลิป',hSg(s.d),'t b'):'');},
+  av:r=>KPI.act(r.L),
+  fcf:r=>hH('หลังจ่ายภาระคงที่ '+MF[r.mi])+hR('รับจริง',bt(r.L.thS))+hR('ผ่อนและประกัน',hMi(r.t.totPlan),'s')+hR('ค่าใช้จ่ายคงที่',hMi(r.t.fixDed),'s')+hR('แบ่งลงทุน',hMi(r.t.totInv),'s')+hR('เหลือใช้จ่ายผันแปร',bt(r.t.fcf+r.L.sm.d),'t b'),
+  bud:r=>hH('งบของงวด '+MF[r.mi])+(r.L.wkm>0?hR(`วันหยุด ${r.L.wkN} วัน × ${b0(r.L.wkd)}`,bt(r.L.wkm)):'')+(r.L.wdm>0?hR(`วันธรรมดา ${r.L.wdN} วัน × ${b0(r.L.wdd)}`,bt(r.L.wdm)):'')+hR('รวม',bt(r.L.bud),'t b'),
+  ob:r=>hH('ยอดยกมา '+MF[r.mi])+hR('ยอด',bt(r.cl.o.v),'b')+hP(r.cl.o.src==='set'?'กรอกเอง จากเงินในบัญชีจริง':r.cl.o.src==='auto'?'ยกมาจากยอดยกไปของ '+ymTh(r.cl.o.from):'เดือนก่อนไม่มีข้อมูล เริ่มนับจาก 0'),
+  xa:r=>hH('จ่ายจากเงินในบัญชี '+MF[r.mi])+r.L.xa.rows.map(x=>hR(esc(x.n)+(x.dt?` <small>${dS(x.dt)}</small>`:''),bt(x.ac))).join('')+hR('รวม',bt(r.L.xa.u),'t b'),
+  cl:r=>hH('ยอดยกไป '+MF[r.mi])+yobParts(r).map((x,j)=>hR(x[0],j?hSg(x[1]):bt(x[1]),j>1?'s':'')).join('')+hR('ยอดยกไปงวดหน้า',bt(r.cl.v),'t b'),
+  pva:r=>{const d=r.L.lft-r.L.planLft;return hH(MF[r.mi])+hR('เหลือหลังหักงบ',bt(r.L.lft),'b')+hR('ตามแผน',bt(r.L.planLft),'s')+hR('ต่างจากแผน',Math.abs(d)<0.005?'ตรงแผน':hSg(d),'t');},
+  cat:(r,rows)=>{const j=rows.indexOf(r),c=rpCats(rows),s=c.some(x=>x.k===S.rpC)?S.rpC:'';return hH('เงินออก '+MF[r.mi],s?CAT[s].s:'',s||undefined)+(s?c.find(x=>x.k===s).l.filter(x=>x.d[j]>0.004).map(x=>hR(esc(x.n),bt(x.d[j]))).join(''):c.filter(x=>x.d[j]>0.004).map(x=>hR(hDot(x.k)+CAT[x.k].n,bt(x.d[j]))).join(''))+hR('รวม',bt(c.filter(x=>!s||x.k===s).reduce((a,x)=>a+x.d[j],0)),'t b');},
+  pm:r=>{const p=buildPmYear();return hH('วิธีจ่าย '+MF[r.mi])+PM_ORDER.filter(k=>p.per[k][r.mi]>0.004).map(k=>hR(`<b class="dot" style="background:${RPM[k][1]}"></b>${RPM[k][0]}`,bt(p.per[k][r.mi]))).join('')+hR('รวม',bt(PM_ORDER.reduce((a,k)=>a+p.per[k][r.mi],0)),'t b');},
+  slip:r=>HV.slipM(r.mi).replace(/<p class="go">.*?<\/p>/,''),
+  inc:r=>hH(MF[r.mi])+RINC.filter(s=>!S.rpO[s[0]]).map(s=>hR(`<b class="dot" style="background:${s[2]}"></b>${s[1]}`,bt(s[3](r)))).join('')
+};
+HV.rp=v=>{
+  const p=v.split(':'),k=p[0],rows=yrRows();
+  if(k==='fc'){const fc=buildForecast(_fcN),i=fc.months.findIndex(m=>m.ym===p[1]);return i<0?hH(ymTh(p[1]))+hR('ยอดยกไปจริง',bt(closingOf(p[1]).v),'b'):HV.fc(i);}
+  if(k==='acc'){const i=+p[1];let run=0,la=-1;rows.forEach(r=>{if(r.mi<=i)run+=r.t.totInv;la=r.mi;});const r=rows.find(x=>x.mi===i),all=rows.reduce((a,x)=>a+x.t.totInv,0);return hH('เงินลงทุนสะสม '+MS[i],i>la?'คาดการณ์':'')+(r?hR('ลงทุนเดือนนี้',bt(r.t.totInv)):'')+hR(i>la?'ถ้าลงทุนเท่าค่าเฉลี่ย':'สะสมถึงเดือนนี้',bt(i>la?all+all/rows.length*(i-la):run),'t b');}
+  const r=rows.find(x=>x.mi===+p[1]);return r&&RH[k]?RH[k](r,rows):'';
+};
+
+/* ══════════ พิมพ์ ══════════ — เติมเนื้อหาลง #ix-print ก่อนพิมพ์ทุกครั้ง ทั้งจากปุ่มในแอปและคำสั่งพิมพ์ของเบราว์เซอร์ */
+function rpFill(){
+  const top=S.stack[S.stack.length-1],y=top&&top.p==='report'?top.v==='year':CT===12,el=$('ix-print');if(!el)return;
+  Object.keys(CTX).forEach(k=>delete CTX[k]);
+  let h='';_rp={p:1,l:y};
+  try{h=ledBatch(()=>(y?yrRows().length:live().L)?(y?rYear():rMonth()):`<p>${y?'ปี '+(CY+543):mName(CY,S.mi)} ยังไม่มีข้อมูล</p>`);}
+  catch(e){console.error(e);h='';if(!y&&num('fBase')>0)doCalc(true);}   /* วาดไม่ได้ → พิมพ์หน้าสรุปเดิม */
+  _rp={p:0,l:0};Object.keys(CTX).forEach(k=>delete CTX[k]);
+  el.className=y?'rp y':'rp m';
+  el.innerHTML=h?`<header><h1>${y?'รายงานปี '+(CY+543):'รายงาน '+mName(CY,S.mi)}</h1><span>พิมพ์เมื่อ ${dL(dtToday())}</span></header>${h}`:'';
+}
+window.addEventListener('beforeprint',rpFill);
+act.print=()=>{rpFill();window.print();};
+/* หมุนจอหรือย่อขยายหน้าต่าง → วาดกราฟใหม่ให้พอดีความกว้าง */
+window.addEventListener('resize',()=>{if(document.body.classList.contains('ix-rp'))later();});
 /* ══════════ เริ่มทำงาน ══════════ */
 const roots='#ios,#ix-sheets,#ix-toast';
 const PRESS='#ios button,#ix-sheets button,#ix-toast button,.modal-box button,#calc-panel button';
@@ -11094,8 +11612,6 @@ document.querySelectorAll('.modal-overlay').forEach(m=>{
   document.addEventListener('pointercancel',()=>{clearTimeout(tm);const e=el;el=null;if(e)e.removeAttribute('data-press');},true);
   window.addEventListener('blur',off);
 })();
-/* ── พิมพ์ ── ใช้หน้าผลคำนวณ/สรุปปีเดิม จัดรูปเป็น A4 เหมือนที่เคยพิมพ์ */
-window.addEventListener('beforeprint',()=>{if(CT!==12&&num('fBase')>0)doCalc(true);});
 window.addEventListener('pageshow',later);document.addEventListener('visibilitychange',()=>{if(!document.hidden)later();});
 let _rw=innerWidth;window.addEventListener('resize',()=>{thumbs(true);fitBars();hideTip();if((innerWidth>=900)!==(_rw>=900))later();_rw=innerWidth;});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{thumbs(true);fitBars();});
