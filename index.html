@@ -941,7 +941,7 @@ body.ix-lock{overflow:hidden}
 .ix-wait .g{display:grid;gap:14px;margin:14px 16px 0}
 .ix-wait .g i{height:250px;animation:ixwait 1.6s ease-in-out .5s infinite alternate}
 @keyframes ixwait{to{opacity:.55}}
-@media screen and (min-width:900px){.ix-wait .g{grid-template-columns:1fr 1fr}.ix-wait .g i{height:330px}}
+@media screen and (min-width:900px){.ix-wait .g{grid-template-columns:1fr 1fr}.ix-wait .g i{height:330px}.ix-wait .g i:first-child{grid-column:1/-1;height:310px}}
 
 /* ── โครงหน้า ── */
 #ix-view{width:100%;max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(116px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
@@ -1375,6 +1375,12 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   .ix-wrap.one{max-width:720px}
   .ix-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px;align-items:start}
   .ix-cols>div>.ix-sect:first-child{margin-top:14px}
+  .ix-cols.r>div>.ix-sect:first-child{margin-top:26px}
+  .ix-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:center;padding-bottom:20px}
+  .ix-cols.r .ix-sect>*{white-space:nowrap}   /* หัวข้อสองฝั่งต้องสูงเท่ากัน การ์ดจึงเริ่มระดับเดียวกัน */
+  .ix-hero .ix-grid2{margin:8px 0 0;gap:8px}
+  #ios .ix-hero .ix-tile{background:var(--ix-bg);border-radius:16px;padding:12px 14px}
+  #ios .ix-hero .ix-tile b{font-size:19px;line-height:26px}
   #ix-nav{left:0;right:auto;top:0;bottom:0;width:252px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:26px 14px;background:rgba(255,255,255,.7);border-right:1px solid var(--ix-line);pointer-events:auto}
   /* nav ไม่มีกล่องของตัวเอง ปุ่มทุกปุ่มจึงเรียงในแถบซ้ายโดยตรง — "สรุปปี" ลงไปอยู่ล่างสุดของแถบได้ */
   #ix-nav nav{display:contents}
@@ -1394,6 +1400,8 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   body.ix-rp #legacy{margin-left:252px!important}
 }
 /* มือถือแนวนอน: หน้ารายเดือนแสดงตารางเต็มทุกช่อง */
+@media screen and (min-width:900px) and (max-width:1099px){.ix-hero{gap:0 20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ix-hero .amt{font-size:42px}.ix-hero .amt.l{font-size:35px}.ix-hero .ix-part .v{min-width:66px}.ix-due-n{display:none}
+#ios .ix-hero .ix-io button,#ios .ix-hero .ix-tile{padding-left:12px;padding-right:8px}#ios .ix-hero .ix-tile b{font-size:17px;letter-spacing:-.5px}.ix-cols.r .ix-tile.k{padding:14px 10px 14px 14px}.ix-cols.r .ix-tile.k b{font-size:20px;letter-spacing:-.6px}}
 @media screen and (orientation:landscape) and (max-height:500px){
   .ix-tblw{display:block}
   .ix-tblw~.ix-acc{display:none}
@@ -9808,17 +9816,18 @@ TB.main=()=>{
   const t=L.t,av=L.av,th=L.thS;
   const parts=[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix,'out','fix'],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan,'out','plan'],['แบ่งลงทุน',t.totInv,COL.inv,'inv','inv'],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari,'out','vari'],['คงเหลือใช้จริง',L.finA,COL.left,'','left']];
   const fin=f2(L.finA).split('.');
-  const hero=`<section class="ix-card ix-hero ix-t14" data-k="hero" aria-label="เงินคงเหลือใช้จริง"><div class="ix-lbl">เงินคงเหลือใช้จริง</div>
-<div class="amt${fin[0].length>7?' l':''}${L.finA<0?' ix-red':''}" data-h="left"><span>${L.finA<-0.004?'−':''}฿${fin[0]}</span><small>.${fin[1]}</small></div>
-<div class="ix-io"><button data-a="toItems" data-v="in"><span>รายรับ${L.sm.has?'ตามสลิป':'หลังหัก'}</span><b class="ix-ok">+${b0(th)}</b></button><button data-a="toItems" data-v="out"><span>เงินออกทั้งหมด</span><b>−${b0(th-L.finA)}</b></button></div>
-<div class="ix-stack" role="img" aria-label="${parts.map(p=>p[0]+' '+pc(p[1],th,0)).join(', ')}">${parts.filter(p=>p[1]>0).map(p=>`<div style="flex:${Math.max(0,p[1]).toFixed(2)} 1 0;background:${p[2]}"></div>`).join('')}</div>
-${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+p[4]+'"':'div'} data-h="${i<4?'cat:'+p[4]:'left'}" class="ix-part${i===4?' b':''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],th,0)}</span><span class="v">${b0(p[1])}</span></${i<4?'button':'div'}>`).join('')}</section>`;
+  const wide=innerWidth>=900;   /* จอคอม: การ์ดยอดคงเหลือกว้างเต็มแถว ใต้นั้น รายรับ (ซ้าย) คู่กับ ต้องจ่าย (ขวา) หัวข้อตรงกัน */
   const tiles=`<section class="ix-grid2 ix-t10" data-k="t2"><button class="ix-tile" data-a="sheet" data-v="budget"><span class="ix-s13">เหลือหลังหักงบ</span><b class="${L.lft<-0.004?'ix-red':''}">${bt(L.lft)}</b><span class="ix-s12">${L.wkm>0&&L.wdm>0?'งบวันหยุด '+b0(L.wkm)+'<br>งบวันธรรมดา '+b0(L.wdm):L.wkm>0?'กันงบวันหยุด '+b0(L.wkm):L.wdm>0?'กันงบวันธรรมดา '+b0(L.wdm):'ยังไม่ได้ตั้งงบวันหยุด'}</span></button>
 <button class="ix-tile" data-a="sheet" data-v="open"><span class="ix-s13">ยกไปงวดหน้า</span><b class="${l.close<cfgNum('floor')-0.004?'ix-red':''}">${b0(l.close)}</b><span class="ix-s12">${l.op.src==='none'?'ยังไม่มียอดยกมา':'ยกมา '+b0(l.op.v)}</span></button></section>`;
+  const hero=`<section class="ix-card ix-hero ix-t14" data-k="hero" aria-label="เงินคงเหลือใช้จริง"><div><div class="ix-lbl">เงินคงเหลือใช้จริง</div>
+<div class="amt${fin[0].length>7?' l':''}${L.finA<0?' ix-red':''}" data-h="left"><span>${L.finA<-0.004?'−':''}฿${fin[0]}</span><small>.${fin[1]}</small></div>
+<div class="ix-io"><button data-a="toItems" data-v="in"><span>รายรับ${L.sm.has?'ตามสลิป':'หลังหัก'}</span><b class="ix-ok">+${b0(th)}</b></button><button data-a="toItems" data-v="out"><span>เงินออกทั้งหมด</span><b>−${b0(th-L.finA)}</b></button></div>${wide?tiles:''}</div><div>
+<div class="ix-stack" role="img" aria-label="${parts.map(p=>p[0]+' '+pc(p[1],th,0)).join(', ')}">${parts.filter(p=>p[1]>0).map(p=>`<div style="flex:${Math.max(0,p[1]).toFixed(2)} 1 0;background:${p[2]}"></div>`).join('')}</div>
+${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+p[4]+'"':'div'} data-h="${i<4?'cat:'+p[4]:'left'}" class="ix-part${i===4?' b':''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],th,0)}</span><span class="v">${b0(p[1])}</span></${i<4?'button':'div'}>`).join('')}</div></section>`;
   const f=flow();
   let chart='';
   if(f){
-    const fl=f.floorV,wide=innerWidth>=900;
+    const fl=f.floorV;
     chart=sect('กระแสเงินงวดนี้','<button data-a="go" data-v="flow">ดูรายวัน</button>')+`<section class="ix-card" data-k="chart"><button class="ix-chart" data-a="go" data-v="flow" data-h="flow"><span class="ix-lbl">ยอดเงิน${f.full}</span>${flowSvg(f,{id:'mini',W:wide?455:318,H:wide?170:138,attr:`role="img" aria-label="ยอดเงินรายวัน${f.full} เริ่ม ${b0(f.line[f.a])} สูงสุด ${b0(f.line[f.hi])} สิ้นงวด ${b0(f.line[f.b])}"`})}
 <div class="ix-3"><span>${dS(f.dt(f.a))}<b>${b0(f.line[f.a])}</b></span><span>สูงสุด ${dS(f.dt(f.hi))}<b>${b0(f.line[f.hi])}</b></span><span>${dS(f.dt(f.b))}<b>${b0(f.line[f.b])}</b></span></div>
 <div class="ix-foot">${fl>0?`เส้นประคือเงินสำรองขั้นต่ำ ${b0(fl)} ${f.line[f.lo]>=fl-0.004?'งวดนี้ยอดไม่ต่ำกว่าเส้นนี้':`<span class="ix-warn">ยอดต่ำกว่าเส้นนี้ช่วง ${dS(f.dt(f.lo))}</span>`}`:'ยังไม่ได้ตั้งเงินสำรองขั้นต่ำ ตั้งได้ในหน้าดูรายวัน'}</div></button><div class="ix-sws">${viewSw(l)}</div></section>`;
@@ -9832,7 +9841,7 @@ ${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+
   const sd=L.sm.has?(Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ':'เกิน ')+'฿'+f2(L.sm.d)):'ยังไม่กรอก';
   const ck=sect('ตรวจสอบ')+`<section class="ix-card rows">${row('go','slip','เทียบกับสลิปจริง',sd,{c:L.sm.has&&L.sm.d<-0.004?'ix-warn':''})}${row('go','flow','ใช้เงินในบัญชีได้อีก',b0(l.spend),{c:l.spend<0?'ix-red':'',h:'spend'})}${row('go','tax','ภาษีหัก ณ ที่จ่าย',b0(t.taxDed))}${row('go','report:month','รายงานฉบับเต็มและพิมพ์','',{})}</section>`;
   const age=ageMonthTxt(CY,S.mi),bd=/เดือนเกิด/.test(age)?note(esc(noEmo(age))):'';
-  return head+bd+`<main><div class="ix-cols"><div>${hero}${tiles}${mainInc(l,L)}</div><div>${mainDue()}${chart}${an}${ck}</div></div></main>`;
+  return head+bd+`<main>${hero}${wide?'':tiles}<div class="ix-cols r" data-k="r1"><div>${mainInc(l,L)}</div><div>${mainDue()}</div></div><div class="ix-cols r" data-k="r2">${chart?`<div>${chart}</div><div>${an}${ck}</div>`:`<div>${an}</div><div>${ck}</div>`}</div></main>`;
 };
 function mainDue(){
   const d=dueList(),c=ckTotals();
@@ -9841,7 +9850,7 @@ function mainDue(){
   /* แถบสีซ้ายของแถว = หมวด · จัดเป็นหมวดแล้วไม่ต้องมีป้ายซ้ำทุกแถว */
   const one=r=>{const k=catOf(r);return`<div class="ix-sw" data-k="${r.k}:${esc(r.id)}"><div class="ix-it" style="${catV(k)}">${tickBtn(r,'tickMain')}<button class="ix-main${r.dn?' off':''}" data-a="edit" data-v="${r.k}:${esc(r.id)}"><span class="n"><span class="ix-n1">${nm(r)}</span><span class="ix-s13">${dueSub(r)}</span></span><span class="v">${amtCell(r)}${byC?'':catTag(k)}</span></button></div></div>`;};
   const grp=k=>{const a=list.filter(r=>catOf(r)===k);if(!a.length)return'';const o=a.filter(r=>!r.dn);return catHead(k,CAT[k].n,o.length?`ยังไม่จ่าย ${o.length} รายการ`:'จ่ายครบแล้ว',bt(o.reduce((t,r)=>t+r.amt,0)),'',{m:1,h:'cat:'+k})+a.map(one).join('');};
-  return sect('ต้องจ่ายต่อไป',`<span>จัดการแล้ว ${c.d} จาก ${c.n}</span>`)+`<section class="ix-card clip ix-due" data-k="due"><div class="ix-due-h"><div><span class="ix-s14">${d.open.length?`ยังไม่จ่าย ${d.open.length} รายการ`:'ยอดค้าง'}</span><b>${bt(sum)}</b></div><div class="ix-prog" role="img" aria-label="จัดการแล้ว ${c.d} จาก ${c.n} รายการ"><i style="width:${c.n?(c.d/c.n*100).toFixed(1):0}%"></i></div></div>
+  return sect('ต้องจ่ายต่อไป',`<span><span class="ix-due-n">จัดการ</span>แล้ว ${c.d} จาก ${c.n}</span>`)+`<section class="ix-card clip ix-due" data-k="due"><div class="ix-due-h"><div><span class="ix-s14">${d.open.length?`ยังไม่จ่าย ${d.open.length} รายการ`:'ยอดค้าง'}</span><b>${bt(sum)}</b></div><div class="ix-prog" role="img" aria-label="จัดการแล้ว ${c.d} จาก ${c.n} รายการ"><i style="width:${c.n?(c.d/c.n*100).toFixed(1):0}%"></i></div></div>
 ${S.all&&more?`<div class="ix-due-s">${seg([['cat','แยกตามหมวด'],['date','เรียงตามวันที่']],S.dueBy,'dueBy','จัดรายการตาม')}</div>`:''}${byC?CATO.map(grp).join(''):list.map(one).join('')}
 ${d.open.length?'':left>0?`<button class="ix-alldone" style="width:100%" data-a="toItems" data-v="in">${ic('check',22,2.6)}<span>จ่ายครบแล้ว เหลือติ๊กรับเงินอีก ${left} รายการ</span></button>`:`<div class="ix-alldone">${ic('check',22,2.6)}<span>จัดการครบทุกรายการแล้ว</span></div>`}
 ${more?`<button class="ix-more" data-a="allDue">${S.all?'แสดงน้อยลง':`ดูอีก ${d.show.length-4} รายการ`}</button>`:''}</section>`;
