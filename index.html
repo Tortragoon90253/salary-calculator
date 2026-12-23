@@ -1213,7 +1213,18 @@ input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;pad
       <div class="steps-title">📋 วิธีตั้งค่าครั้งแรก (ทำครั้งเดียว)</div>
       <ol>
         <li>ไปที่ <strong>console.firebase.google.com</strong> แล้วสร้างโปรเจกต์ใหม่</li>
-        <li>เปิด <strong>Firestore Database</strong> → เลือก mode <strong>Test mode</strong></li>
+        <li>เปิด <strong>Firestore Database</strong> → เลือก mode <strong>Production mode</strong></li>
+        <li>เปิดแท็บ <strong>Rules</strong> ลบของเดิม วางกฎนี้ แล้วกด <strong>Publish</strong><br>
+          <code class="fb-rules">rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /salary_data/{id} {
+      allow get, create, update: if true;
+    }
+  }
+}</code>
+          <button type="button" class="fb-rules-cp" onclick="copyFbRules(this)">คัดลอกกฎ</button><br>
+          เคยเลือก <strong>Test mode</strong> ไว้ต้องเปลี่ยนเป็นกฎนี้ เพราะโหมดทดสอบหมดอายุเองใน 30 วัน แล้วทุกเครื่องจะหยุดซิงค์</li>
         <li>ไปที่ <strong>Project Settings → General</strong> แล้ว Copy<br>
           &nbsp;&nbsp;• <strong>Web API Key</strong> และ <strong>Project ID</strong></li>
         <li>กรอกข้อมูลด้านล่าง แล้วกด <strong>บันทึก Config</strong></li>
@@ -1226,9 +1237,9 @@ input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;pad
     <label class="modal-lbl modal-lbl-mt">Project ID</label>
     <input id="fbProjectId" class="gsin" type="text" placeholder="my-project-12345">
 
-    <label class="modal-lbl modal-lbl-mt">Document ID (ชื่อผู้ใช้/อุปกรณ์)</label>
+    <label class="modal-lbl modal-lbl-mt">Document ID (ชื่อชุดข้อมูล)</label>
     <input id="fbDocId" class="gsin" type="text" placeholder="default">
-    <div class="gs-hint">Document ID ใช้แยกข้อมูลระหว่างผู้ใช้ — ใส่ชื่อใดก็ได้ (เช่น ชื่อของคุณ)</div>
+    <div class="gs-hint">ทุกเครื่องต้องใส่ Project ID และ Document ID <strong>เหมือนกันทุกตัวอักษร</strong> ถึงจะเห็นข้อมูลชุดเดียวกัน ใครรู้สองค่านี้ก็เปิดข้อมูลได้ จึงควรตั้งชื่อที่เดายาก</div>
 
     <div id="fbStatus" class="gs-status-bar"></div>
 
@@ -1681,10 +1692,27 @@ let fbUnsubscribe=null;
    ยังไม่เคย = ข้อมูลในเครื่องอาจเป็นของที่ไม่เคยขึ้น cloud (ใช้แบบ local มาก่อน) → ถามก่อนว่าจะส่งขึ้นไหม
    เคยแล้ว   = cloud คือของจริง เดือนที่มีแค่ในเครื่อง (ไม่ได้ค้างส่ง) คือเดือนที่เครื่องอื่นลบไปแล้ว → ลบตาม */
 const SKS='sol_v5_fbsynced';
+/* ชื่อที่ใช้แยกสถานะซิงค์ในเครื่อง = Project ID + Document ID
+   เดิมใช้ Document ID อย่างเดียว — ย้ายไปโปรเจกต์ใหม่แต่ใช้ชื่อเอกสารเดิม แอปนึกว่า "เคยซิงค์กับที่นี่แล้ว"
+   พอเจอ cloud ว่างเปล่าจึงถือว่าเครื่องอื่นลบทิ้ง แล้วลบข้อมูลในเครื่องทั้งหมดโดยไม่ถาม */
+const fbKey=()=>(fbCfg&&fbCfg.projectId?fbCfg.projectId+'/':'')+fbDocId;
+/* ย้ายสถานะแบบเก่า (ชื่อเอกสารอย่างเดียว) ของการเชื่อมต่อที่ใช้อยู่ มาเป็นแบบใหม่ — ครั้งเดียว */
+function fbKeyMigrate(cfg){
+  if(!cfg||!cfg.projectId)return;
+  const o=cfg.docId||'default',n=cfg.projectId+'/'+o;
+  [SKS,SKB,SKP,SKTP].forEach(k=>{
+    try{
+      const all=JSON.parse(localStorage.getItem(k)||'{}')||{};
+      if(!(o in all))return;
+      if(!(n in all))all[n]=all[o];
+      delete all[o];lsSet(k,JSON.stringify(all));
+    }catch(e){}
+  });
+}
 function fbSyncedAll(){try{return JSON.parse(localStorage.getItem(SKS)||'{}')||{};}catch(e){return {};}}
 function fbSyncedSet(on){
   const all=fbSyncedAll();
-  if(on)all[fbDocId]=1;else delete all[fbDocId];
+  if(on)all[fbKey()]=1;else delete all[fbKey()];
   lsSet(SKS,JSON.stringify(all));
 }
 /* เทียบข้อมูลเดือนแบบไม่สนลำดับ key — Firestore คืน map เรียง key ตามตัวอักษร
@@ -1768,12 +1796,12 @@ function mergeIdArr(b,l,r,pl){
 const SKB='sol_v5_fbbase';
 let fbBase=null;
 function fbBaseRead(){
-  try{const all=JSON.parse(localStorage.getItem(SKB)||'{}')||{};const m=all[fbDocId];return isPlainObj(m)?m:null;}
+  try{const all=JSON.parse(localStorage.getItem(SKB)||'{}')||{};const m=all[fbKey()];return isPlainObj(m)?m:null;}
   catch(e){return null;}
 }
 function fbBaseWrite(){
   let all={};try{all=JSON.parse(localStorage.getItem(SKB)||'{}')||{};}catch(e){}
-  if(fbBase)all[fbDocId]=fbBase;else delete all[fbDocId];
+  if(fbBase)all[fbKey()]=fbBase;else delete all[fbKey()];
   /* เขียนไม่ลง (พื้นที่เต็ม) — base เก่าที่ค้างอยู่อันตรายกว่าไม่มี base: ลบทิ้งให้รอบหน้าถือว่าไม่รู้ */
   if(!lsSet(SKB,JSON.stringify(all))){try{localStorage.removeItem(SKB);}catch(e){}}
 }
@@ -1789,10 +1817,10 @@ const fbBaseParse=s=>s===FB_UNK?FB_UNK:(s===undefined?undefined:JSON.parse(s));
 const SKP='sol_v5_fbpend';
 let fbPendSeq={},_fbSeqN=0;   /* ลำดับการเขียนล่าสุดของแต่ละเดือน — เขียนเก่าเสร็จทีหลังต้องไม่ลบสถานะค้างของเขียนใหม่ */
 function fbPendAll(){try{return JSON.parse(localStorage.getItem(SKP)||'{}')||{};}catch(e){return {};}}
-function fbPendGet(){return Object.assign({},fbPendAll()[fbDocId]);}
+function fbPendGet(){return Object.assign({},fbPendAll()[fbKey()]);}
 function fbPendPut(p){
   const all=fbPendAll();
-  if(Object.keys(p).length)all[fbDocId]=p;else delete all[fbDocId];
+  if(Object.keys(p).length)all[fbKey()]=p;else delete all[fbKey()];
   lsSet(SKP,JSON.stringify(all));
 }
 function fbPendMark(yms){
@@ -1805,6 +1833,27 @@ function fbPendDone(seq){
   const p=fbPendGet();let ch=false;
   Object.keys(seq).forEach(ym=>{if(fbPendSeq[ym]===seq[ym]){delete fbPendSeq[ym];delete p[ym];ch=true;}});
   if(ch){fbPendPut(p);if(_syncSt==='fb_saving')setSyncSt('fb_saving');}   /* อัปเดตจำนวนที่เหลือ */
+  fbSkipCheck();
+}
+/* ── ของจากเครื่องอื่นที่มาถึงระหว่างที่เครื่องนี้กำลังส่งเดือนเดียวกัน ──
+   ตอนนั้นต้องข้ามไว้ก่อน (ไม่งั้นของเก่าทับสิ่งที่เพิ่งแก้) เดิมข้ามแล้วข้ามเลย — ถ้าเป็นของที่ใหม่กว่าของเรา
+   เครื่องนี้จะค้างอยู่กับของเก่าจนกว่าจะมีใครแก้เดือนนั้นอีกครั้ง
+   ตอนนี้จำฉบับล่าสุดที่ข้ามไว้ ส่งเสร็จแล้วถ้าไม่ตรงกับที่เพิ่งส่ง → ไปอ่านจาก cloud ใหม่ */
+let _fbSkip={};const _txSkip={};
+function fbSkipCheck(){
+  if(!fbDb)return;
+  const p=fbPendGet(),tp=taxPendGet();let need=false;
+  Object.keys(_fbSkip).forEach(ym=>{
+    if(p[ym])return;
+    if(_fbSkip[ym]!==(fbBase&&fbBase[ym]!==undefined?fbBase[ym]:'gone'))need=true;
+    delete _fbSkip[ym];
+  });
+  Object.keys(_txSkip).forEach(y=>{
+    if(tp[y])return;
+    if(_txSkip[y]!==stableStr(TAXSET[y]||null))need=true;
+    delete _txSkip[y];
+  });
+  if(need)fbResync(true);
 }
 const fbHasPending=()=>!!fbDb&&(Object.keys(fbPendGet()).length>0||Object.keys(taxPendGet()).length>0);
 let fbReady=false;  /* true เมื่อพร้อม save (รอ Firebase initial load เสร็จ) */
@@ -1949,8 +1998,14 @@ function openFbCfg(){
   ge('fbApiKey').value=cfg.apiKey||'';
   ge('fbProjectId').value=cfg.projectId||'';
   ge('fbDocId').value=cfg.docId||'default';
-  showFbStatus('');
+  showFbStatus(fbDb?fbStateTxt():'',_syncSt==='fb_error'?'err':'info');
   ge('fbModal').classList.add('open');
+}
+/* สถานะที่ใช้เทียบสองเครื่องได้ — ข้อมูลไม่ตรงกันมักเพราะสองช่องนี้พิมพ์ไม่เหมือนกัน */
+function fbStateTxt(){
+  const t=_fbSeen?new Date(_fbSeen):null,n=Object.keys(fbPendGet()).length;
+  return(_syncSt==='fb_error'?ge('syncSt').textContent.replace(/^\S+ Firebase: /,''):t?`ตรวจกับ cloud ล่าสุด ${p2(t.getHours())}:${p2(t.getMinutes())} น.`:'กำลังเชื่อมต่อ')
+    +(n?` · รอส่งขึ้น cloud ${n} เดือน`:'')+` · เอกสาร “${fbDocId}” ในโปรเจกต์ “${(fbCfg&&fbCfg.projectId)||''}”`;
 }
 function closeFbCfg(){ge('fbModal').classList.remove('open');}
 function showFbStatus(msg,type='info'){
@@ -1982,6 +2037,7 @@ async function saveFbCfg(){
     return;
   }
   fbCfg=cfg;fbBase=fbBaseRead();   /* doc อาจเปลี่ยน — base ต้องเป็นของ doc ใหม่ */
+  fbPendSeq={};_fbSkip={};Object.keys(_txBase).forEach(y=>delete _txBase[y]);
   fbReady=false;fbLoaded=false;  /* บล็อก save ระหว่างโหลด */
   lsSet(FB_CFG_KEY,JSON.stringify(cfg));
   showFbStatus('กำลังทดสอบการเชื่อมต่อ...','info');
@@ -1992,7 +2048,9 @@ async function saveFbCfg(){
     fbStartListener();
     setTimeout(closeFbCfg,1200);
   }catch(e){
-    showFbStatus('เชื่อมต่อไม่ได้: '+e.message+' — ตรวจสอบ Config และ Firestore Rules','err');
+    showFbStatus('เชื่อมต่อไม่ได้: '+fbErrTxt(e),'err');
+    setSyncSt('fb_error',fbErrTxt(e));
+    fbStartListener();fbRetrySoon();
   }finally{fbReady=true;}
 }
 
@@ -2013,6 +2071,11 @@ function clearFbCfg(){
   setSyncSt('local');
 }
 
+function copyFbRules(b){
+  const t=document.querySelector('.fb-rules').textContent,ok=()=>{b.textContent='คัดลอกแล้ว';setTimeout(()=>{b.textContent='คัดลอกกฎ';},2000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>prompt('คัดลอกกฎนี้:',t));
+  else prompt('คัดลอกกฎนี้:',t);
+}
 function copyFbShareLink(){
   const apiKey=ge('fbApiKey').value.trim();
   const projectId=ge('fbProjectId').value.trim();
@@ -2033,10 +2096,11 @@ function copyFbShareLink(){
   }
 }
 
-/* ── คิวเขียนรายเดือน ──
-   เขียนทีละงาน ตามลำดับที่สั่ง — แต่ละงานอ่าน DB[ym] "ตอนถึงคิว" (ไม่ใช่ตอนสั่ง) จึงได้ค่าล่าสุดเสมอ
-   และ base ที่ใช้รวมเป็นของงานก่อนหน้าที่เสร็จแล้ว (สองงานเดือนเดียวกันวิ่งซ้อนกัน = รวมผิด แถวที่ลบไปฟื้นกลับ)
-   สั่งเดือนเดิมซ้ำระหว่างที่ยังรอคิว = ใช้รอบเดียวกัน ไม่เขียนซ้ำ */
+/* ── คิวเขียนขึ้น cloud ──
+   เขียนทีละรอบ ตามลำดับที่สั่ง — แต่ละรอบอ่าน DB "ตอนถึงคิว" (ไม่ใช่ตอนสั่ง) จึงได้ค่าล่าสุดเสมอ
+   และ base ที่ใช้รวมเป็นของรอบก่อนหน้าที่เสร็จแล้ว (สองงานเดือนเดียวกันวิ่งซ้อนกัน = รวมผิด แถวที่ลบไปฟื้นกลับ)
+   ทุกเดือนที่รออยู่ในคิวขึ้นไปพร้อมกันในรอบเดียว — เดิมค่าตั้งที่ประทับทุกเดือน (งบวันธรรมดา · บัตรเครดิต …)
+   เขียน 12 ครั้งไล่กันไป เครื่องอื่นเห็นข้อมูลครึ่งเก่าครึ่งใหม่ และปิดแอปกลางทางก็ไปไม่ครบ */
 let _fbQ=Promise.resolve();
 const _fbQd=new Map();
 /* เดือนที่เครื่องนี้ "สร้างจากโครง" (เปิดดูเดือนใหม่ · 📤 ส่งไปเดือนที่ยังไม่เคยเปิด) → stableStr ของโครงนั้น
@@ -2045,18 +2109,30 @@ const _fbQd=new Map();
 const _fbTpl=new Map();
 const fbTplMark=(ym,rec)=>{if(fbDb&&rec)_fbTpl.set(ym,stableStr(rec));};
 function fbQueueMonth(ym){
-  if(_fbQd.has(ym))return _fbQd.get(ym);
+  const had=_fbQd.get(ym);if(had)return had.p;
   _fbBusy++;
-  const p=_fbQ.then(async()=>{
-    _fbQd.delete(ym);
-    const seq={[ym]:fbPendSeq[ym]};
-    const ts=await fbCommitMonth(ym);
-    fbPendDone(seq);
-    return ts;
-  }).finally(()=>{_fbBusy--;});
-  _fbQd.set(ym,p);
-  _fbQ=p.catch(()=>{});
-  return p;
+  const j={};
+  j.p=new Promise((a,b)=>{j.res=a;j.rej=b;}).finally(()=>{_fbBusy--;});
+  _fbQd.set(ym,j);
+  _fbQ=_fbQ.then(fbQueueRun);
+  return j.p;
+}
+async function fbQueueRun(){
+  if(!_fbQd.size)return;           /* รอบก่อนพาขึ้นไปด้วยแล้ว */
+  const jobs=new Map(_fbQd);_fbQd.clear();
+  const yms=[...jobs.keys()],seq={};
+  yms.forEach(ym=>{seq[ym]=fbPendSeq[ym];});
+  try{const ts=await fbCommitMonths(yms);fbPendDone(seq);jobs.forEach(j=>j.res(ts));}
+  catch(e){jobs.forEach(j=>j.rej(e));}
+}
+/* สั่งเขียน/ลบหลายเดือนพร้อมกัน แล้วรอจนครบ → {fail,ts} */
+async function fbSaveMonths(yms,label){
+  let fail=0,ts=null;
+  await fbBusyRun(async()=>{       /* นับทั้งชุดเป็นงานเดียว — แถบสถานะต้องไม่หลุดเป็น "ซิงค์แล้ว" ระหว่างทาง */
+    const rs=await Promise.allSettled(yms.map(ym=>DB[ym]?fbSaveMonth(ym):fbDeleteMonth(ym)));
+    rs.forEach((r,i)=>{if(r.status==='fulfilled')ts=r.value||ts;else{fail++;console.warn(label+' sync failed',yms[i],r.reason);}});
+  });
+  return{fail,ts};
 }
 async function fbSaveMonth(ym){
   if(!fbDb||!ym)return;
@@ -2078,49 +2154,57 @@ async function fbDeleteMonth(ym){
   return fbQueueMonth(ym);
 }
 
-/* งานจริงของคิว — ในเครื่องไม่มีเดือนนี้ = ลบบน cloud · มี = เขียนแบบรวม (transaction)
+/* งานจริงของคิว — เดือนที่ในเครื่องไม่มีแล้ว = ลบบน cloud · มี = เขียนแบบรวม (ทั้งชุดอยู่ใน transaction เดียว)
    transaction อ่านของล่าสุดบน cloud → เทียบ base → ไม่มีใครแตะ = เขียนของเราตรงๆ · มีคนแก้ = รวม 3 ทางแล้วค่อยเขียน
-   ถ้ามีเครื่องอื่นเขียนแทรกระหว่างอ่านกับเขียน Firestore จะสั่งรอบใหม่ให้เอง (อ่านใหม่ รวมใหม่) */
-async function fbCommitMonth(ym){
+   ถ้ามีเครื่องอื่นเขียนแทรกระหว่างอ่านกับเขียน Firestore จะสั่งรอบใหม่ให้เอง (อ่านใหม่ รวมใหม่)
+   การลบก็ใช้ transaction ด้วย — update() ธรรมดาตอนเน็ตหลุดไม่จบและไม่ error คิวทั้งหมดจึงค้างตามไปด้วย */
+async function fbCommitMonths(yms){
   const ref=fbDb.collection('salary_data').doc(fbDocId);
   const ts=fbTs();
-  if(!DB[ym]){
-    try{await ref.update({[`data.${ym}`]:firebase.firestore.FieldValue.delete(),lastSaved:ts});}
-    catch(e){if(!fbErrNotFound(e))throw e;}   /* doc ไม่มีอยู่ — ถือว่าเสร็จ */
-    _fbTpl.delete(ym);
-    if(fbBase){delete fbBase[ym];fbBaseWrite();}
-    return ts;
-  }
-  const used=JSON.parse(JSON.stringify(DB[ym])),sUsed=stableStr(used);
-  let bs=fbBaseOf(ym),tpl=false;
-  if(bs===undefined&&_fbTpl.has(ym)){bs=_fbTpl.get(ym);tpl=true;}
-  const base=fbBaseParse(bs);
-  let out=used;
+  const jobs=yms.map(ym=>{
+    if(!DB[ym])return{ym,del:true};
+    const used=JSON.parse(JSON.stringify(DB[ym]));
+    let bs=fbBaseOf(ym),tpl=false;
+    if(bs===undefined&&_fbTpl.has(ym)){bs=_fbTpl.get(ym);tpl=true;}
+    return{ym,used,sUsed:stableStr(used),bs,tpl,base:fbBaseParse(bs),out:used};
+  });
   await fbDb.runTransaction(async tx=>{
     const snap=await tx.get(ref);
     const doc=snap.exists?(snap.data()||{}):null;
-    const cloud=(doc&&isPlainObj(doc.data)&&isPlainObj(doc.data[ym]))?doc.data[ym]:undefined;
-    const sCloud=stableStr(cloud===undefined?null:cloud);
-    if(tpl&&cloud===undefined)out=used;                                          /* สร้างเดือนใหม่จริงๆ */
-    else if(bs!==FB_UNK&&sCloud===(bs===undefined?'null':bs))out=used;           /* ไม่มีใครแตะตั้งแต่เราโหลดมา */
-    else out=mergeVal(base,used,cloud,bs!==FB_UNK);
-    if(out===undefined||stableStr(out)===sCloud)return;                         /* cloud ตรงอยู่แล้ว (หรืออีกเครื่องลบไป) */
-    if(!snap.exists)tx.set(ref,{data:{[ym]:out},lastSaved:ts},{merge:true});
-    else tx.update(ref,{[`data.${ym}`]:out,lastSaved:ts});
+    const data=doc&&isPlainObj(doc.data)?doc.data:{};
+    const up={};
+    jobs.forEach(j=>{
+      if(j.del){if(data[j.ym]!==undefined)up[j.ym]=firebase.firestore.FieldValue.delete();return;}
+      const cloud=isPlainObj(data[j.ym])?data[j.ym]:undefined;
+      const sCloud=stableStr(cloud===undefined?null:cloud);
+      if(j.tpl&&cloud===undefined)j.out=j.used;                                             /* สร้างเดือนใหม่จริงๆ */
+      else if(j.bs!==FB_UNK&&sCloud===(j.bs===undefined?'null':j.bs))j.out=j.used;          /* ไม่มีใครแตะตั้งแต่เราโหลดมา */
+      else j.out=mergeVal(j.base,j.used,cloud,j.bs!==FB_UNK);
+      if(j.out!==undefined&&stableStr(j.out)!==sCloud)up[j.ym]=j.out;                       /* ตรงอยู่แล้ว / อีกเครื่องลบไป = ไม่ต้องเขียน */
+    });
+    const ks=Object.keys(up);if(!ks.length)return;
+    if(!snap.exists)tx.set(ref,{data:up,lastSaved:ts},{merge:true});
+    else{const o={lastSaved:ts};ks.forEach(k=>{o[`data.${k}`]=up[k];});tx.update(ref,o);}
   });
-  _fbTpl.delete(ym);
-  const sOut=out===undefined?null:stableStr(out);
-  if(fbBase){if(out===undefined)delete fbBase[ym];else fbBase[ym]=sOut;fbBaseWrite();}
-  if(sOut!==sUsed&&DB[ym]){
+  _fbVer++;
+  const mixed=[];
+  jobs.forEach(j=>{
+    const ym=j.ym;
+    _fbTpl.delete(ym);
+    const sOut=j.del||j.out===undefined?null:stableStr(j.out);
+    if(fbBase){if(sOut===null)delete fbBase[ym];else fbBase[ym]=sOut;}
+    if(j.del||sOut===j.sUsed||!DB[ym])return;
     /* ผลรวมมีของจากอีกเครื่องด้วย — เอากลับมาใส่ในเครื่อง (ระหว่างรอ server ผู้ใช้อาจแก้ต่อไปแล้ว → รวมอีกชั้น
        แล้วงานถัดไปในคิวจะเขียนส่วนที่เพิ่งแก้ขึ้นไปเอง) */
-    const cur=DB[ym],moved=stableStr(cur)!==sUsed;
-    const next=out===undefined?(moved?cur:undefined)
-      :(moved?mergeVal(used,cur,out,true):JSON.parse(JSON.stringify(out)));
+    const cur=DB[ym],moved=stableStr(cur)!==j.sUsed;
+    const next=sOut===null?(moved?cur:undefined)
+      :(moved?mergeVal(j.used,cur,j.out,true):JSON.parse(JSON.stringify(j.out)));
     if(next===undefined){delete DB[ym];fbKnownMonths.delete(ym);}
     else{normDays(next);DB[ym]=next;}
-    fbLocalApply([ym],null,true);
-  }
+    mixed.push(ym);
+  });
+  if(fbBase)fbBaseWrite();
+  if(mixed.length)fbLocalApply(mixed,null,true);
   return ts;
 }
 
@@ -2141,13 +2225,7 @@ function fbApplyPending(data){
 async function fbFlushPending(yms,quiet){
   if(!fbDb||!yms||!yms.length)return;
   setSyncSt('fb_saving');
-  let fail=0,lastTs=null;
-  await fbBusyRun(async()=>{
-    for(const ym of yms){
-      try{lastTs=(await (DB[ym]?fbSaveMonth(ym):fbDeleteMonth(ym)))||lastTs;}
-      catch(e){fail++;console.warn('pending sync failed',ym,e);}
-    }
-  });
+  const{fail,ts:lastTs}=await fbSaveMonths(yms,'pending');
   if(fail){
     setSyncSt('fb_error',`ซิงค์ค้าง ${fail} เดือน`);
     if(!quiet)toast(`⚠️ มีข้อมูลที่แก้ไว้แต่ยังขึ้น cloud ไม่สำเร็จ ${fail} เดือน — ข้อมูลยังอยู่ในเครื่อง จะลองส่งใหม่เองเมื่อเน็ตกลับมา`,'te');
@@ -2164,16 +2242,38 @@ function fbRetryPending(){
   if(yms.length)fbFlushPending(yms,true);
 }
 let _fbRetryT=null;
-function fbRetrySoon(){
+function fbRetrySoon(ms){
   if(_fbRetryT)return;
-  _fbRetryT=setTimeout(()=>{_fbRetryT=null;if(document.visibilityState!=='hidden')fbResync(true);},20000);
+  _fbRetryT=setTimeout(()=>{_fbRetryT=null;if(document.visibilityState!=='hidden')fbResync(true);},ms||20000);
 }
 
+/* ── อ่าน cloud "จริงๆ" ──
+   get({source:'server'}) ของ SDK ไม่ได้ไปถามเซิร์ฟเวอร์ใหม่ถ้ามี listener ของเอกสารเดียวกันติดอยู่
+   มันคืนค่าที่ listener มีอยู่ในหน่วยความจำทันที — ถ้าสาย realtime ค้าง (มือถือพักแอป · เปลี่ยน Wi-Fi/4G · เครื่องเพิ่งตื่น)
+   ก็ได้ของเก่ากลับมาทุกครั้ง นี่คือสาเหตุหลักของ "แก้อีกเครื่องแล้วเครื่องนี้ไม่เปลี่ยน" ทั้งที่แอปขึ้นว่าซิงค์แล้ว
+   อ่านผ่าน transaction เป็นคำขอแยกต่างหาก ไม่ผ่านสาย realtime จึงได้ของจริงเสมอ
+   (โยน FB_STOP เพื่อจบโดยไม่เขียนอะไร · จำกัดเวลาไว้ ไม่ให้ค้างตาม) */
+const FB_STOP={};
+function fbReadServer(ms){
+  const ref=fbDb.collection('salary_data').doc(fbDocId);let snap=null,t;
+  const job=fbDb.runTransaction(async tx=>{snap=await tx.get(ref);throw FB_STOP;}).catch(e=>{if(e!==FB_STOP)throw e;return snap;});
+  return Promise.race([job,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms||20000);})]).finally(()=>clearTimeout(t));
+}
 async function fbLoad(){
   if(!fbDb)return null;
-  const snap=await fbDb.collection('salary_data').doc(fbDocId).get();
+  const snap=await fbReadServer();
   if(!snap.exists)return null;
   return snap.data();
+}
+/* ข้อความที่บอกว่าต้องทำอะไรต่อ — ของ SDK เป็นภาษาอังกฤษและไม่บอกสาเหตุ */
+function fbErrTxt(e){
+  const c=String((e&&e.code)||'').replace(/^firestore\//,''),m=String((e&&e.message)||e||'');
+  if(c==='permission-denied')return'Firestore ไม่อนุญาตให้อ่านหรือเขียน กฎ (Rules) อาจหมดอายุแล้ว';
+  if(c==='unauthenticated'||/api key/i.test(m))return'API Key หรือ Project ID ไม่ถูกต้อง';
+  if(c==='resource-exhausted')return'ใช้โควตาฟรีของ Firebase วันนี้ครบแล้ว';
+  if(c==='not-found')return'ไม่พบฐานข้อมูล Firestore ในโปรเจกต์นี้';
+  if(['unavailable','deadline-exceeded','aborted','cancelled','internal','unknown'].includes(c)||/^timeout$|offline|network/i.test(m))return'ยังต่อ cloud ไม่ได้ ข้อมูลเก็บในเครื่องนี้ก่อน จะลองใหม่เอง';
+  return m||'error';
 }
 
 /* ── โหลด cloud ครั้งแรกของรอบนี้ (เปิดหน้า · ตั้งค่า Firebase ใหม่ · listener ได้ข้อมูลครั้งแรกหลังโหลดหมดเวลา) ──
@@ -2182,6 +2282,7 @@ async function fbLoad(){
    (ใช้แบบ local มาก่อนต่อ Firebase · เครื่องอื่นลบเดือนนั้นไปตอนเครื่องนี้ปิดอยู่)
    = แต่ละเครื่องเห็นข้อมูลไม่เหมือนกัน และไม่มีวันกลับมาตรงกันเอง */
 function fbFirstLoad(result){
+  if(CT!==12&&formDirty)saveEarly();   /* กำลังแก้อยู่พอดี — เก็บก่อน แล้วค่อยรวมกับของที่เพิ่งโหลดมา */
   fbLoaded=true;           /* อ่าน cloud สำเร็จแล้ว (ไม่มีข้อมูลก็ถือว่าอ่านได้) */
   const data=(result&&result.data&&typeof result.data==='object')?result.data:{};
   /* base ใหม่ = cloud ตอนนี้ ยกเว้นเดือนที่ค้างส่งจากรอบก่อน — ของในเครื่องแตกมาจาก base เดิมที่จำไว้
@@ -2194,7 +2295,9 @@ function fbFirstLoad(result){
   const localOnly=Object.keys(DB).filter(ym=>!(ym in data)&&!pend.includes(ym)).sort();
   const withData=localOnly.filter(ym=>recHasData(DB[ym]));
   let upload=[],decided=true;
-  if(fbSyncedAll()[fbDocId]){
+  /* result ว่าง = ไม่มีเอกสารบน cloud เลย — แอปไม่เคยลบทั้งเอกสาร (ลบทีละเดือน) แปลว่าถูกลบจากหน้าเว็บ Firebase
+     หรือชี้ไปผิดที่ จึงห้ามลบข้อมูลในเครื่องตาม ให้ถามว่าจะส่งขึ้นไปใหม่ไหมแทน */
+  if(result&&fbSyncedAll()[fbKey()]){
     /* เคยตรงกับ cloud แล้ว — มีแค่ในเครื่อง = เครื่องอื่นลบทิ้งไปแล้ว */
     localOnly.forEach(ym=>delete DB[ym]);
   }else if(withData.length){
@@ -2212,14 +2315,13 @@ function fbFirstLoad(result){
 }
 
 /* ── รับ snapshot จาก cloud (listener · ดึงซ้ำตอนกลับมาที่แท็บ) ── */
-function fbHandleSnap(snap){
-  if(!fbLoaded){
-    /* โหลดครั้งแรกยังไม่ผ่าน (หมดเวลา/เน็ตหลุดตอนเปิด) — snapshot แรกจาก server คือการโหลดครั้งแรก
-       ข้อมูลจาก cache ไม่นับ เพราะอาจไม่ครบ */
-    if(snap.metadata&&snap.metadata.fromCache)return;
-    fbFirstLoad(snap.exists?snap.data():null);
-    return;
-  }
+function fbHandleSnap(snap,direct){
+  /* ข้อมูลจาก cache ไม่นับ — อาจไม่ครบหรือเก่ากว่าที่มีอยู่ (ตอนออฟไลน์ SDK ส่งเอกสารว่างๆ มาให้ด้วย)
+     listener เปิด includeMetadataChanges ไว้ พอต่อเซิร์ฟเวอร์ได้จริงจะส่งมาอีกครั้งเอง */
+  if(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
+  _fbSeen=Date.now();
+  if(!direct){_fbVer++;_fbStreamS=stableStr(snap.exists?snap.data():null);}
+  if(!fbLoaded){fbFirstLoad(snap.exists?snap.data():null);return;}   /* โหลดครั้งแรกยังไม่ผ่าน (หมดเวลา/เน็ตหลุดตอนเปิด) */
   if(!snap.exists){fbKnownMonths=new Set();return;}
   const d=snap.data();
   if(d)taxSetFromRemote(d.taxset,false);
@@ -2230,31 +2332,71 @@ function fbHandleSnap(snap){
 /* ติดตั้ง realtime listener — อัปเดตทันทีเมื่อเครื่องอื่นบันทึกข้อมูล */
 function fbStartListener(){
   if(fbUnsubscribe){fbUnsubscribe();fbUnsubscribe=null;}
+  _fbStreamS=null;
   if(!fbDb)return;
-  fbUnsubscribe=fbDb.collection('salary_data').doc(fbDocId).onSnapshot(fbHandleSnap,err=>{
+  fbUnsubscribe=fbDb.collection('salary_data').doc(fbDocId).onSnapshot({includeMetadataChanges:true},sn=>fbHandleSnap(sn),err=>{
     /* listener ที่ error แล้วจะตายถาวร (SDK ไม่ต่อให้เอง) — ปล่อย fbUnsubscribe ว่างไว้ให้ fbResync() ติดใหม่ */
     console.warn('Firebase onSnapshot error:',err);
     fbUnsubscribe=null;
-    setSyncSt('fb_error',err.message);
+    setSyncSt('fb_error',fbErrTxt(err));
+    fbRetrySoon();
   });
 }
 
-/* ── ดึงข้อมูลล่าสุดซ้ำเมื่อกลับมาที่แท็บ / เน็ตกลับมา ──
-   มือถือพักแท็บเบื้องหลังนานๆ แล้วการเชื่อมต่อ realtime ค้าง (ไม่ error แต่ก็ไม่ได้อะไรใหม่)
-   หรือ listener ตายไปแล้ว หรือโหลดครั้งแรกไม่ผ่าน — เดิมไม่มีอะไรมาดึงใหม่เลยจนกว่าจะรีเฟรชหน้าเอง */
-let _fbResyncAt=0,_fbResyncing=false;
-async function fbResync(force){
-  if(!fbDb||!fbReady||_fbResyncing)return;
+/* ── ตรวจกับ cloud ซ้ำ ──
+   เรียกเมื่อ: กลับมาที่แอป · เน็ตกลับมา · เครื่องตื่นจากพัก · เปิดจอทิ้งไว้ (ทุก 1 นาที ไม่มีคนใช้เกิน 5 นาทีเหลือทุก 5 นาที)
+   อ่านของจริงจากเซิร์ฟเวอร์ (fbReadServer) แล้วเทียบกับที่ได้ทางสาย realtime — ไม่ตรงกัน = สายค้าง → ต่อสายใหม่
+   _fbVer นับทุกครั้งที่ได้ของจากสายหรือเขียนเสร็จ — ถ้าขยับระหว่างที่กำลังอ่าน คำตอบที่ได้อาจเก่ากว่าของที่มี → อ่านใหม่ */
+let _fbResyncAt=0,_fbResyncing=false,_fbRun=0,_fbAgain=false,_fbVer=0,_fbSeen=0,_fbStreamS=null,_fbReAt=0,_fbStT=null;
+async function fbReconnect(){
+  const db=fbDb;if(!db||Date.now()-_fbReAt<10000)return;
+  _fbReAt=Date.now();
+  const lim=p=>Promise.race([p,new Promise(r=>setTimeout(r,4000))]);
+  try{await lim(db.disableNetwork());}catch(e){}
+  try{await lim(db.enableNetwork());}catch(e){}
+}
+async function fbResync(force,reconnect){
+  if(!fbDb||!fbReady)return;
+  /* รอบก่อนยังไม่จบ → รอรอบถัดไป · ยกเว้นเพิ่งกลับมาที่แอป: คำขอที่ค้างมาตั้งแต่ก่อนพักอาจไม่มีวันตอบ เริ่มรอบใหม่แทนเลย */
+  if(_fbResyncing&&!reconnect){if(force)_fbAgain=true;return;}
   if(!force&&Date.now()-_fbResyncAt<5000)return;
   _fbResyncAt=Date.now();_fbResyncing=true;
+  const db=fbDb,run=++_fbRun,mine=()=>fbDb===db&&run===_fbRun;
   try{
     if(!fbUnsubscribe)fbStartListener();
-    const snap=await fbDb.collection('salary_data').doc(fbDocId).get({source:'server'});
-    fbHandleSnap(snap);
+    else if(reconnect)await fbReconnect();
+    let snap=null;
+    for(let i=0;i<4&&!snap;i++){
+      const v=_fbVer,x=await fbReadServer();
+      if(!mine())return;                   /* เปลี่ยนการเชื่อมต่อ หรือมีรอบใหม่กว่าแทนไปแล้วระหว่างรอ */
+      if(v===_fbVer)snap=x;
+    }
+    if(snap){
+      fbHandleSnap(snap,true);
+      const now=stableStr(snap.exists?snap.data():null);
+      if(now!==_fbStreamS){                /* ให้เวลาสายตามทันก่อน แล้วค่อยตัดสินว่าค้าง */
+        const v=_fbVer;clearTimeout(_fbStT);
+        _fbStT=setTimeout(()=>{if(fbDb===db&&v===_fbVer&&_fbStreamS!==now)fbReconnect();},4000);
+      }
+    }else _fbAgain=true;
     if(fbLoaded){taxPendFlush();fbRetryPending();}   /* ค่าลดหย่อน / เดือนที่ค้างจากตอนเน็ตหลุด */
     if(_syncSt==='fb_error'&&!_fbBusy&&!fbHasPending())setSyncSt('fb_ok');   /* ต่อได้แล้ว — ล้างสถานะ error เก่า */
-  }catch(e){console.warn('Firebase resync failed:',e);if(fbHasPending())fbRetrySoon();}
-  finally{_fbResyncing=false;}
+  }catch(e){
+    console.warn('Firebase resync failed:',e);
+    if(mine()){setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon(/permission|exhausted|not-found/.test(e.code||'')?60000:e.message==='timeout'?2000:0);}   /* เดิมเงียบ — แถบยังขึ้น "ซิงค์แล้ว" ทั้งที่ต่อไม่ได้ */
+  }finally{
+    if(run===_fbRun){
+      _fbResyncing=false;
+      if(_fbAgain){_fbAgain=false;setTimeout(()=>fbResync(true),300);}
+    }
+  }
+}
+let _fbActAt=Date.now(),_fbTickAt=Date.now(),_fbHideAt=0;
+function fbTick(timer){
+  const now=Date.now(),gap=now-_fbTickAt;if(timer===true)_fbTickAt=now;
+  if(!fbDb||!fbReady||document.visibilityState==='hidden')return;
+  if(timer===true&&gap>60000){fbResync(true,true);return;}     /* นาฬิกาหยุดเดินไปนาน = เครื่องเพิ่งตื่น */
+  if(now-Math.max(_fbSeen,_fbResyncAt)>=(now-_fbActAt>300000?300000:60000))fbResync(true);
 }
 
 function loadAllFromFB(data,lastSaved){
@@ -2269,6 +2411,7 @@ function loadAllFromFB(data,lastSaved){
   lsSet(SK,JSON.stringify(DB));
   setSyncSt('fb_ok');
   setBadge(lastSaved||null,'fb');
+  adoptLive();
   buildYearSel();                 /* cloud อาจมีปีที่ dropdown ยังไม่มีตัวเลือกให้ */
   buildTabs();updateDots();switchTab(CT,true);
   toast('🔥 โหลดข้อมูลจาก Firebase สำเร็จ!');
@@ -2285,6 +2428,7 @@ function fbSyncFromRemote(data,lastSaved){
   if(!data||typeof data!=='object')return;
   const pend=fbPendGet();
   const remoteMonths=new Set(Object.keys(data));
+  Object.keys(pend).forEach(ym=>{_fbSkip[ym]=isPlainObj(data[ym])?stableStr(data[ym]):'gone';});   /* ดู fbSkipCheck */
   const changed=[];
   let baseCh=false;
   Object.keys(data).forEach(ym=>{
@@ -2321,12 +2465,19 @@ function fbSyncFromRemote(data,lastSaved){
 function fbLocalApply(changed,lastSaved,merged){
   lsSet(SK,JSON.stringify(DB));
   if(lastSaved)setBadge(lastSaved,'fb');
+  adoptLive();_xOb=null;          /* ค่าตั้งกลาง + ยอดยกมา (คิดจากเดือนก่อนๆ) อาจเปลี่ยนตาม */
   buildYearSel();                 /* เครื่องอื่นอาจเพิ่มปีใหม่เข้ามา (วาดใหม่เฉพาะตอนช่วงปีเปลี่ยน) */
   updateDots();
   const msg=merged?'🔄 รวมกับข้อมูลที่อีกเครื่องแก้ไว้แล้ว':'🔄 ซิงค์ข้อมูลจาก Firebase อัตโนมัติ!';
   if(CT===12){renderSum();toast(msg);return;}
   const curYm=ymk(CT);
-  if(!changed.includes(curYm)){if(!merged)toast(msg);return;}
+  if(!changed.includes(curYm)){
+    /* เดือนอื่นเปลี่ยน แต่ตัวเลขของเดือนที่เปิดอยู่อิงเดือนก่อนๆ อยู่ (ยอดยกมา · บัตรเครดิตข้ามงวด · โครงของเดือนที่ยังไม่เคยกรอก) */
+    if(!DB[curYm]&&_blankYm!==curYm&&!formDirty)reloadFormKeepFocus();
+    else{updXSumNow();updCkBars();if(DB[curYm]&&!formDirty&&ge('res').style.display==='block'&&num('fBase')>0)doCalc(true);}
+    if(!merged)toast(msg);
+    return;
+  }
   if(formDirty&&formChanged()){
     autoSaveSoon();
     toast('🔄 มีข้อมูลใหม่ของเดือนนี้จากอีกเครื่อง — จะรวมกับที่กำลังแก้ให้อัตโนมัติ');
@@ -2368,7 +2519,7 @@ async function persist(){
       setSyncSt('fb_ok');
       setBadge(savedTs||ts,'fb');
     }catch(e){
-      setSyncSt('fb_error',e.message);
+      setSyncSt('fb_error',fbErrTxt(e));
       console.warn('Firebase save failed:',e);
       fbRetrySoon();             /* เดือนนี้ยังจดค้างอยู่ — ลองส่งซ้ำเอง ไม่ต้องรอเปิดหน้าใหม่ */
     }
@@ -2380,6 +2531,7 @@ async function persist(){
 }
 
 async function restore(){
+  try{fbKeyMigrate(JSON.parse(localStorage.getItem(FB_CFG_KEY)||'null'));}catch(e){}
   /* ตรวจ URL hash สำหรับ Firebase config ที่แชร์มา */
   try{
     const hash=location.hash;
@@ -2413,12 +2565,11 @@ async function restore(){
       fbStartListener();
       return !!(result&&result.data);
     }catch(e){
-      const msg=e.message==='timeout'?'Firebase หมดเวลาเชื่อมต่อ — ใช้ข้อมูล local ไปก่อน':'โหลดไม่ได้ — ใช้ข้อมูล local ไปก่อน';
-      setSyncSt('fb_error',msg);
+      setSyncSt('fb_error',fbErrTxt(e));
       console.warn('Firebase restore failed:',e);
       /* เดิมหมดเวลาแล้วจบเลย — เครื่องนี้ค้างอยู่กับข้อมูลในเครื่องจนกว่าจะรีเฟรชเอง และไม่รับอัปเดตจากเครื่องอื่นอีก
          ติด listener ไว้ต่อ snapshot แรกที่มาถึงจะทำหน้าที่โหลดครั้งแรกแทน (fbHandleSnap → fbFirstLoad) */
-      fbStartListener();
+      fbStartListener();fbRetrySoon();
     }
   }
 
@@ -3675,6 +3826,9 @@ function ymk(mi){return `${CY}-${p2(mi+1)}`;}
 /* ── SAVE ── */
 /* record ของเดือนที่เปิดอยู่ ตามที่เห็นบนจอ — ไม่แตะ state ใดๆ (เรียกเทียบได้ทุกเมื่อ) */
 function formRec(a,d,i,o,p,x){
+  /* ค่าตั้งที่ใช้ร่วมทุกเดือน (งบวันหยุดเริ่มต้น · cfg) ใช้ของเดิมใน record — แก้รายการธรรมดาต้องไม่พาค่าตั้งของเครื่องนี้ขึ้นไปทับ
+     เปลี่ยนได้ทางเดียวคือ setCfg()/setWkbDefault() ซึ่งประทับลงทุกเดือนให้เองอยู่แล้ว */
+  const had=DB[ymk(CT)];
   const cnt=new Date(CY,CT+1,0).getDate();
   const days={};
   /* เก็บเฉพาะวันที่กรอก OT จริง — เดิมเก็บครบทุกวันแม้ว่างทั้งคู่ (~20%+ ของขนาดแต่ละเดือน)
@@ -3693,9 +3847,9 @@ function formRec(a,d,i,o,p,x){
        และพอเปิดเดือนนั้นใหม่ค่าก็เด้งกลับเป็นค่าเริ่มต้น = override หายเงียบๆ
        เก็บเป็น '0' แทน: ค่าเท่ากันทุกการคำนวณ (nf('0')===nf('')===0) แต่เป็นสตริง truthy
        จึงรอดด่าน ||_wkbDef ของตัวอ่านทุกตัวโดยไม่ต้องแก้ที่อื่นและไม่ต้อง migrate ข้อมูลเก่า */
-    wkb:(_wkb===_wkbDef?'':(_wkb===''?'0':_wkb)),wkbDef:_wkbDef,
+    wkb:(_wkb===_wkbDef?'':(_wkb===''?'0':_wkb)),wkbDef:had&&had.wkbDef!=null?String(had.wkbDef):_wkbDef,
     ob:_ob,          /* ยอดยกมาต้นงวดที่กรอกเอง — '' = ยกมาอัตโนมัติจากงวดก่อน (ดู openingOf) */
-    cfg:{..._cfg},   /* ค่าตั้งการวิเคราะห์ (เงินสำรอง · งบวันธรรมดา · บัตรเครดิต) — ประทับไว้ทุกเดือนเพื่อซิงค์ */
+    cfg:had&&isPlainObj(had.cfg)?cfgPick(had.cfg):{..._cfg},   /* ค่าตั้งการวิเคราะห์ (เงินสำรอง · งบวันธรรมดา · บัตรเครดิต) — ประทับไว้ทุกเดือนเพื่อซิงค์ */
     a:JSON.parse(JSON.stringify(a)),
     d:JSON.parse(JSON.stringify(d)),
     i:JSON.parse(JSON.stringify(i)),
@@ -3714,13 +3868,27 @@ function formSnapTake(){
   _formDbSnap=stableStr(DB[_formYm]===undefined?null:DB[_formYm]);
 }
 const formChanged=()=>CT===12||_formYm!==ymk(CT)||stableStr(formRec(colA(),colD(),colI(),colO(),colP(),colX()))!==_formSnap;
+/* แก้ข้อมูลก่อนที่ cloud จะโหลดเสร็จ — เก็บลงเครื่องและจดเป็น "ค้างส่ง" ไว้ก่อน ยังไม่เขียนขึ้น cloud
+   โหลดเสร็จแล้ว fbFirstLoad จะรวมกับของบน cloud ให้เหมือนเดือนที่ค้างจากรอบก่อน
+   เดิมรออย่างเดียว พอโหลดเสร็จจอถูกวาดใหม่จาก cloud = สิ่งที่เพิ่งแก้หายไปเงียบๆ (เน็ตช้ายิ่งเจอบ่อย) */
+function saveEarly(){
+  if(CT===12||!formChanged()){formDirty=false;return;}
+  const ym=ymk(CT);
+  A=colA();D=colD();I=colI();O=colO();P=colP();XA=colX();
+  const rec=formRec(A,D,I,O,P,XA),sf=stableStr(rec);
+  if(!DB[ym]&&_formYm===ym)fbTplMark(ym,JSON.parse(_formSnap));
+  DB[ym]=rec;_formYm=ym;_formSnap=sf;_formDbSnap=sf;
+  formDirty=false;clearTimeout(_ckSt);
+  lsSet(SK,JSON.stringify(DB));
+  fbPendMark([ym]);updateDots();
+}
 /* mode: true = กดปุ่ม 💾 เอง · 'auto' = บันทึกเบื้องหลัง (หยุดพิมพ์ · สลับเดือน/ปี · ออกจากแอป · ปิดหน้า)
          ไม่ส่ง = ปุ่มอื่นในแอปที่ต้องการให้ DB ตรงกับจอก่อนทำงานต่อ (📤 · ลบข้ามเดือน · คำนวณ · Export …) */
 function saveM(mode){
   const fb=mode===true,auto=mode==='auto';
   if(CT===12)return;
   /* กัน initial-load race — Firebase ยังโหลดไม่เสร็จ ห้าม save ทับ */
-  if(fbDb&&!fbReady){if(fb)toast('⏳ กำลังโหลดจาก cloud — รอสักครู่');if(formDirty){savPill('blocked','⏳ รอโหลด cloud');autoSaveSoon(true);}return;}
+  if(fbDb&&!fbReady){if(fb)toast('⏳ กำลังโหลดจาก cloud — รอสักครู่');if(formDirty){saveEarly();savPill('dirty','⏳ เก็บในเครื่องแล้ว รอโหลด cloud');}return;}
   const ymCur=ymk(CT);
   /* autosave ห้ามชุบชีวิตเดือนที่เพิ่งล้างไป — กดปุ่ม 💾 เอง (fb=true) ยังบันทึกได้ตามปกติ */
   if(!fb&&_blankYm===ymCur&&!formDirty&&!DB[ymCur])return;
@@ -3784,17 +3952,10 @@ async function syncMonths(yms,label){
   if(!yms||!yms.length||!fbDb)return 0;
   setSyncSt('fb_saving');
   /* จดทุกเดือนในชุดว่าค้าง "ก่อน" เริ่มวน — DB/localStorage ได้ค่าใหม่ครบทุกเดือนไปแล้ว
-     แต่ cloud เขียนทีละเดือน ถ้าจดตอน fbSaveMonth() เริ่มแต่ละเดือน เดือนท้ายๆ ที่ยังไม่ถึงคิว
-     จะไม่ถูกจด ปิดแท็บ/รีเฟรชกลางทาง → เปิดใหม่ cloud ของเก่าทับ = ส่งไปได้แค่ครึ่งเดียว */
+     แต่ cloud ยังไม่ได้ ปิดแท็บ/รีเฟรชกลางทาง → เปิดใหม่ต้องรู้ว่าเดือนไหนยังไม่ได้ส่ง */
   fbPendMark(yms);
-  let fail=0;
-  await fbBusyRun(async()=>{       /* นับทั้งชุดเป็นงานเดียว — ระหว่างเดือนแถบต้องไม่หลุดเป็น "ซิงค์แล้ว" */
-    for(const ym of yms){
-      try{await fbSaveMonth(ym);}
-      catch(e){fail++;console.warn(label+' sync failed',ym,e);}
-    }
-  });
-  if(fail)setSyncSt('fb_error',`ซิงค์ไม่สำเร็จ ${fail} เดือน`);
+  const{fail}=await fbSaveMonths(yms,label);
+  if(fail){setSyncSt('fb_error',`ซิงค์ไม่สำเร็จ ${fail} เดือน จะลองใหม่เอง`);fbRetrySoon();}
   else setSyncSt('fb_ok');
   return fail;
 }
@@ -5208,21 +5369,15 @@ async function doClearYear(){
   formDirty=false;
   _blankYm=CT===12?null:ymk(CT);   /* ตั้งหลัง switchTab เพราะ loadM() ล้างค่านี้ */
 
-  /* sync การลบขึ้น cloud ทีละเดือน — แบบเดียวกับ doCopyYear() */
+  /* sync การลบขึ้น cloud */
   if(fbDb){
     setSyncSt('fb_saving');
-    let fail=0,lastTs=null;
-    fbPendMark(yms);   /* เหตุผลเดียวกับ syncMonths() — เดือนที่ยังไม่ถึงคิวลบต้องถูกจดว่าค้างด้วย */
-    await fbBusyRun(async()=>{
-      for(const ym of yms){
-        try{lastTs=(await fbDeleteMonth(ym))||lastTs;}
-        catch(e){fail++;console.warn('clearYear sync failed',ym,e);}
-      }
-    });
-    if(fail)setSyncSt('fb_error',`ลบไม่สำเร็จ ${fail} เดือน`);
+    fbPendMark(yms);   /* เหตุผลเดียวกับ syncMonths() */
+    const{fail,ts:lastTs}=await fbSaveMonths(yms,'clearYear');
+    if(fail){setSyncSt('fb_error',`ลบไม่สำเร็จ ${fail} เดือน จะลองใหม่เอง`);fbRetrySoon();}
     else{setSyncSt('fb_ok');if(lastTs)setBadge(lastTs,'fb');}
     toast(`🗑️ ล้างข้อมูลปี ${yr} แล้ว ${ms.length} เดือน`
-      +(fail?` ⚠️ แต่ลบบน cloud ไม่สำเร็จ ${fail} เดือน — ข้อมูลอาจกลับมาเมื่อเปิดใหม่ ลองสั่งซ้ำ`:''),fail?'te':'ts');
+      +(fail?` ⚠️ แต่ลบบน cloud ไม่สำเร็จ ${fail} เดือน — จะลองใหม่เองเมื่อต่อเน็ตได้`:''),fail?'te':'ts');
   }else toast(`🗑️ ล้างข้อมูลปี ${yr} แล้ว ${ms.length} เดือน`);
   btn.disabled=false;
 }
@@ -5467,6 +5622,14 @@ function adoptWkbDef(){
     _wkbDef=String(DB[keys[keys.length-1]].wkbDef);
     lsSet(WKBD_KEY,_wkbDef);
   }
+}
+/* ข้อมูลจากอีกเครื่องเข้ามา → หยิบค่าตั้งล่าสุดมาใช้ทันที (เดิมทำแค่ตอนเปิดแอป เครื่องที่เปิดค้างไว้จึงใช้ค่าเก่าไปเรื่อยๆ)
+   เดือนที่เปิดอยู่ใช้ค่าเริ่มต้นอยู่ → เปลี่ยนตามค่าเริ่มต้นใหม่ · ตั้งค่าเฉพาะเดือนไว้ → คงเดิม */
+function adoptLive(){
+  const o=_wkbDef,c=stableStr(_cfg),dflt=_wkb===_wkbDef;
+  adoptWkbDef();
+  if(dflt)_wkb=_wkbDef;
+  return o!==_wkbDef||c!==stableStr(_cfg);
 }
 /* กรอกค่าใหม่ = ใช้กับเดือนนี้ทันที (ถ้าเท่ากับค่าเริ่มต้นก็ถือว่าไม่ได้ override)
    แล้วถามทุกครั้งว่าจะใช้กับเดือนถัดๆ ไปด้วยไหม — กติกาเดียวกับเงินเดือนฐาน/แก้ไขรายการ
@@ -6761,7 +6924,7 @@ function doResetM(){
     setSyncSt('fb_saving');
     fbDeleteMonth(ym)
       .then(ts=>{setSyncSt('fb_ok');setBadge(ts||null,'fb');})
-      .catch(e=>setSyncSt('fb_error',e.message));
+      .catch(e=>{setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon();});
   }
 }
 
@@ -6818,11 +6981,11 @@ function taxFormRefresh(y){
   if(CT===12)renderTaxYear();
 }
 function taxPendAll(){try{return JSON.parse(localStorage.getItem(SKTP)||'{}')||{};}catch(e){return {};}}
-function taxPendGet(){return Object.assign({},taxPendAll()[fbDocId]);}
+function taxPendGet(){return Object.assign({},taxPendAll()[fbKey()]);}
 function taxPendSet(y,on){
-  const all=taxPendAll(),p=Object.assign({},all[fbDocId]);
+  const all=taxPendAll(),p=Object.assign({},all[fbKey()]);
   if(on)p[y]=1;else delete p[y];
-  if(Object.keys(p).length)all[fbDocId]=p;else delete all[fbDocId];
+  if(Object.keys(p).length)all[fbKey()]=p;else delete all[fbKey()];
   lsSet(SKTP,JSON.stringify(all));
 }
 let _txSeq=0;const _txSt={},_txSeqBy={},_txFly={};
@@ -6837,18 +7000,29 @@ function taxSetSave(){
   /* หน่วงไว้ ไม่เขียนทุกตัวอักษร · ตัวจับเวลาแยกตามปี — แก้สองปีติดกันเร็วๆ ปีแรกต้องไม่ถูกยกเลิก */
   clearTimeout(_txSt[y]);_txSt[y]=setTimeout(()=>{delete _txSt[y];fbSaveTaxSet(y);},800);
 }
+const _txBase={};   /* ฉบับบน cloud ที่ค่าในเครื่องแตกออกมา (ต่อปี) — ใช้รวมทีละช่องเหมือนข้อมูลเดือน */
 async function fbSaveTaxSet(y){
   if(!fbDb||!TAXSET[y])return;
   const seq=_txSeqBy[y]=++_txSeq;
   const ref=fbDb.collection('salary_data').doc(fbDocId);
   _txFly[y]=(_txFly[y]||0)+1;
   try{
-    await fbBusyRun(async()=>{
-      try{await ref.update({[`taxset.${y}`]:TAXSET[y]});}
-      catch(e){await ref.set({taxset:{[y]:TAXSET[y]}},{merge:true});}   /* ยังไม่มี document */
-    });
-    if(_txSeqBy[y]===seq)taxPendSet(y,false);   /* เขียนใหม่กว่าที่ยังวิ่งอยู่ ต้องไม่ถูกล้างสถานะค้าง */
-  }catch(e){console.warn('tax settings sync failed',y,e);}
+    const mine=JSON.parse(JSON.stringify(TAXSET[y])),b=_txBase[y];let out=mine;
+    await fbBusyRun(()=>fbDb.runTransaction(async tx=>{
+      const snap=await tx.get(ref),doc=snap.exists?(snap.data()||{}):null;
+      const cloud=doc&&isPlainObj(doc.taxset)&&isPlainObj(doc.taxset[y])?doc.taxset[y]:null;
+      out=cloud&&b!==undefined?mergeVal(JSON.parse(b),mine,cloud,true):mine;
+      if(cloud&&stableStr(out)===stableStr(cloud))return;
+      if(!snap.exists)tx.set(ref,{taxset:{[y]:out}},{merge:true});
+      else tx.update(ref,{[`taxset.${y}`]:out});
+    }));
+    _fbVer++;
+    if(_txSeqBy[y]===seq){                      /* มีการแก้ใหม่กว่าที่ยังวิ่งอยู่ ต้องไม่ถูกล้างสถานะค้าง */
+      _txBase[y]=stableStr(out);
+      if(_txBase[y]!==stableStr(TAXSET[y])){TAXSET[y]=out;lsSet(SKT,JSON.stringify(TAXSET));taxFormRefresh(CY);}
+      taxPendSet(y,false);fbSkipCheck();
+    }
+  }catch(e){console.warn('tax settings sync failed',y,e);setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon();}
   finally{if(!--_txFly[y])delete _txFly[y];}
 }
 /* ส่งปีที่ค้างขึ้นไปใหม่ (เปิดหน้าใหม่ · กลับมาที่แท็บ · เน็ตกลับมา) */
@@ -6867,7 +7041,9 @@ function taxSetFromRemote(remote,first){
   let changed=false;
   Object.keys(rem).forEach(y=>{
     const r=rem[y];
-    if(pend[y]||!/^\d{4}$/.test(y)||!r||typeof r!=='object')return;
+    if(!/^\d{4}$/.test(y)||!r||typeof r!=='object')return;
+    if(pend[y]){_txSkip[y]=stableStr(r);return;}
+    _txBase[y]=stableStr(r);
     if(stableStr(r)!==stableStr(TAXSET[y]||null)){TAXSET[y]=r;changed=true;}
   });
   if(first)Object.keys(TAXSET).forEach(y=>{if(!(y in rem)&&TAXSET[y])taxPendSet(y,true);});
@@ -8209,11 +8385,21 @@ if(window.ResizeObserver)new ResizeObserver(syncTopbar).observe(ge('topbar'));
 syncTopbar();
 
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='hidden'&&CT!==12)saveM('auto');
-  else if(document.visibilityState==='visible')fbResync();   /* กลับมาที่แท็บ — ดึงของล่าสุดจากเครื่องอื่น */
+  if(document.visibilityState==='hidden'){_fbHideAt=Date.now();if(CT!==12)saveM('auto');}
+  else{
+    /* กลับมาที่แอป — ดึงของล่าสุดจากเครื่องอื่น · หายไปนานพอที่สายอาจค้าง = ต่อสายใหม่เลย ไม่ต้องรอพิสูจน์ */
+    const away=Date.now()-_fbHideAt;_fbActAt=Date.now();
+    fbResync(away>3000,away>10000);
+  }
 });
-window.addEventListener('online',()=>fbResync(true));
-window.addEventListener('pageshow',e=>{if(e.persisted)fbResync(true);});   /* กลับมาจาก back/forward cache */
+window.addEventListener('focus',()=>{_fbActAt=Date.now();fbResync();});
+window.addEventListener('online',()=>fbResync(true,true));
+window.addEventListener('offline',()=>{if(fbDb)setSyncSt('fb_error','ออฟไลน์ ข้อมูลเก็บในเครื่องนี้ก่อน');});
+window.addEventListener('pageshow',e=>{if(e.persisted)fbResync(true,true);});   /* กลับมาจาก back/forward cache */
+['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{_fbActAt=Date.now();fbTick();},{capture:true,passive:true}));
+setInterval(()=>fbTick(true),15000);
+/* อีกแท็บในเครื่องเดียวกันส่งเดือนที่ค้างเสร็จแล้ว — ของที่แท็บนี้ข้ามไว้ต้องกลับมาดูใหม่ */
+window.addEventListener('storage',e=>{if(e.key===SKP||e.key===SKTP)fbSkipCheck();});
 /* ปิดแท็บ/รีเฟรช ตอนที่ยังเขียนขึ้น cloud ไม่เสร็จ — ให้เบราว์เซอร์ถามยืนยันก่อน
    beforeunload มาก่อน visibilitychange จึงสั่ง saveM() ที่นี่เองถ้าฟอร์มยังไม่ได้บันทึก
    ไม่งั้นการเขียนรอบสุดท้ายจะเริ่มหลังด่านนี้ไปแล้ว ไม่มีใครเตือน
@@ -9179,6 +9365,10 @@ body.ix-float #ix-veil{display:block}
 #ios,#ix-sheets,#ix-toast,#ix-veil,#ix-tipbox{display:none!important}
 body{overflow:visible!important}
 }
+
+/* กฎ Firestore ในกล่องตั้งค่าการเชื่อมต่อ */
+.modal-box .steps code.fb-rules{display:block;white-space:pre;overflow-x:auto;margin:8px 0;padding:10px 8px;border-radius:10px;background:#fff;color:#1C1C1E;font:11px/1.55 ui-monospace,Menlo,Consolas,monospace;text-align:left}
+.fb-rules-cp{min-height:36px;padding:6px 14px;margin:0 0 8px;border:0;border-radius:10px;background:#E3EDFB;color:#0B62D6;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}
 </style>
 <script>
 (function(){
@@ -9746,16 +9936,17 @@ const show2=v=>isBlank(v)?'':f2(v);
 function openEdit(k,id,pre){
   if(CT<0||CT>=12)return;
   const l=live(),pay=l.pay;
-  let d;
+  let d,raw=null;
   if(k==='stat'){const s=id==='sso';d={n:s?'ประกันสังคม':'กองทุนสำรองเลี้ยงชีพ',v:show2(gv(s?'fSso':'fPvd')),dt:gv(s?'fSsoDt':'fPvdDt')||pay,dn:statDn(id)};}
   else if(!id)d={n:'',v:'',dt:pay,dn:false,pm:'bank',ct:pre||'fix',type:pre||'installment',cur:'1',tot:'12',note:'',t:pre==='฿'?'฿':'%',va:'',da:''};
   else{
     const x=l.rec[k].find(r=>r.id===id);if(!x)return;
+    raw=JSON.parse(JSON.stringify(x));
     d=k==='p'?{n:x.name,v:show2(x.amount),dt:x.dt,dn:!!x.dn,pm:x.pm||'bank',type:planTy(x.type),cur:String(planTerm(x.current_term)),tot:String(planTerm(x.total_term)),note:x.note||'',va:show2(x.va),da:x.da||''}
       :{n:x.n,v:k==='i'&&x.t==='%'?String(x.v):show2(x.v),dt:x.dt,dn:!!x.dn,pm:x.pm||'bank',ct:dedCt(x),t:x.t,va:show2(x.va),da:x.da||'',bm:x.bm==null?'':String(x.bm)};
   }
   S.sheet=null;
-  openSheet('edit',{n:k+(id||''),kind:k,id:id||'',ym:ymk(CT),d,o:Object.assign({},d),calc:false,a:null,op:'',fresh:true,kp:0});
+  openSheet('edit',{n:k+(id||''),kind:k,id:id||'',ym:ymk(CT),d,raw,o:Object.assign({},d),calc:false,a:null,op:'',fresh:true,kp:0});
 }
 const isBonus=s=>s.kind==='a'&&s.id===BONUS_ID,isBTax=s=>s.kind==='d'&&s.id===BONUS_TAX_ID;
 const eDirty=s=>Object.keys(s.d).some(f=>String(s.d[f])!==String(s.o[f]));
@@ -9866,6 +10057,8 @@ function commitEdit(ask){
     return s.id;
   }
   let id=s.id;
+  /* อีกเครื่องลบแถวนี้ไประหว่างที่เปิดแผ่นแก้ไขอยู่ — สิ่งที่เพิ่งแก้ต้องไม่หายเงียบๆ จึงใส่แถวกลับแล้วเขียนทับ */
+  if(id&&s.raw&&!LIST_META[k].get().some(x=>x.id===id)){const m=LIST_META[k];m.set([...m.get(),JSON.parse(JSON.stringify(s.raw))]);m.re();s.back=1;}
   if(!id){
     if(isBlank(d.n)&&toNum(d.v)===0){say('ใส่ชื่อหรือยอดก่อน',{err:1});return null;}
     _blankYm=null;({a:addA,d:addD,o:addO,x:addX,i:addI,p:addP})[k]();
@@ -9885,6 +10078,8 @@ function commitEdit(ask){
   if(ch('dn'))tick(k,id,d.dn);
   if(F.va){if(chAmt('va'))put('va',amtStr(d.va));if(ch('da'))put('da',d.da);}
   formDirty=true;_blankYm=null;autoSaveSoon();
+  /* กด "เสร็จ" แล้ว = จบการแก้ ส่งขึ้น cloud เลย ไม่ต้องรอหยุดพิมพ์ (บนมือถือมักล็อกจอ/สลับแอปต่อทันที) */
+  clearTimeout(_ckSt);_ckSt=setTimeout(()=>{if(formDirty&&CT!==12)saveM('auto');},200);
   if(ask&&before&&!LIST_META[k].lock.includes(id)){_edit={k,id,ym:s.ym,before};S.after=1;}
   return id;
 }
@@ -9894,7 +10089,7 @@ act.editSave=()=>{
   const id=commitEdit(true);if(id==null)return;
   closeSheet();
   if(S.after)editCheck();                       /* เจอรายการนี้ในเดือนอื่น → กล่องเดิมถามว่าจะแก้เดือนไหนบ้าง */
-  if(!document.querySelector('.modal-overlay.open'))say(s.id?'บันทึกแล้ว':'เพิ่ม'+KT[s.kind]+'แล้ว');
+  if(!document.querySelector('.modal-overlay.open'))say(s.back?'อีกเครื่องลบรายการนี้ไปแล้ว แต่เก็บไว้ให้เพราะคุณเพิ่งแก้':s.id?'บันทึกแล้ว':'เพิ่ม'+KT[s.kind]+'แล้ว');
 };
 act.eDel=()=>{const s=S.sheet,k=s.kind,id=s.id;closeSheet();openRowDel(k,id);later();};
 act.eFwd=()=>{const s=S.sheet,k=s.kind;if(eDirty(s)){if(commitEdit(false)==null)return;}const id=s.id;closeSheet();openRowFwd(k,id);};
@@ -10196,7 +10391,8 @@ const mi=(icon,c,n,val,a,v,red)=>`<button class="ix-mi${red?' ix-red':''}" data-
 function syncTxt(){
   if(typeof fbCfg==='undefined'||!fbCfg||!fbCfg.apiKey)return'ในเครื่องเท่านั้น';
   const s=String(_syncSt||'');
-  return/fb_ok/.test(s)?'ซิงค์แล้ว':/fb_sav/.test(s)?'กำลังบันทึก':/load/.test(s)?'กำลังโหลด':/pend|err|off/.test(s)?'ยังไม่ซิงค์':'เชื่อมต่อแล้ว';
+  const t=typeof _fbSeen==='number'&&_fbSeen?new Date(_fbSeen):null;
+  return/fb_ok/.test(s)?'ซิงค์แล้ว'+(t?` ${p2(t.getHours())}:${p2(t.getMinutes())} น.`:''):/fb_sav/.test(s)?'กำลังบันทึก':/load/.test(s)?'กำลังโหลด':/pend|err|off/.test(s)?'ยังไม่ซิงค์':'เชื่อมต่อแล้ว';
 }
 TB.more=()=>{
   const l=live(),L=l.L,wk=nf(_wkb),wd=cfgNum('wdb'),fl=cfgNum('floor'),sd=!L||!L.sm.has?'':Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ฿':'เกิน ฿')+f2(L.sm.d),bd=$('bdg');
