@@ -1166,7 +1166,9 @@ body.ix-lock{overflow:hidden}
 .ix-dt .r u{text-decoration:none;color:var(--ix-ok);font-weight:700}
 .ix-dt .s{color:var(--ix-sub)}
 .ix-dt .t{margin-top:4px;padding-top:6px;border-top:1px solid var(--ix-line);font-weight:600}
-.ix-dt .t>span:last-child{font-weight:700}
+.ix-dt .m{font-weight:600}
+.ix-dt :is(.t,.m) small{font-weight:400}
+.ix-dt :is(.t,.m)>span:last-child{font-weight:700}
 .ix-dt .b{font-size:15px;line-height:22px;font-weight:700}
 .ix-dt .b>span:last-child{font-weight:700}
 .ix-dt .dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:7px;vertical-align:1px}
@@ -9120,14 +9122,17 @@ inc.forEach(x=>{h+=R(nmX(x),`<span class="ix-ok">${sg(x.v,1)}</span>`);});
 if(take){
 if(inc.length>1)h+=R('รวมก่อนหัก',bt(S1(inc)),'s');
 slI.forEach(x=>{h+=R(esc(x.n),sg(x.v,1),'s');});stat.forEach(x=>{h+=R(nmX(x),sg(x.v),'s');});
-h+=R('รับจริงวันนี้',bt(S1(inc)+S1(slI)-S1(stat)),'t');
 }else slI.concat(stat).forEach(x=>{h+=R(nmX(x),sg(x.v,x.dir==='in'));});
 if(rest.length&&take)h+='<div style="height:4px"></div>';
 rest.forEach(x=>{h+=R(nmX(x),sg(x.v));});
 if(!d.l.length)h+='<p>ไม่มีรายการของวันนี้</p>';
 if(d.bud>0.004)h+=R(isN3Dow(new Date(...d.dt.split('-').map((v,j)=>j===1?v-1:+v)).getDay())?'งบวันหยุด':'งบวันธรรมดา',sg(d.bud),'s');
 const owe=d.out.filter(x=>ck(x)&&!x.e.dn),own=d.out.filter(ck);
-if(d.l.length>1||(d.l.length&&d.bud>0.004))h+=R('สุทธิวันนี้',(d.net<0?'−':'+')+'฿'+f2(d.net),'t');
+if(d.l.length){
+const cut=take?S1(stat):0,tin=d.sIn-cut,tout=d.sOut-cut+d.bud,z=v=>Math.abs(v)<0.005,am=(v,p)=>z(v)?'฿0.00':sg(v,v<0?!p:p);
+h+=R('รายรับรวม'+(cut>0.004?' <small>หลังหัก</small>':''),`<span class="${tin>0.004?'ix-ok':tin<-0.004?'ix-red':''}">${am(tin,1)}</span>`,'t')+R('รายจ่ายรวม'+(d.bud>0.004?' <small>รวมงบ</small>':''),am(tout),'m');
+if(!z(tin)&&!z(tout))h+=R('สุทธิวันนี้',(d.net<0?'−':'+')+'฿'+f2(d.net),'m');
+}
 if(own.length)h+=owe.length?`<p class="ix-warn">ยังไม่จ่าย ${owe.length} จาก ${own.length} รายการ ${bt(S1(owe))}</p>`:'<p class="ix-ok">จ่ายครบแล้ว</p>';
 if(kd.some(k=>k.k==='cut'))h+=`<p>รูดบัตรถึงวันที่ ${+d.dt.slice(8)} จ่าย ${dS(ccDueOf(d.dt))}<br>รูดหลังจากนั้น จ่าย ${dS(ccDueOf(serDt(s+1)))}</p>`;
 if(!(o&&o.bare)){
