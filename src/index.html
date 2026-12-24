@@ -972,6 +972,17 @@ body.ix-lock{overflow:hidden}
 .ix-line>span:last-child{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ix-line.b,.ix-line.b>span:last-child{font-weight:700}
 .ix-line.hl{background:#EEF4FD}
+/* ไล่เทียบสลิปทีละบรรทัด: ปุ่มถูก/ผิดท้ายแถว ช่องใส่ยอดในสลิปอยู่ใต้แถวที่ไม่ตรง */
+.ix-ckl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px;align-items:center;padding:9px 0}
+.ix-ckl+.ix-ckl,.ix-ckl+.ix-line,.ix-ckl+.ix-ckb{border-top:1px solid var(--ix-line)}
+.ix-ckl .n{line-height:22px}.ix-ckl .n b{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+.ix-ckl .w{grid-column:1/-1}
+#ios .ix-mk{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--ix-bg);color:#6A6A74;transition:background-color .2s ease,color .2s ease}
+#ios .ix-mk.y[aria-pressed=true]{background:var(--ix-ok);color:#fff}
+#ios .ix-mk.x[aria-pressed=true]{background:var(--ix-red);color:#fff}
+.ix-ckin{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+#ios .ix-ckin .ix-field{width:136px}
+.ix-ckb{text-align:center}
 .ix-eq .ix-line{padding:10px 20px}
 .ix-eq .ix-line+.ix-line{border-top:0}
 /* ปุ่มเลือกแบบแบ่งช่อง */
@@ -4411,6 +4422,62 @@ function slipPartsRec(rec,ym){
     base:t.base,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
     aArr:rec.a||[],oArr:rec.o||[],dArr:t.d,pArr:[],iArr:[],invBase:0,sso:t.sso,pvd:t.pvd});
 }
+/* ── ผลตรวจสลิปทีละบรรทัด ──
+   rec.sc = {คีย์บรรทัด:{n:ชื่อ, v:ยอดที่พิมพ์ในสลิป ('' = กดว่าไม่ตรงแต่ยังไม่ใส่ยอด), c:ยอดที่แอปคิดได้ตอนตรวจ, t:วันที่ตรวจ}}
+   เก็บเฉพาะเดือนที่ตรวจแล้ว · ตรง/ไม่ตรงไม่ได้เก็บไว้ แต่เทียบ v กับยอดปัจจุบันทุกครั้ง — แก้สูตรหรือแก้ข้อมูลแล้วผลจึงเปลี่ยนตามเอง
+   ไม่แตะยอดใดๆ ในแอป (จะใช้ยอดตามสลิปแทนต้องกดเอง ดู act.scUse) */
+const SC_KEY=/^(?:base|ot|sso|pvd|[aod]:.+)$/;
+let _sc={};
+function scNorm(o){
+  const r={};
+  if(isPlainObj(o))Object.keys(o).forEach(k=>{const x=o[k];if(SC_KEY.test(k)&&isPlainObj(x))r[k]={n:String(x.n??''),v:String(x.v??''),c:String(x.c??''),t:String(x.t??'')};});
+  return r;
+}
+/* ส่วนต่าง สลิป − ยอดในแอป ปัดสตางค์เหมือนที่พิมพ์ในสลิป · null = ยังไม่ใส่ยอด */
+const scGap=(x,v)=>slipHas(x.v)?sat(nf(x.v)-sat(v)):null;
+/* ภาษีที่สูตรคิดได้ของแถวที่กรอกยอดทับไว้ · null = แถวนี้ไม่ได้ยอดอัตโนมัติ */
+function taxFormula(rec,ym,id){
+  const r=dOf({...rec,d:(rec.d||[]).map(x=>x&&x.id===id?{...x,v:''}:x)},ym).find(x=>x&&x.id===id);
+  return r&&r.au?+r.v:null;
+}
+/* บรรทัดของสลิปในงวดนี้ตามลำดับรายการ: k คีย์ · n ชื่อ · v ยอดที่แอปใช้ (หัก = ลบ ดู out) · f ยอดที่สูตรคิดได้ (null = กรอกเอง ไม่มีสูตร)
+   bon = อยู่ในสลิปโบนัส · z = ยังไม่มียอด · บรรทัดที่ลงวันอื่นไม่นับ (กติกาเดียวกับ slipPartsFromCtx) */
+function slipLines(rec,ym){
+  const sp=rec&&nf(rec.base)?slipPartsRec(rec,ym):null;if(!sp)return[];
+  const t=computeRec(rec,ym),on=new Map(),out=[],pay=sp.pay;
+  const key=e=>e.kind==='a'?'a:'+e.id:e.kind==='o'?'o:'+e.id:e.kind==='tax'?'d:'+e.id:e.kind;
+  sp.salIn.concat(sp.salDed).forEach(e=>on.set(key(e),e.v));
+  const here=dt=>!isDt(dt)||payrollDt(dt,ym,rec.baseDt)===pay;
+  const add=(k,n,o)=>{const has=on.has(k);if(has||o.z)out.push({k,n,v:has?on.get(k):0,f:null,z:!has,...o.x});};
+  add('base','เงินเดือนฐาน',{});
+  add('ot','ค่า OT',{z:1,x:{f:sat(t.totOT)}});
+  (rec.a||[]).forEach(x=>{if(x&&x.id!==BONUS_ID)add('a:'+x.id,x.n||'ไม่มีชื่อ',{z:!!String(x.n||'').trim()&&!nf(x.v)&&here(x.dt)});});
+  (rec.o||[]).forEach(x=>{if(x)add('o:'+x.id,x.n||'ไม่มีชื่อ',{});});
+  const txF=x=>taxBlank(x)?null:taxFormula(rec,ym,x.id);
+  t.d.forEach(x=>{if(x&&isTaxRow(x)&&x.id!==BONUS_TAX_ID)add('d:'+x.id,x.n||'ไม่มีชื่อ',{z:!nf(x.v)&&here(x.dt),x:{out:1,f:x.au?+x.v:txF(x)}});});
+  add('sso','ประกันสังคม',{z:!t.sso&&here(rec.ssoDt),x:{out:1,f:ssoAuto(t.base,ym)}});
+  add('pvd','กองทุนสำรองเลี้ยงชีพ',{z:!t.pvd&&here(rec.pvdDt),x:{out:1,f:pvdAuto(t.base)}});
+  if(t.bonusAmt){
+    const b=(rec.a||[]).find(x=>x&&x.id===BONUS_ID),d=t.d.find(x=>x&&x.id===BONUS_TAX_ID);
+    out.push({k:'a:'+BONUS_ID,n:b.n||'โบนัส',v:t.bonusAmt,f:null,bon:1});
+    if(d)out.push({k:'d:'+BONUS_TAX_ID,n:d.n||'ภาษีโบนัส',v:t.bonusTax,f:d.au?+d.v:txF(d),out:1,bon:1});
+  }
+  return out;
+}
+/* ผลตรวจของทุกเดือน เทียบสลิปกับสูตรปัจจุบัน (ไม่ใช่ยอดที่กรอกทับ) — ym/rec = เดือนที่เปิดอยู่ซึ่งอาจยังไม่บันทึก
+   gap = สลิป − สูตร · null = ยังไม่ใส่ยอดสลิป */
+function scReview(ym,rec){
+  const out=[];
+  [...new Set(Object.keys(DB).concat(ym||[]))].filter(k=>/^\d{4}-\d{2}$/.test(k)).sort().forEach(m=>{
+    const r=m===ym?rec:DB[m],sc=scNorm(r&&r.sc),ks=Object.keys(sc);if(!ks.length)return;
+    const L=new Map(slipLines(r,m).map(x=>[x.k,x]));
+    ks.forEach(k=>{
+      const x=sc[k],l=L.get(k),now=l?sat(l.f??l.v):sat(nf(x.c));
+      out.push({ym:m,k,n:l?l.n:x.n,slip:slipHas(x.v)?nf(x.v):null,now,was:nf(x.c),fx:!!l&&l.f!=null,gone:!l,gap:scGap(x,now)});
+    });
+  });
+  return out;
+}
 /* ── ส่วนต่างสลิปของทั้งงวด ──
    ใบที่กรอก: ส่วนต่าง = ยอดสลิป − ยอดคำนวณของส่วนนั้น · ใบที่ยังไม่กรอก: ส่วนต่าง 0 (ใช้ยอดคำนวณไปก่อน)
    ตัวเดียวที่ ตารางสรุปรายเดือน · การ์ดเทียบสลิปทั้งปี · กล่องกระทบยอดของไทม์ไลน์ ใช้ ตัวเลขสามที่จึงตรงกันเสมอ */
@@ -4865,7 +4932,8 @@ function formRec(a,d,i,o,p,x){
     o:JSON.parse(JSON.stringify(o)),
     p:JSON.parse(JSON.stringify(p)),days,
     /* 🏦 จ่ายจากบัญชี — เก็บเฉพาะเดือนที่มีรายการ record เดิมจึงหน้าตาเหมือนเดิมทุกไบต์ (ไม่เกิดการเขียน cloud ซ้ำโดยไม่จำเป็น) */
-    ...(x&&x.length?{x:JSON.parse(JSON.stringify(x))}:{})};
+    ...(x&&x.length?{x:JSON.parse(JSON.stringify(x))}:{}),
+    ...(Object.keys(_sc).length?{sc:scNorm(_sc)}:{})};   /* ผลตรวจสลิปทีละบรรทัด — เฉพาะเดือนที่ตรวจ (กติกาเดียวกับ x) */
 }
 /* ── ฟอร์มตอนเปิดเดือน ──
    _formSnap   = ฟอร์มตอนโหลดเสร็จ/บันทึกล่าสุด (เทียบว่าผู้ใช้แก้อะไรจริงไหม)
@@ -5062,7 +5130,7 @@ function loadMonth(mi){
     sv('fSsoDt',payrollDt(rec.ssoDt,ym,rec.baseDt)||sd);sv('fPvdDt',payrollDt(rec.pvdDt,ym,rec.baseDt)||sd);
     setStatDn(rec.ssoDn,rec.pvdDn);
     _wkb=rec.wkb||_wkbDef;
-    _ob=rec.ob||'';
+    _ob=rec.ob||'';_sc=scNorm(rec.sc);
     /* เติมวันที่ว่างด้วยวันเงินเดือนออกจริง (ไม่ใช่วันที่ 5 เสมอ) · รายการในสลิปที่ค้างวันที่ 5 แบบเก่าย้ายมาวันเงินเดือนออก (ดู payrollDt) */
     A=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.a||defA()))),ym,ym,true,sd).map(x=>({...x,dt:payrollDt(x.dt,ym,rec.baseDt)}));
     D=anchorDates(dedupeIds(JSON.parse(JSON.stringify(rec.d||defD()))),ym,ym,true,sd).map(x=>isTaxRow(x)?{...x,dt:payrollDt(x.dt,ym,rec.baseDt)}:x);
@@ -5097,7 +5165,7 @@ function loadMonth(mi){
       sv('fBase',prev.base);sv('fSso','');sv('fPvd','');sv('fSlip','');sv('fSlipB','');   /* สลิปไม่ไหลตามเดือนก่อน */
       sv('fBaseDt',payDate(ym));sv('fSsoDt',payDate(ym));sv('fPvdDt',payDate(ym));_salDayOld=payDate(ym);
       setStatDn(false,false);
-      _wkb=_wkbDef;_ob='';
+      _wkb=_wkbDef;_ob='';_sc={};
       A=anchorDates(blankItems((prev.a||defA()).filter(x=>x.id!==BONUS_ID)),s,ym,true);
       D=anchorDates(blankItems((prev.d||defD()).filter(x=>x.id!==BONUS_TAX_ID)),s,ym,true);
       I=anchorDates(blankItems(prev.i||defI()),s,ym,false);
@@ -5111,7 +5179,7 @@ function loadMonth(mi){
       ['fBase','fSso','fPvd','fSlip','fSlipB'].forEach(id=>sv(id,''));
       ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));_salDayOld=payDate(ym);
       setStatDn(false,false);
-      _wkb=_wkbDef;_ob='';
+      _wkb=_wkbDef;_ob='';_sc={};
       A=anchorDates(defA(),ym,ym,true);D=anchorDates(defD(),ym,ym,true);I=defI();O=defO();P=defP();XA=[];
     }
     reOT();
@@ -5194,7 +5262,7 @@ function recHasData(rec){
 function recHasUserData(rec){
   if(!rec||typeof rec!=='object')return false;
   /* ยอดตามสลิปจริงก็คือสิ่งที่ผู้ใช้กรอกเอง — ลอกทั้งปีต้องไม่ทับ */
-  return nf(rec.sso)>0||nf(rec.pvd)>0||slipHas(rec.slip)||slipHas(rec.slipB)||slipHas(rec.ob)||recHasEntries(rec);
+  return nf(rec.sso)>0||nf(rec.pvd)>0||slipHas(rec.slip)||slipHas(rec.slipB)||slipHas(rec.ob)||Object.keys(scNorm(rec.sc)).length>0||recHasEntries(rec);
 }
 
 /* clone รายการ — ล้างสถานะยืนยัน/checkpoint เสมอ (เป็นของเดือนนั้นๆ ไม่ใช่ของต้นแบบ)
@@ -6239,6 +6307,7 @@ function buildCopyRec(src,mi,srcYm,keepAmt){
     slipB:(dst&&slipHas(dst.slipB))?dst.slipB:'',
     /* ยอดยกมาต้นงวดที่กรอกเอง = ยอดในบัญชีจริงของเดือนนั้น — ไม่ลอกจากต้นแบบ และห้ามหายเมื่อลอกทับ */
     ob:(dst&&slipHas(dst.ob))?dst.ob:'',
+    ...(dst&&Object.keys(scNorm(dst.sc)).length?{sc:scNorm(dst.sc)}:{}),   /* ผลตรวจสลิปเป็นของเดือนนั้น เหมือน slip */
     a:anc((src.a||defA()).filter(x=>x.id!==BONUS_ID),true),
     d:anc((src.d||defD()).filter(x=>x.id!==BONUS_TAX_ID),true).map(x=>isTaxRow(x)?{...x,v:''}:x),   /* ภาษีไม่ลอก — แอปคิดใหม่จากรายได้ของปีปลายทาง */
     i:anc(src.i||defI(),false),
@@ -7913,7 +7982,7 @@ function resetM(){
   if(formDirty)saveM();          /* สรุปที่โชว์ต้องตรงกับของที่จะถูกลบจริง */
   const ym=ymk(CT),rec=DB[ym];
   ge('rmHead').innerHTML=`ล้างข้อมูล ${ymFull(ym)}`;
-  if(!recHasData(rec)&&!slipHas(rec&&rec.slip)&&!slipHas(rec&&rec.slipB)&&!slipHas(rec&&rec.ob)){
+  if(!recHasData(rec)&&!slipHas(rec&&rec.slip)&&!slipHas(rec&&rec.slipB)&&!slipHas(rec&&rec.ob)&&!Object.keys(scNorm(rec&&rec.sc)).length){
     ge('rmBody').innerHTML='<div style="font-weight:700;color:#718096">เดือนนี้ยังไม่มีข้อมูลที่กรอกไว้ — ล้างได้แต่ไม่มีอะไรหาย</div>';
   }else{
     const cnt=(k,fld)=>((rec[k]||[]).filter(x=>x&&nf(x[fld])>0)).length;
@@ -7922,6 +7991,7 @@ function resetM(){
     if(nf(rec.base)>0)bits.push(`เงินเดือนฐาน ${fmt(nf(rec.base))}`);
     if(slipHas(rec.slip))bits.push(`ยอดตามสลิปเงินเดือน ${fmt(nf(rec.slip))}`);
     if(slipHas(rec.slipB))bits.push(`ยอดตามสลิปโบนัส ${fmt(nf(rec.slipB))}`);
+    const nSc=Object.keys(scNorm(rec.sc)).length;if(nSc)bits.push(`ผลตรวจสลิป ${nSc} บรรทัด`);
     if(slipHas(rec.ob))bits.push(`ยอดยกมาต้นงวดที่กรอกเอง ${fmt(nf(rec.ob))}`);
     [['a','v','ค่าเพิ่มเติม'],['o','v','รายได้อื่นๆ'],['d','v','รายการหัก'],['i','v','แบ่งเงินลงทุน'],['p','amount','แผนผ่อน & ประกัน']]
       .forEach(([k,f,label])=>{const n=cnt(k,f);if(n)bits.push(`${label} ${n} รายการ`);});
@@ -7939,7 +8009,7 @@ function doResetM(){
   ['fBaseDt','fSsoDt','fPvdDt'].forEach(id=>sv(id,payDate(ym)));_salDayOld=payDate(ym);
   setStatDn(false,false);
   _wkb=_wkbDef;
-  _ob='';clearTimeout(_actSt);      /* ยอดยกมาที่กรอกเองเป็นของเดือนนี้ — ล้างไปด้วย ไม่งั้นคำนวณครั้งถัดไปเขียนกลับเข้า record */
+  _ob='';_sc={};clearTimeout(_actSt);      /* ยอดยกมาที่กรอกเองเป็นของเดือนนี้ — ล้างไปด้วย ไม่งั้นคำนวณครั้งถัดไปเขียนกลับเข้า record */
   ge('otBody').innerHTML='';ge('res').style.display='none';
   const _tl=ge('flowTL');if(_tl)_tl.innerHTML='';
   delete DB[ym];
@@ -8259,6 +8329,8 @@ function doExport(){
       /* ยอดตามสลิปจริง — แถวแยก เขียนเฉพาะเดือนที่กรอกไว้ (แอปเวอร์ชันเก่าไม่รู้จักแถวนี้ก็ข้ามไปเอง) */
       if(slipHas(rec.slip))rows.push(cr('SLIP',yr,m,'','',rec.slip));
       if(slipHas(rec.slipB))rows.push(cr('SLIPB',yr,m,'','',rec.slipB));   /* สลิปโบนัส (วันที่ 15) */
+      /* ผลตรวจสลิปทีละบรรทัด — VAL = ยอดในสลิป · EXTRA = ยอดที่แอปคิดได้ตอนตรวจ · EXTRA2 = วันที่ตรวจ (แอปเวอร์ชันเก่าข้ามแถวนี้) */
+      Object.entries(scNorm(rec.sc)).forEach(([k,x])=>rows.push(cr('CHK',yr,m,k,x.n,x.v,x.c,x.t)));
       /* EXTRA2 = checkpoint "จัดการแล้ว" (dn) — ไฟล์เก่าที่ไม่มีคอลัมน์นี้ import ได้ตามปกติ */
       /* EXTRA4 = bm (จำนวนเดือนของแถวโบนัส) — แหล่งความจริงของยอดโบนัสอยู่ที่ฟิลด์นี้ ไม่ใช่ v
          เดิมไม่ถูก export เลย backup/restore แล้วยอดโบนัสหายทั้งก้อนตอนแตะเงินเดือนฐานครั้งแรก
@@ -8322,6 +8394,7 @@ function doImport(input){
         else if(T==='PVD'){r.pvd=val;if(extra)r.pvdDt=extra;if(extra2==='1')r.pvdDn=true;}
         else if(T==='SLIP')r.slip=val;
         else if(T==='SLIPB')r.slipB=val;
+        else if(T==='CHK'){const o=scNorm({[key]:{n:name,v:val,c:extra,t:extra2}});if(o[key])(r.sc=r.sc||{})[key]=o[key];}
         else if(T==='A'||T==='ALLOW')r.a.push({id:key||uid(),n:name,v:val,ok:extra==='1',dn:extra2==='1',...(extra3!==undefined?{dt:extra3}:{}),...(extra4?{bm:extra4}:{})});
         /* ct: ไฟล์เก่าไม่มีคอลัมน์นี้ → ห้ามยัด 'fix' ให้ ไม่งั้นแถวภาษีจะเลิกเป็นภาษี
            ปล่อยว่างไว้ให้ dedCt() เดาจากชื่อเอง (ผลลัพธ์เท่ากับก่อนมีฟีเจอร์นี้เป๊ะ) */
@@ -9958,10 +10031,13 @@ const sheet=(title,body,o)=>{o=o||{};return`<section class="ix-sheet" data-k="s-
 const actionSheet=(title,sub,opts)=>`<div class="ix-as" data-k="as" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><div><div class="h"><div style="font-weight:700">${esc(title)}</div>${sub?`<div class="ix-s14">${sub}</div>`:''}</div>${opts.map(o=>`<button class="o${o[3]?' red':''}" data-a="${o[1]}"${o[2]!=null?` data-v="${esc(o[2])}"`:''}>${o[0]}</button>`).join('')}</div><button class="x" data-a="${opts.cancel||'closeSheet'}">${opts.cancelTxt||'ยกเลิก'}</button></div>`;
 function openSheet(k,o){if(!S.sheet)S.opener=document.activeElement;S.sheet=Object.assign({k},o||{});S.menu=false;draw();}
 function closeSheet(){S.sheet=null;draw();}
+/* ลำดับในประวัติของเบราว์เซอร์ — เปิดหน้าจากอีกแท็บ (เช่นแตะเดือนในหน้าเทียบสลิปทั้งปี) ทิ้งรายการเก่าที่ ix ไม่ลดลงไว้
+   ถ้าดู ix อย่างเดียว กดย้อนกลับครั้งแรกจะไม่มีอะไรเกิดขึ้น จึงดูด้วยว่ากำลังถอยอยู่ไหม */
+let _hq=(history.state&&history.state.q)||0,_hAt=_hq;
 function push(p,v){
   S.scroll[S.stack.length?S.stack.map(x=>x.p).join('/'):S.tab]=window.scrollY;
   S.stack.push({p,v});S.menu=false;
-  try{history.pushState({ix:S.stack.length},'');}catch(e){}
+  try{history.pushState({ix:S.stack.length,q:++_hq},'');_hAt=_hq;}catch(e){}
   if(PG[p].enter)PG[p].enter(v);
   draw();window.scrollTo(0,0);
 }
@@ -9973,7 +10049,8 @@ function popTo(n){
 }
 function goBack(){if(!S.stack.length)return;if(history.state&&history.state.ix===S.stack.length)history.back();else popTo(S.stack.length-1);}
 window.addEventListener('popstate',e=>{
-  const n=(e.state&&e.state.ix)||0;
+  const q=(e.state&&e.state.q)||0,back=q<_hAt;let n=(e.state&&e.state.ix)||0;_hAt=q;
+  if(back&&S.stack.length&&n>=S.stack.length)n=S.stack.length-1;
   if(S.sheet){if(S.sheet.k==='edit')act.editClose();else closeSheet();}
   if(S.stack.length>n)popTo(n);
 });
@@ -10059,6 +10136,12 @@ function dueSub(r){
   else if(r.k==='d')p.push(r.tx?r.sub:PM_N[r.pm]||'');
   return p.filter(Boolean).join(' · ');
 }
+/* ใต้แถว "เทียบกับสลิปจริง": ตรวจทีละบรรทัดไปถึงไหนแล้ว */
+function scSub(l){
+  const sc=scNorm(l.rec.sc);if(!Object.keys(sc).length)return'';
+  const a=slipLines(l.rec,l.ym).filter(x=>!x.z||sc[x.k]),n=a.filter(x=>sc[x.k]).length,b=a.filter(x=>sc[x.k]&&scGap(sc[x.k],x.v)!==0).length;
+  return`ตรวจแล้ว ${n} จาก ${a.length} บรรทัด${b?` <span class="ix-warn">ไม่ตรง ${b}</span>`:''}`;
+}
 const amtCell=r=>r.amt>0||r.tx==='au'||r.tx==='set'?`<b>${bt(r.amt)}</b>`:r.tx==='wait'?'<span class="ix-s14">อัตโนมัติ</span>':'<span class="none">ใส่ยอด</span>';
 /* ที่มาของรายได้ก่อนหัก: [ชื่อ, ยอด, คำอธิบาย, คีย์ของกล่องชี้เมาส์] */
 function incSrc(t){
@@ -10117,7 +10200,7 @@ ${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+
     ['เงินต่ำสุดของงวด',f?b0(f.line[f.lo]):'—',f?dS(f.dt(f.lo))+(f.s0+f.lo<f.sPay?' ก่อนเงินเดือนออก':''):'ยังไม่มีรายการที่มีวันที่']];
   const an=sect('วิเคราะห์เดือนนี้')+`<section class="ix-grid2">${k.map((x,i)=>`<div class="ix-tile k" data-h="kpi:${kh[i]}"><span>${x[0]}</span><b>${x[1]}</b><span class="ix-s12">${x[2]}</span></div>`).join('')}</section>`;
   const sd=L.sm.has?(Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ':'เกิน ')+'฿'+f2(L.sm.d)):'ยังไม่กรอก';
-  const ck=sect('ตรวจสอบ')+`<section class="ix-card rows">${row('go','slip','เทียบกับสลิปจริง',sd,{c:L.sm.has&&L.sm.d<-0.004?'ix-warn':''})}${row('go','flow','ใช้เงินในบัญชีได้อีก',b0(l.spend),{c:l.spend<0?'ix-red':'',h:'spend'})}${row('go','tax','ภาษีหัก ณ ที่จ่าย',b0(t.taxDed))}${row('go','report:month','รายงานฉบับเต็มและพิมพ์','',{})}</section>`;
+  const ck=sect('ตรวจสอบ')+`<section class="ix-card rows">${row('go','slip','เทียบกับสลิปจริง',sd,{c:L.sm.has&&L.sm.d<-0.004?'ix-warn':'',sub:scSub(l)})}${row('go','flow','ใช้เงินในบัญชีได้อีก',b0(l.spend),{c:l.spend<0?'ix-red':'',h:'spend'})}${row('go','tax','ภาษีหัก ณ ที่จ่าย',b0(t.taxDed))}${row('go','report:month','รายงานฉบับเต็มและพิมพ์','',{})}</section>`;
   const age=ageMonthTxt(CY,S.mi),bd=/เดือนเกิด/.test(age)?note(esc(noEmo(age))):'';
   return head+bd+`<main>${hero}${wide?'':tiles}<div class="ix-cols r" data-k="r1"><div>${mainInc(l,L)}</div><div>${mainDue()}</div></div><div class="ix-cols r" data-k="r2">${chart?`<div>${chart}</div><div>${an}${ck}</div>`:`<div>${an}</div><div>${ck}</div>`}</div></main>`;
 };
@@ -10756,7 +10839,7 @@ act.toTax=()=>{setTab('ded');};
 PG.slipyr={t:'เทียบสลิป',h(){
   const a=slipYearData('sal'),b=slipYearData('bon'),w=d=>Math.abs(d)<0.005?'ตรงกัน':(d<0?'ขาด ':'เกิน ')+'฿'+f2(d),cl=d=>Math.abs(d)<0.005?'ix-ok':d<0?'ix-warn':'ix-ok';
   const tb=(y,t)=>{const r=y.rows.filter(x=>x.t);return sect(t,`<span>${y.nSlip?'กรอกแล้ว '+y.nSlip+' เดือน':'ยังไม่กรอก'}</span>`)+(r.length?`<section class="ix-card rows">${r.map(x=>`<button class="ix-row" data-a="slipM" data-v="${x.mi}"><span class="n"><span class="ix-n1">${MF[x.mi]}</span><span class="ix-s13" style="display:block">คำนวณ ${bt(x.c)}${x.has?' · สลิป '+bt(x.slip):''}</span></span><span class="v ${x.has?cl(x.diff):'l'}">${x.has?w(x.diff):'ยังไม่กรอก'}</span>${CHEV}</button>`).join('')}</section>`:note('ปีนี้ยังไม่มีเดือนที่มีโบนัส'));};
-  return backHead('เทียบสลิปทั้งปี')+`<main><section class="ix-card pad ix-t6"><div class="ix-lbl">สลิปเงินเดือนทั้งปี</div><div class="ix-big">${a.nSlip?w(a.diff):'—'}</div><div class="ix-s14">ตามสลิป ${bt(a.slip)} แอปคำนวณ ${bt(a.calc)}</div>${b.nSlip?`<div class="ix-foot">รวมสลิปโบนัสด้วย ${w(a.diff+b.diff)}</div>`:''}</section>${tb(a,'สลิปเงินเดือน')}${tb(b,'สลิปโบนัส')}${note('แตะเดือนเพื่อกรอกหรือแก้ยอดสลิป นับเฉพาะเดือนที่กรอกแล้ว')}</main>`;}};
+  return backHead('เทียบสลิปทั้งปี')+`<main><section class="ix-card pad ix-t6"><div class="ix-lbl">สลิปเงินเดือนทั้งปี</div><div class="ix-big">${a.nSlip?w(a.diff):'—'}</div><div class="ix-s14">ตามสลิป ${bt(a.slip)} แอปคำนวณ ${bt(a.calc)}</div>${b.nSlip?`<div class="ix-foot">รวมสลิปโบนัสด้วย ${w(a.diff+b.diff)}</div>`:''}</section>${tb(a,'สลิปเงินเดือน')}${tb(b,'สลิปโบนัส')}${sect('ทีละบรรทัด')}<section class="ix-card rows">${row('go','slipfx','ทบทวนสูตร',...scRowV())}</section>${note('แตะเดือนเพื่อกรอกหรือแก้ยอดสลิป นับเฉพาะเดือนที่กรอกแล้ว')}</main>`;}};
 act.slipM=v=>{setTab('main');if(+v!==S.mi)goMonth(CY,+v);push('slip');};
 /* ══════════ กระแสเงินรายวัน ══════════ */
 const EVK={a:'a',o:'o',d:'d',tax:'d',plan:'p',acct:'x',inv:'i',sso:'stat',pvd:'stat'};
@@ -10861,7 +10944,41 @@ inp.ccA=v=>{S.sheet.a=v;};inp.ccB=v=>{S.sheet.b=v;};
 act.ccSave=()=>{const s=S.sheet;S.sheet=null;if(s.a!=null&&s.a!==String(_cfg.ccCut||''))setCfg('ccCut',s.a.trim());if(s.b!=null&&s.b!==String(_cfg.ccDue||''))setCfg('ccDue',s.b.trim());draw();};
 
 /* ══════════ เทียบสลิป ══════════ */
-PG.slip={t:'เทียบสลิป',one:false,h(){
+const sgB=v=>(v<0?'−':'+')+'฿'+f2(v);
+/* หนึ่งบรรทัดของสลิป + ปุ่มถูก/ผิด · S.scK = บรรทัดที่กำลังใส่ยอดอยู่ (ช่องต้องไม่หายตอนพิมพ์ไปเจอเลขที่ตรงพอดี) */
+function scRow(l,x,ym){
+  const g=x?scGap(x,l.v):null,ok=!!x&&g!==null&&!g,bad=!!x&&!ok,k=esc(l.k),nm=esc(noEmo(l.n)),sv=x&&slipHas(x.v)?nf(x.v):null;
+  const use=bad&&g!==null&&l.k!=='base'&&l.k!=='ot'&&l.k!=='a:'+BONUS_ID,typed=l.f!=null&&sat(l.f)!==sat(l.v);
+  const was=ok&&!typed&&Math.abs(nf(x.c)-sv)>=0.005;
+  const sub=typed?`<span class="ix-s13">กรอกเอง สูตรคิดได้ ${bt(l.f)}</span>`:was?`<span class="ix-s13">ตอนตรวจแอปคิดได้ ${bt(nf(x.c))} ตอนนี้ตรงแล้ว</span>`:'';
+  return`<div class="ix-ckl" data-k="sc-${k}"><div class="n">${nm}<b>${l.out?'−':''}${bt(l.v)}</b>${sub}</div>
+<button class="ix-mk y" data-a="scOk" data-v="${k}" aria-pressed="${ok}" aria-label="${nm} ตรงกับสลิป">${ic('check',22,2.6)}</button><button class="ix-mk x" data-a="scNo" data-v="${k}" aria-pressed="${bad}" aria-label="${nm} ไม่ตรงกับสลิป">${ic('x',20,2.6)}</button>${bad||(x&&S.scK===ym+l.k)?`<div class="w" data-k="w"><label class="ix-ckin"><span>ยอดในสลิป</span><input class="ix-field" id="ix-sc-${k}" data-i="scV" data-v="${k}" inputmode="decimal" autocomplete="off" value="${sv===null?'':f2(sv)}" placeholder="0.00"></label>
+<div class="ix-s13" style="margin-top:6px">${g===null?'ใส่ยอดที่พิมพ์ในสลิป ถ้าสลิปไม่มีบรรทัดนี้ ใส่ 0':ok?'<span class="ix-ok">ตรงกับแอปแล้ว</span>':`<span class="ix-warn">สลิป${g<0?'น้อย':'มาก'}กว่าแอป ฿${f2(g)}</span>${Math.abs(nf(x.c)-sv)<0.005?' ตอนตรวจตรงกัน แต่ยอดในแอปเปลี่ยนไปแล้ว':''}`}</div>${use?`<button class="ix-ghost" data-a="scUse" data-v="${k}">ใช้ยอดตามสลิปในแอป</button>`:''}</div>`:''}</div>`;
+}
+/* แก้ผลตรวจของเดือนที่เปิดอยู่ แล้วบันทึกเหมือนช่องอื่น */
+function scPut(f){const sc=scNorm(_sc);f(sc);_sc=sc;formDirty=true;_blankYm=null;autoSaveSoon();}
+const scLines=()=>{const l=live();return ledBatch(()=>slipLines(l.rec,l.ym));};
+const scMk=(l,v)=>({n:l.n,v,c:sat(l.f??l.v).toFixed(2),t:today()});
+const scDrop=k=>{const o=_sc[k];S.scK='';scPut(s=>{delete s[k];});draw();if(slipHas(o.v))say('ล้างผลตรวจบรรทัดนี้แล้ว',{undo:()=>scPut(s=>{s[k]=o;})});};
+act.scOk=k=>{const l=scLines().find(x=>x.k===k),x=_sc[k];if(!l)return;if(x&&scGap(x,l.v)===0){scDrop(k);return;}S.scK='';scPut(s=>{s[k]=scMk(l,sat(l.v).toFixed(2));});draw();};
+act.scNo=k=>{
+  const l=scLines().find(x=>x.k===k),x=_sc[k];if(!l)return;
+  if(x&&scGap(x,l.v)!==0){scDrop(k);return;}
+  S.scK=live().ym+k;scPut(s=>{s[k]=scMk(l,'');});draw();const el=$('ix-sc-'+k);if(el)el.focus();
+};
+inp.scV=(v,t)=>{const k=t.dataset.v,x=_sc[k];if(!x)return;S.scK=live().ym+k;scPut(s=>{s[k]={...s[k],v:amtStr(v)};});};
+act.scAll=()=>{
+  const L=scLines().filter(l=>!_sc[l.k]&&!l.z),old=scNorm(_sc);if(!L.length)return;
+  S.scK='';scPut(s=>L.forEach(l=>{s[l.k]=scMk(l,sat(l.v).toFixed(2));}));draw();say(`ทำเครื่องหมายว่าตรง ${L.length} บรรทัดแล้ว`,{undo:()=>{scPut(s=>{Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,old);});}});
+};
+act.scZ=()=>{S.scZ=!S.scZ;draw();};
+/* ให้แอปใช้ยอดในสลิปแทนยอดที่คิดหรือกรอกไว้ — ผลตรวจยังจำยอดที่สูตรคิดได้ (c) ไว้ทบทวน */
+act.scUse=k=>{
+  const x=_sc[k],i=k.indexOf(':'),id=k.slice(i+1),box=k==='sso'?'fSso':k==='pvd'?'fPvd':{a:'av_',o:'ov_',d:'dv_'}[k[0]]+id;if(!x||!slipHas(x.v)||!$(box))return;
+  const old=$(box).value,put=v=>{if(k[0]==='d'){const r=D.find(y=>y.id===id);if(r)r.ok=false;}setBox(box,v);formDirty=true;_blankYm=null;autoSaveSoon();};
+  S.scK='';put(x.v);draw();say('ใช้ยอดตามสลิปแล้ว',{undo:()=>put(old)});
+};
+PG.slip={t:'เทียบสลิป',one:false,leave(){S.scK='';S.scZ=false;},h(){
   const l=live(),L=l.L,head=backHead('เทียบสลิป');if(!L)return head+firstRun();
   const sp=liveSlipParts(),lb=liveBonus(),mn=MF[S.mi],o=getOTs(),oh=o.h15+o.h20+o.h30,p=otPay(l.rec.base,o.h15,o.h20,o.h30);
   const box=(fld,i,lab,calc)=>{
@@ -10870,16 +10987,58 @@ PG.slip={t:'เทียบสลิป',one:false,h(){
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;text-align:left"><div><div class="ix-s13">แอปคำนวณได้</div><div style="font-size:20px;line-height:28px;font-weight:700">${bt(calc)}</div></div><div style="text-align:right"><div class="ix-s13">ผลต่าง</div><div class="${c}" style="font-size:20px;line-height:28px;font-weight:700">${!has?'—':ev?'ตรงกัน':(d<0?'ขาด ฿':'เกิน ฿')+f2(d)}</div></div></div>
 <div class="ix-foot" style="text-align:left">${!has?'กรอกยอดรับสุทธิ (Net Pay) ที่พิมพ์ในสลิป แล้วแอปจะเทียบให้ทันที':ev?'สลิปตรงกับที่แอปคำนวณ':`ได้จริง${d<0?'น้อย':'มาก'}กว่าที่คำนวณ ยอดในหน้าภาพรวมปรับตามสลิปให้แล้ว`}</div></section>`;
   };
-  const lines=sp.salIn.concat(sp.salDed).map(e=>line(e.kind==='ot'?`ค่า OT ${oh.toFixed(2)} ชม.`:esc(noEmo(e.n)),(e.dir==='in'?'':'−')+bt(e.v))).join('')+line('รับสุทธิที่คำนวณ',bt(sp.sal),1);
+  const sc=scNorm(l.rec.sc),all=slipLines(l.rec,l.ym).map(x=>x.k==='ot'?{...x,n:`ค่า OT ${oh.toFixed(2)} ชม.`}:x),shown=all.filter(x=>!x.z||sc[x.k]),zs=all.filter(x=>x.z&&!sc[x.k]);
+  const nCk=shown.filter(x=>sc[x.k]).length,left=shown.length-nCk,R=a=>a.map(x=>scRow(x,sc[x.k],l.ym)).join('');
+  /* ตรวจครบทุกบรรทัดแล้ว: ผลรวมตามสลิปต้องเท่ากับยอดรับสุทธิที่พิมพ์ในสลิป ไม่เท่า = มีบรรทัดที่แอปไม่มี */
+  const part=(b,fld,calc,lab)=>{
+    const a=shown.filter(x=>!!x.bon===b),done=a.length&&a.every(x=>sc[x.k]&&slipHas(sc[x.k].v)),t=done?sat(a.reduce((s,x)=>s+(x.out?-1:1)*nf(sc[x.k].v),0)):0,raw=gv(fld),d=done&&slipHas(raw)?sat(nf(raw)-t):0;
+    return R(a)+(b?'':S.scZ?R(zs):'')+(!b&&zs.length?`<div class="ix-ckb"><button class="ix-ghost" data-a="scZ">${S.scZ?'ซ่อนรายการที่ยังไม่มียอด':`แสดงรายการที่ยังไม่มียอด (${zs.length})`}</button></div>`:'')+line(lab,bt(calc),1)+(done?line('รวมตามสลิป',bt(t),1,Math.abs(t-calc)<0.005?'ix-ok':'ix-warn'):'')
+      +(d?`<div class="ix-s13 ix-warn" style="padding-bottom:12px">ยอดรับสุทธิที่กรอกไว้${d<0?'น้อย':'มาก'}กว่าผลรวมนี้ ฿${f2(d)} อาจมีบรรทัดในสลิปที่แอปยังไม่มี</div>`:'');
+  };
+  const lines=part(false,'fSlip',sp.sal,'รับสุทธิที่คำนวณ');
   const oth=sp.othIn.concat(sp.othDed).map(e=>`${esc(noEmo(e.n))} ${b0(e.v)} ${e.dt?'ลงวันที่ '+dS(e.dt):'ยังไม่ระบุวันที่'}`);
   const tip=(t,s)=>`<details><summary><span>${t}</span>${ic('down',17,2.4)}</summary><p>${s}</p></details>`;
   const showB=lb.row||slipHas(gv('fSlipB')),r2=slipYearData('sal');
   return head+`<main><div class="ix-cols"><div>${box('fSlip','slip',`รับสุทธิตามสลิปเงินเดือน ${mn}`,sp.sal)}
 ${sect('สลิปโบนัส')}${showB?box('fSlipB','slipb',`รับสุทธิตามสลิปโบนัส ${mn}`,lb.bonus-lb.btax)+(lb.row?'':note('เดือนนี้ไม่มีแถวโบนัส ถ้ากรอกไว้ผิดเดือน ให้ลบยอดนี้ออก')):`<section class="ix-card" style="padding:16px 20px;display:flex;align-items:center;gap:14px;color:var(--ix-sub)">${ic('gift',24)}<span style="font-size:15px;line-height:21px">เดือนนี้ไม่มีโบนัส ช่องกรอกจะแสดงใน พ.ค. และ พ.ย.</span></section>`}</div>
-<div>${sect('ไล่เทียบกับสลิปทีละบรรทัด')}<section class="ix-card" style="padding:4px 20px">${lines}</section>${oth.length?note(oth.join(' และ ')+' จึงไม่นับในสลิปนี้'):''}
+<div>${sect('ไล่เทียบกับสลิปทีละบรรทัด',`<span class="ix-nw">ตรวจแล้ว ${nCk} จาก ${shown.length}</span>`)}${note('กดเครื่องหมายถูกถ้าตรงกับสลิป ไม่ตรงกดกากบาทแล้วใส่ยอดในสลิป แอปเก็บไว้ให้ทบทวนสูตรภายหลัง')}<section class="ix-card ix-t10" style="padding:4px 20px">${lines}</section>${lb.bonus?`<section class="ix-card ix-t14" style="padding:4px 20px">${part(true,'fSlipB',lb.bonus-lb.btax,'โบนัสสุทธิที่คำนวณ')}</section>`:''}${left>1?`<button class="ix-ghost" data-a="scAll">${nCk?'บรรทัดที่เหลือตรงทั้งหมด':'ตรงทุกบรรทัด'}</button>`:''}${oth.length?note(oth.join(' และ ')+' จึงไม่นับในสลิปนี้'):''}
 ${sect('จุดที่มักทำให้ไม่ตรง')}<section class="ix-card" style="padding:0 20px">${tip('ค่า OT',`แอปคิดชั่วโมงละ ${bt(p.hr)} จากฐาน ÷ 23 ÷ 8 บริษัทอาจหารด้วยตัวอื่น หรือตัดรอบ OT คนละช่วง`)}${tip('ภาษี','แอปคิดให้ตามสูตรของบริษัท ถ้าสลิปหักไม่เท่ากัน ใส่ยอดตามสลิปทับได้ เดือนถัดไปจะคิดต่อจากยอดนั้น')}${tip('ประกันสังคมและกองทุนฯ','แอปคิดให้อัตโนมัติ ถ้าสลิปไม่เท่านี้ กรอกยอดจริงทับในรายการได้')}${tip('วันที่ของรายการ','นับเฉพาะรายการที่ลงวันที่ตรงกับวันเงินเดือนออก รายการที่ลงวันอื่นจะไม่อยู่ในสลิปนี้')}</section>
-${sect('ทั้งปี')}<section class="ix-card rows">${row('go','slipyr','เทียบสลิปทุกเดือน',r2.nSlip?'กรอกแล้ว '+r2.nSlip+' เดือน':'')}</section></div></div></main>`;
+${sect('ทั้งปี')}<section class="ix-card rows">${row('go','slipyr','เทียบสลิปทุกเดือน',r2.nSlip?'กรอกแล้ว '+r2.nSlip+' เดือน':'')}${row('go','slipfx','ทบทวนสูตร',...scRowV())}</section></div></div></main>`;
 }};
+/* ค่าทางขวาของแถว "ทบทวนสูตร" */
+/* หน้าสรุปปีไม่มีเดือนเปิดอยู่ (CT 12) ข้อมูลทุกเดือนบันทึกไปแล้ว */
+const scR=()=>{if(CT===12)return scReview();const l=live();return scReview(l.ym,l.rec);};
+function scRowV(){const r=scR(),b=r.filter(x=>x.gap!==0).length;return[!r.length?'ยังไม่ได้ตรวจ':b?`ไม่ตรง ${b} บรรทัด`:'ตรงทุกบรรทัด',{c:b?'ix-warn':r.length?'ix-ok':''}];}
+/* ══════════ ทบทวนสูตร ══════════ — ทุกบรรทัดที่ตรวจไว้ เทียบกับที่สูตรตอนนี้คิดได้ (แก้สูตรแล้วผลเปลี่ยนตาม) */
+const scKind=x=>x.k==='ot'||x.k==='sso'||x.k==='pvd'||x.k==='base'?x.k:x.k==='d:'+BONUS_TAX_ID?'btax':x.k[0]==='d'?'tax':'n:'+x.n;
+const scName={ot:'ค่า OT',sso:'ประกันสังคม',pvd:'กองทุนสำรองเลี้ยงชีพ',base:'เงินเดือนฐาน',btax:'ภาษีของโบนัส',tax:'ภาษีหัก ณ ที่จ่าย'};
+const ymN=ym=>mName(+ym.slice(0,4),+ym.slice(5)-1);
+PG.slipfx={t:'ทบทวนสูตร',one:false,h(){
+  const r=scR(),head=backHead('ทบทวนสูตร'),bad=r.filter(x=>x.gap!==0),G=new Map();
+  if(!r.length)return head+`<main><section class="ix-card pad ix-t6"><div class="ix-lbl">ยังไม่มีบรรทัดที่ตรวจ</div><div class="ix-s14" style="margin-top:6px">เปิดหน้าเทียบสลิปของเดือนที่มีสลิป แล้วกดถูกหรือกากบาททีละบรรทัด จุดที่ไม่ตรงจะมารวมที่นี่</div></section></main>`;
+  r.forEach(x=>{const k=scKind(x);if(!G.has(k))G.set(k,{k,n:scName[k]||noEmo(x.n),r:[]});G.get(k).r.push(x);});
+  const od=['tax','btax','ot','sso','pvd','base'],rk=g=>{const i=od.indexOf(g.k);return i<0?9:i;},gs=[...G.values()].sort((a,b)=>rk(a)-rk(b)),B=gs.filter(g=>g.r.some(x=>x.gap!==0)),K=gs.filter(g=>!B.includes(g)),fixed=r.filter(x=>x.gap===0&&Math.abs(x.was-x.slip)>=0.005).length;
+  const it=x=>`<button class="ix-row" data-a="slipY" data-v="${x.ym}"><span class="n"><span class="ix-n1">${ymN(x.ym)}</span><span class="ix-s13" style="display:block">${x.fx?'สูตร':'แอป'} ${bt(x.now)}${x.slip===null?'':` <span class="ix-nw">สลิป ${bt(x.slip)}</span>`}${x.gone?' ไม่มีบรรทัดนี้ในแอปแล้ว':''}</span></span><span class="v ${x.slip===null?'l':'ix-warn'}">${x.slip===null?'ยังไม่ใส่ยอด':sgB(x.gap)}</span>${CHEV}</button>`;
+  const grp=g=>{const o=g.r.filter(x=>x.gap===0).length,b=g.r.filter(x=>x.gap!==0).reverse();return sect(esc(g.n),`<span class="ix-nw">ตรง ${o} ไม่ตรง ${b.length}</span>`)+`<section class="ix-card rows">${b.map(it).join('')}</section>`;};
+  return head+`<main><div class="ix-cols"><div><section class="ix-card pad ix-t6"><div class="ix-lbl">สลิปไม่ตรงกับที่แอปคิด</div><div class="ix-big">${bad.length?bad.length+' บรรทัด':'ตรงทั้งหมด'}</div><div class="ix-s14">ตรวจแล้ว ${r.length} บรรทัด จาก ${new Set(r.map(x=>x.ym)).size} เดือน${fixed?` เคยไม่ตรงแล้วตอนนี้ตรง ${fixed} บรรทัด`:''}</div>
+<div class="ix-foot">เทียบกับสูตรปัจจุบันทุกครั้งที่เปิด แก้สูตรหรือแก้ข้อมูลแล้วผลจะเปลี่ยนตาม</div><button class="ix-ghost" data-a="scCopy" style="margin-top:6px">คัดลอกสรุปไปทบทวน</button></section>
+${B.map(grp).join('')}${B.length?note('ตัวเลขด้านขวาคือยอดในสลิปลบด้วยยอดที่แอปคิด แตะเดือนเพื่อเปิดดูหรือแก้'):''}</div><div>${K.length?sect('ตรงทุกเดือนที่ตรวจ')+`<section class="ix-card" style="padding:4px 20px">${K.map(g=>line(esc(g.n),g.r.length+' เดือน',0,'ix-ok')).join('')}</section>`:''}</div></div></main>`;
+}};
+act.slipY=v=>{setTab('main');const y=+v.slice(0,4),m=+v.slice(5)-1;if(y!==CY||m!==S.mi)goMonth(y,m);push('slip');};
+/* ข้อความสรุปสำหรับส่งให้คนที่แก้สูตร: ข้อมูลตั้งต้นของเดือน แล้วตามด้วยทุกบรรทัดที่ตรวจ */
+function scText(){
+  const l=CT===12?null:live(),r=scR(),n=v=>sat(v).toFixed(2),o=[`ผลตรวจสลิปเทียบกับแอป (คัดลอกเมื่อ ${today()})`];
+  [...new Set(r.map(x=>x.ym))].forEach(ym=>{
+    const c=l&&ym===l.ym?l.rec:DB[ym],t=otMinutes(c,ym);
+    o.push('',`งวด ${ymN(ym)} (${ym})`,`ฐาน ${n(nf(c.base))} | OT x1.5 ${t.m15} นาที, x2 ${t.m20} นาที, x3 ${t.m30} นาที | ค่าลดหย่อนรวม ${n(personalDeduct(ym.slice(0,4)))}`);
+    r.filter(x=>x.ym===ym).forEach(x=>o.push(`${x.gap===0?'[ตรง]':'[ไม่ตรง]'} ${noEmo(x.n)}: ${x.fx?'สูตร':'แอป'} ${n(x.now)}, สลิป ${x.slip===null?'ยังไม่ใส่':n(x.slip)}${x.gap?`, ต่าง ${x.gap>0?'+':''}${n(x.gap)}`:''}${Math.abs(x.was-x.now)>=0.005?` (ตอนตรวจแอปคิดได้ ${n(x.was)})`:''}`));
+  });
+  return o.join('\n');
+}
+act.scCopy=()=>{
+  const t=ledBatch(scText),ok=()=>say('คัดลอกแล้ว นำไปวางในแชตหรือโน้ตได้เลย');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>prompt('คัดลอกข้อความนี้:',t));else prompt('คัดลอกข้อความนี้:',t);
+};
 inp.slip=v=>setBox('fSlip',amtStr(v));inp.slipb=v=>setBox('fSlipB',amtStr(v));
 
 /* ══════════ ภาษีหัก ณ ที่จ่าย ══════════ — แถวภาษีที่เว้นว่างแอปคิดให้ (coTax) หน้านี้แจกแจงวิธีคิดของเดือน */
@@ -11371,6 +11530,12 @@ const TXT={
   bd:()=>hH('วันเกิดและอายุ')+hP('ใช้แสดงอายุในหน้าสรุป เก็บไว้ในเครื่องนี้เท่านั้น'),
   rep:()=>hH('รายงานฉบับเต็ม')+hP('ตารางทุกช่อง กราฟ กระแสเงินรายวัน และพิมพ์หรือบันทึกเป็น PDF ได้'),
   slipyr:()=>{const a=slipYearData('sal');return hH('เทียบสลิปทั้งปี')+(a.nSlip?hR('ตามสลิป',bt(a.slip))+hR('แอปคำนวณได้',bt(a.calc))+hR('ผลต่าง',Math.abs(a.diff)<0.005?'ตรงกัน':hSg(a.diff),'t b')+hP(`นับเฉพาะ ${a.nSlip} เดือนที่กรอกสลิปแล้ว`):hP('ยังไม่ได้กรอกสลิปของปีนี้'))+hGo('คลิกเพื่อดูทีละเดือน');},
+  slipfx:()=>{const r=scR();return hH('ทบทวนสูตร')+(r.length?hR('ตรงกับสูตร',r.filter(x=>x.gap===0).length+' บรรทัด')+hR('ไม่ตรง',r.filter(x=>x.gap!==0).length+' บรรทัด'):'')+hP('รวมทุกบรรทัดที่ตรวจกับสลิปไว้ เทียบกับที่สูตรปัจจุบันคิดได้');},
+  scOk:()=>hH('ตรงกับสลิป')+hP('จำว่าบรรทัดนี้ตรงกับสลิป กดซ้ำเพื่อล้าง'),
+  scNo:()=>hH('ไม่ตรงกับสลิป')+hP('เปิดช่องให้ใส่ยอดที่พิมพ์ในสลิป แล้วเก็บไว้ทบทวนสูตร กดซ้ำเพื่อล้าง'),
+  scUse:()=>hH('ใช้ยอดตามสลิปในแอป')+hP('แทนยอดของรายการนี้ในเดือนนี้ ผลตรวจยังจำยอดที่แอปคิดได้ไว้'),
+  scAll:()=>hH('ตรงทั้งหมด')+hP('ทำเครื่องหมายถูกให้บรรทัดที่ยังไม่ได้ตรวจ'),
+  scCopy:()=>hH('คัดลอกสรุป')+hP('ยอดในสลิปกับยอดที่แอปคิดของทุกบรรทัดที่ตรวจ พร้อมฐานเงินเดือนและ OT ของเดือนนั้น'),
   calc:()=>hH('เครื่องคิดเลข')+hP('พิมพ์ตัวเลขจากแป้นพิมพ์ได้เลย ไม่ต้องกดปุ่มบนจอ'),
   fb:()=>hH('ซิงค์ Firebase',esc(syncTxt()))+hP('เก็บข้อมูลไว้บนคลาวด์ของคุณเอง แล้วทุกเครื่องที่ตั้งค่าเหมือนกันจะเห็นข้อมูลชุดเดียวกัน')+hGo('คลิกเพื่อดูสถานะและตั้งค่า'),
   copyYear:()=>hH('ลอกรายการจากปีก่อน')+hP('ยกรายการประจำของปีก่อนมาใส่ปีนี้ เลือกปีต้นทางและดูตัวอย่างได้ก่อนยืนยัน'),
