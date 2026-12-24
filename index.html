@@ -907,7 +907,7 @@ body.ix-lock{overflow:hidden}
 .ix-s13{font-size:13px;line-height:18px;color:var(--ix-sub)}
 .ix-s12{font-size:12px;line-height:17px;color:var(--ix-sub)}
 .ix-num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.ix-ok{color:var(--ix-ok)!important}.ix-warn{color:var(--ix-warn)!important}.ix-red{color:var(--ix-red)!important}.ix-tint{color:var(--ix-tint)!important}
+.ix-ok{color:var(--ix-ok)!important}.ix-warn{color:var(--ix-warn)!important}.ix-red{color:var(--ix-red)!important}.ix-tint{color:var(--ix-tint)!important}.ix-over{color:var(--ix-red)!important;font-weight:700!important}.ix-under{color:var(--ix-ok)!important;font-weight:700!important}
 .ix-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px}
 .ix-grid2.ix-t10{margin-top:10px}
 .ix-tile{background:#fff;border-radius:24px;padding:14px 16px;min-width:0}
@@ -8021,6 +8021,8 @@ const catHead=(k,t,sub,v,v2,o)=>`<div class="ix-gh${o&&o.m?' m':''}" data-k="gh-
 const bt=n=>fmt(Math.abs(n)<0.005?0:n),b0=n=>tlAmt(Math.abs(n)<0.5?0:n);
 const f2=n=>Math.abs(nf(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pc=(a,b,d)=>b>0?(a/b*100).toFixed(d==null?1:d)+'%':'—';
+const ovC=d=>d>0.004?'ix-over':d<-0.004?'ix-under':'',ovT=(d,t)=>ovC(d)?`<span class="${ovC(d)}">${t}</span>`:t,ovSg=d=>ovT(d,(d<0?'−':'+')+'฿'+f2(d));
+const avTx=v=>[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(v[x[0]])>=0.005).map(x=>x[1]+' '+ovT(v[x[0]],(v[x[0]]>0?'+':'')+b0(v[x[0]]))).join(' · ');
 const dS=dt=>{if(!isDt(dt))return'';const p=dt.split('-').map(Number);return p[2]+' '+MS[p[1]-1];};
 const dL=dt=>{if(!isDt(dt))return'';const p=dt.split('-').map(Number);return p[2]+' '+MS[p[1]-1]+' '+(p[0]+543);};
 const mName=(y,mi)=>MF[mi]+' '+(y+543);
@@ -8120,7 +8122,7 @@ function items(){
 if(CTX.it)return CTX.it;
 const l=live(),ib=l.L?l.L.t.invBase:calcBase(),out={a:[],d:[],o:[],i:[],p:[],x:[],stat:[]};
 const cc=ccOn();
-const act=(x,r)=>{if(actHas(x)){const d=nf(x.va)-r.amt;r.va=nf(x.va);if(Math.abs(d)>=0.005){r.ex='จ่ายจริง '+bt(nf(x.va));r.exC=d>0?'ix-warn':'ix-ok';}}};
+const act=(x,r)=>{if(actHas(x)){const d=nf(x.va)-r.amt;r.va=nf(x.va);if(Math.abs(d)>=0.005){r.ex='จ่ายจริง '+bt(nf(x.va));r.exC=ovC(d);}}};
 const cut=(x,r)=>{if(x.pm==='credit'&&cc&&!r.ex){const u=ccDueOf(isDt(x.dt)?x.dt:l.pay);r.ex='ตัดเงิน '+dS(u);}};
 l.rec.a.forEach(x=>out.a.push({k:'a',id:x.id,n:x.n,amt:nf(x.v),dt:x.dt,dn:x.dn,bonus:x.id===BONUS_ID,sub:x.id===BONUS_ID&&!isBlank(x.bm)?nf(x.bm)+' เดือน':''}));
 l.rec.o.forEach(x=>out.o.push({k:'o',id:x.id,n:x.n,amt:nf(x.v),dt:x.dt,dn:x.dn}));
@@ -8369,7 +8371,7 @@ chart=sect('กระแสเงินงวดนี้','<button data-a="go" 
 const actP=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(av[x[0]])>=0.005).map(x=>x[1]).join(' ');
 const kh=['save','duty','act','low'];
 const k=[['อัตราการออม',pc(t.totInv+L.lft,th),'ลงทุน + เหลือ เทียบรับจริง'],['ภาระคงที่',pc(t.fixDed+t.totPlan,th),'คงที่ + ผ่อน เทียบรับจริง'],
-['จ่ายจริงต่างแผน',av.n?(av.d>0.004?'+':'')+b0(av.d):'—',av.n?(actP?'จากค่าใช้จ่าย'+actP:'ตรงแผนทุกรายการ'):'ติ๊กรายการแล้วใส่ยอดจ่ายจริง'],
+['จ่ายจริงต่างแผน',av.n?ovT(av.d,(av.d>0.004?'+':'')+b0(av.d)):'—',av.n?(actP?'จากค่าใช้จ่าย'+actP:'ตรงแผนทุกรายการ'):'ติ๊กรายการแล้วใส่ยอดจ่ายจริง'],
 ['เงินต่ำสุดของงวด',f?b0(f.line[f.lo]):'—',f?dS(f.dt(f.lo))+(f.s0+f.lo<f.sPay?' ก่อนเงินเดือนออก':''):'ยังไม่มีรายการที่มีวันที่']];
 const an=sect('วิเคราะห์เดือนนี้')+`<section class="ix-grid2">${k.map((x,i)=>`<div class="ix-tile k" data-h="kpi:${kh[i]}"><span>${x[0]}</span><b>${x[1]}</b><span class="ix-s12">${x[2]}</span></div>`).join('')}</section>`;
 const sd=L.sm.has?(Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ':'เกิน ')+'฿'+f2(L.sm.d)):'ยังไม่กรอก';
@@ -8604,7 +8606,7 @@ if(k==='i')g=`<div class="h">คิดแบบ</div>${seg([['%','% ของย
 const term=k==='p'&&d.type==='installment'?`<section class="ix-g" data-k="term"><div class="ix-f"><span>งวดปัจจุบัน</span><input type="text" inputmode="numeric" data-i="eCur" value="${esc(d.cur)}" aria-label="งวดปัจจุบัน"></div><div class="ix-f"><span>ทั้งหมดกี่งวด</span><input type="text" inputmode="numeric" data-i="eTot" value="${esc(d.tot)}" aria-label="ทั้งหมดกี่งวด"></div><div class="ix-f"><span class="ix-s14">${esc(noEmo(planLeftTxt(planTerm(d.cur),planTerm(d.tot))))}</span></div></section>`:'';
 const df=isBlank(d.va)?0:toNum(d.va)-toNum(d.v);
 const canAct='dpx'.includes(k)&&!(k==='d'&&d.ct==='tax');
-const done=`<section class="ix-g" data-k="done"><div class="ix-f"><span>${out||k==='stat'||k==='i'?'จัดการแล้ว':'ได้รับแล้ว'}</span>${sw(d.dn,'eDn','จัดการแล้ว')}</div>${d.dn&&canAct?`<div class="ix-f" data-k="va"><span>จ่ายจริง</span><input type="text" inputmode="decimal" data-i="eVa" value="${esc(d.va)}" placeholder="เท่ากับแผน" aria-label="จ่ายจริง" autocomplete="off" style="font-weight:600"></div>${dField('eDa','วันที่จ่ายจริง',d.da,'ตามแผน')}<div class="ix-f" style="font-size:15px;font-weight:600"><span class="${df>0.004?'ix-warn':'ix-ok'}">${Math.abs(df)<0.005?'ตรงตามแผน':(df>0?'เกินแผน ฿':'ต่ำกว่าแผน ฿')+f2(df)}</span></div>`:''}</section>`;
+const done=`<section class="ix-g" data-k="done"><div class="ix-f"><span>${out||k==='stat'||k==='i'?'จัดการแล้ว':'ได้รับแล้ว'}</span>${sw(d.dn,'eDn','จัดการแล้ว')}</div>${d.dn&&canAct?`<div class="ix-f" data-k="va"><span>จ่ายจริง</span><input type="text" inputmode="decimal" data-i="eVa" value="${esc(d.va)}" placeholder="เท่ากับแผน" aria-label="จ่ายจริง" autocomplete="off" style="font-weight:600"></div>${dField('eDa','วันที่จ่ายจริง',d.da,'ตามแผน')}<div class="ix-f" style="font-size:15px;font-weight:600"><span class="${ovC(df)}">${Math.abs(df)<0.005?'ตรงตามแผน':(df>0?'เกินแผน ฿':'ต่ำกว่าแผน ฿')+f2(df)}</span></div>`:''}</section>`;
 const ac=[];
 if(k==='stat'&&!isBlank(d.v))ac.push(`<button class="ix-act" data-a="eAuto"><span>กลับไปคิดอัตโนมัติ ${bt(autoV)}</span>${ic('undo',20)}</button>`);
 if(k==='d'&&d.ct==='tax'&&!isBTax(s))ac.push(`<button class="ix-act" data-a="eTax"><span>คำนวณภาษีหัก ณ ที่จ่าย</span>${ic('calc',20)}</button>`);
@@ -8865,8 +8867,8 @@ rows.forEach(r=>{['fix','vari','plan'].forEach(x=>{av[x]+=r.L.av[x];});});
 const nA=sum(r=>r.L.av.n),aD=av.fix+av.vari+av.plan,spend=(thS-inv-lft)/n,last=rows[n-1].cl.v,cover=spend>0?last/spend:null,fl=cfgNum('floor');
 const low=rows.reduce((m,r)=>!m||r.cl.v<m.cl.v?r:m,null),nB=fl>0?rows.filter(r=>r.cl.v<fl).length:0;
 const xu=sum(r=>r.L.xa.u),xn=sum(r=>r.L.xa.n),xb=rows.reduce((m,r)=>r.L.xa.n&&(!m||r.L.xa.u>m.L.xa.u)?r:m,null);
-const aTxt=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(av[x[0]])>=0.005).map(x=>x[1]+' '+(av[x[0]]>0?'+':'')+b0(av[x[0]])).join(' · ');
-const kpi=sect('ตัวชี้วัดทั้งปี')+`<section class="ix-card rows">${krow('อัตราการออม',`ลงทุน ${b0(inv)} + เหลือ ${b0(lft)}`,pc(inv+lft,thS),'','y:save')}${krow('ภาระคงที่เฉลี่ย',`คงที่ ${b0(fix/n)} + ผ่อน ${b0(plan/n)} ต่อเดือน`,pc(fix+plan,thS),'','y:duty')}${krow('เงินสำรองพอใช้',`เทียบรายจ่ายเฉลี่ย ${b0(spend)} ต่อเดือน`,cover==null?'—':cover.toFixed(1)+' เดือน','','y:cover')}${krow(aD>0.004?'จ่ายจริงเกินแผน':aD<-0.004?'จ่ายจริงต่ำกว่าแผน':'จ่ายจริงเทียบแผน',nA?(aTxt||'ตรงแผน')+` · ${nA} รายการ`:'ติ๊กรายการแล้วใส่ยอดจ่ายจริง',nA?b0(Math.abs(aD)):'—',aD>0.004?'ix-warn':'','y:act')}${krow('ยอดเงินต่ำสุด',`สิ้นงวด ${MS[low.mi]}${fl>0?(nB?` ต่ำกว่าเงินสำรอง ${nB} เดือน`:' เหนือเงินสำรองทุกเดือน'):''}`,b0(low.cl.v),low.cl.v<0||nB?'ix-red':'','y:low')}${xn?krow('จ่ายจากเงินในบัญชี',`${xn} รายการ มากสุด ${MS[xb.mi]} ${b0(xb.L.xa.u)}`,b0(xu),'','y:acct'):''}</section>`;
+const aTxt=avTx(av);
+const kpi=sect('ตัวชี้วัดทั้งปี')+`<section class="ix-card rows">${krow('อัตราการออม',`ลงทุน ${b0(inv)} + เหลือ ${b0(lft)}`,pc(inv+lft,thS),'','y:save')}${krow('ภาระคงที่เฉลี่ย',`คงที่ ${b0(fix/n)} + ผ่อน ${b0(plan/n)} ต่อเดือน`,pc(fix+plan,thS),'','y:duty')}${krow('เงินสำรองพอใช้',`เทียบรายจ่ายเฉลี่ย ${b0(spend)} ต่อเดือน`,cover==null?'—':cover.toFixed(1)+' เดือน','','y:cover')}${krow(aD>0.004?'จ่ายจริงเกินแผน':aD<-0.004?'จ่ายจริงต่ำกว่าแผน':'จ่ายจริงเทียบแผน',nA?(aTxt||'ตรงแผน')+` · ${nA} รายการ`:'ติ๊กรายการแล้วใส่ยอดจ่ายจริง',nA?b0(Math.abs(aD)):'—',ovC(aD),'y:act')}${krow('ยอดเงินต่ำสุด',`สิ้นงวด ${MS[low.mi]}${fl>0?(nB?` ต่ำกว่าเงินสำรอง ${nB} เดือน`:' เหนือเงินสำรองทุกเดือน'):''}`,b0(low.cl.v),low.cl.v<0||nB?'ix-red':'','y:low')}${xn?krow('จ่ายจากเงินในบัญชี',`${xn} รายการ มากสุด ${MS[xb.mi]} ${b0(xb.L.xa.u)}`,b0(xu),'','y:acct'):''}</section>`;
 const yv={};YST.forEach(x=>{yv[x[0]]=sum(x[2]);});
 const yl=k=>{const x=YST.find(q=>q[0]===k),v=yv[k],c=CAT[k];return`<div class="ix-line${x[3]?'':' b'}" data-h="ys:${k}"><span>${c?`<i class="ix-cd" style="background:${c.c}"></i>`:''}${x[1]}</span><span class="${!x[3]&&v<-0.004?'ix-red':''}">${x[3]===-1?(v<-0.004?'+':'−')+'฿'+f2(Math.abs(v)):x[3]?(v<0?'−':'+')+'฿'+f2(Math.abs(v)):bt(v)}</span></div>`;},nz=k=>Math.abs(yv[k])>0.004;
 const state=sect('สรุปยอดทั้งปี',`<span>${n} เดือน</span>`)+`<section class="ix-card" style="padding:4px 20px" data-k="yst">${yl('th')}${['fix','plan','vari','inv'].filter(nz).map(yl).join('')}${yl('fin')}${['wk','wd'].filter(nz).map(yl).join('')}${nz('wk')||nz('wd')?yl('lft'):''}<div class="ix-line"><span>ยอดยกมา ต้น ${MS[rows[0].mi]}</span><span>${op0.src==='none'?'—':(op0.v<0?'−':'+')+'฿'+f2(Math.abs(op0.v))}</span></div>${['adj','cc','acct'].filter(nz).map(yl).join('')}<div class="ix-line b"><span>เงินในบัญชี สิ้น ${MS[rows[n-1].mi]}</span><span class="${last<-0.004?'ix-red':''}">${bt(last)}</span></div></section>`;
@@ -8896,7 +8898,7 @@ const steps=r=>{const t=r.t,L=r.L,rec=L.rec;return[
 ['รายได้รวม',bt(t.totInc),[t.base?P('ฐาน',t.base):'ยังไม่ใส่เงินเดือนฐาน',t.totOT?P('OT',t.totOT):'',t.totA-t.bonusAmt>0.004?P('เพิ่มเติม',t.totA-t.bonusAmt):'',t.bonusAmt?P('โบนัส',t.bonusAmt):'',t.totO?P('อื่นๆ',t.totO):'']],
 ['หักตามกฎหมาย',neg(t.sso+t.pvd+t.taxDed),[['ประกันสังคม',t.sso],['กองทุนฯ',t.pvd],['ภาษี',t.taxDed]].filter(x=>x[1]).map(x=>P(...x))],
 [L.sm.has?'รับจริงตามสลิป':'รับจริง',bt(L.thS),[!L.sm.has?'ยังไม่กรอกสลิป':Math.abs(L.sm.d)<0.005?'สลิปตรงกับที่คำนวณ':'สลิป'+(L.sm.d<0?'ขาด ฿':'เกิน ฿')+f2(L.sm.d)],1],
-['จ่ายออก',neg(L.thS-L.finA),[...YST.slice(1,5).filter(x=>Math.abs(x[2](r))>0.004).map(x=>P(CAT[x[0]].s,x[2](r))),L.av.n?'ต่างจากแผน '+(L.av.d<0?'−':'+')+'฿'+f2(L.av.d):'']],
+['จ่ายออก',neg(L.thS-L.finA),[...YST.slice(1,5).filter(x=>Math.abs(x[2](r))>0.004).map(x=>P(CAT[x[0]].s,x[2](r))),L.av.n?'ต่างจากแผน '+ovSg(L.av.d):'']],
 ['คงเหลือใช้จริง',bt(L.finA),[L.wkm?P('งบวันหยุด',L.wkm):'',L.wdm?P('งบวันธรรมดา',L.wdm):'',L.bud?'เหลือหลังหักงบ '+bt(L.lft):r.nb?'ยังไม่หักงบ เพราะยังไม่ใส่เงินเดือนฐาน':'ไม่ได้ตั้งงบวันหยุดและวันธรรมดา'],1],
 ['ยอดยกไปงวดหน้า',bt(r.cl.v),['เงินในบัญชีสิ้นงวด',r.cl.o&&r.cl.o.src!=='none'?P('ยกมา',r.cl.o.v):'ไม่มียอดยกมา',L.xa.n?P('จ่ายจากบัญชี',L.xa.u):'',Math.abs(L.ccD-(r.cl.ccIn||0))>=0.005?'จังหวะบัตร '+fmtSg(L.ccD-(r.cl.ccIn||0)):''],1]]
 .map((x,i)=>`<div class="${x[3]?'b':''}"><i>${i+1}</i><div class="t"><div class="ix-lr"><span>${x[0]}</span><span class="ix-num">${x[1]}</span></div><div class="ix-s13">${x[2].filter(Boolean).join(' · ')}</div></div></div>`).join('');};
@@ -8941,7 +8943,7 @@ function flowDays(f){
 const D={},put=(s,x)=>{(D[s]=D[s]||[]).push(x);};
 Object.keys(f.byDay).forEach(sk=>{const s=+sk;['in','out'].forEach(dir=>f.byDay[s][dir].forEach(e=>{
 let at=s,v=e.v,sub='';
-if(e.va!=null){v=e.va;if(isDt(e.da)){const q=dSer(e.da);if(q>=f.s0&&q<=f.s1)at=q;}if(Math.abs(e.va-e.v)>=0.005)sub='แผน '+bt(e.v);}
+if(e.va!=null){v=e.va;if(isDt(e.da)){const q=dSer(e.da);if(q>=f.s0&&q<=f.s1)at=q;}if(Math.abs(e.va-e.v)>=0.005)sub='แผน '+bt(e.v)+' '+ovSg(e.va-e.v);}
 if(e.cin)sub='บัตรของงวดก่อน';else if(e.dt0&&e.dt0!==e.dt)sub='รูดบัตร '+dS(e.dt0);
 put(at,{e,dir,v,sub,rc:f.rec});
 }));});
@@ -9009,7 +9011,7 @@ function flowEq(l,L,f){
 const t=L.t,o=[],a=(n,v,b)=>o.push([n,v,b]),sg=v=>(v<0?'−':'+')+'฿'+f2(Math.abs(v)),mi=v=>'−฿'+f2(Math.abs(v));
 a('รายได้รวมก่อนหัก',bt(t.totInc));a('เงินออกตามแผน',mi(t.totInc-t.final));a('คงเหลือตามแผน',bt(t.final),1);
 if(L.sm.has&&Math.abs(L.sm.d)>=0.005)a(L.sm.d<0?'สลิปขาด':'สลิปเกิน',sg(L.sm.d));
-if(L.av.n&&Math.abs(L.av.d)>=0.005)a(L.av.d>0?'จ่ายจริงเกินแผน':'จ่ายจริงต่ำกว่าแผน',sg(-L.av.d));
+if(L.av.n&&Math.abs(L.av.d)>=0.005)a(L.av.d>0?'จ่ายจริงเกินแผน':'จ่ายจริงต่ำกว่าแผน',ovT(L.av.d,sg(-L.av.d)));
 a('คงเหลือใช้จริง',bt(L.finA),1);
 const wk=nf(_wkb),wd=cfgNum('wdb');
 if(wk>0)a(`งบวันหยุด ${wkDaysIn(l.ym)} วัน × ${b0(wk)}`,mi(wk*wkDaysIn(l.ym)));if(wd>0)a(`งบวันธรรมดา ${wdDaysIn(l.ym)} วัน × ${b0(wd)}`,mi(wd*wdDaysIn(l.ym)));
@@ -9279,7 +9281,7 @@ const b=num('fBase');return hH('เงินเดือนฐาน')+hR('เ�
 const r=(items()[k]||[]).find(x=>x.id===id);if(!r)return'';
 const c=catOf(r),raw=(l.rec[k]||[]).find(x=>x&&x.id===id)||{},m=k==='a'||k==='o';
 let h=hH(nm(r),CAT[c].s,c);
-if(r.va!=null){h+=hR('ตามแผน',bt(r.amt),'s')+hR('จ่ายจริง',bt(r.va));const d=r.va-r.amt;if(Math.abs(d)>=0.005)h+=hR(d>0?'จ่ายเกินแผน':'จ่ายต่ำกว่าแผน',`<span class="${d>0?'ix-warn':'ix-ok'}">฿${f2(d)}</span>`,'s');}
+if(r.va!=null){h+=hR('ตามแผน',bt(r.amt),'s')+hR('จ่ายจริง',bt(r.va));const d=r.va-r.amt;if(Math.abs(d)>=0.005)h+=hR(d>0?'จ่ายเกินแผน':'จ่ายต่ำกว่าแผน',ovT(d,'฿'+f2(d)),'s');}
 else h+=hR('ยอดเงิน',r.amt>0?bt(r.amt):'ยังไม่ใส่ยอด');
 if(k==='i'&&raw.t==='%'&&L)h+=hR('คิดจาก',`${nf(raw.v)}% × ${bt(L.t.invBase)}`,'s');
 if(k==='stat')h+=hR('คิดจาก',/กรอกเอง/.test(r.sub)?'กรอกเอง':id==='sso'?`5% ของฐาน ไม่เกิน ${b0(ssoMax(l.ym))}`:`7% × ${bt(num('fBase'))}`,'s');
@@ -9304,7 +9306,7 @@ const CATX={stat:'ถูกหักออกก่อนเงินเดื�
 HV.cat=(k,el)=>{
 const rows=catRows(k),L=live().L,av=L?(L.av[k]||0):0,s=rows.reduce((t,r)=>t+r.amt,0);
 let h=hH(CAT[k].n,`${rows.length} รายการ`,k)+hList(rows,k==='inv'?'ลงทุน':k==='stat'?'หัก':'จ่าย');
-if(Math.abs(av)>=0.005)h+=hR(av>0?'จ่ายจริงเกินแผน':'จ่ายจริงต่ำกว่าแผน','฿'+f2(av),'s')+hR('รวมตามจริง',bt(s+av),'t');
+if(Math.abs(av)>=0.005)h+=hR(av>0?'จ่ายจริงเกินแผน':'จ่ายจริงต่ำกว่าแผน',ovT(av,'฿'+f2(av)),'s')+hR('รวมตามจริง',bt(s+av),'t');
 if(L&&k!=='stat'&&k!=='acct'&&s>0)h+=hR('เทียบกับรับจริง',pc(s+av,L.thS),'s');
 return h+hP(CATX[k])+(el&&el.dataset.a?hGo(el.dataset.a==='toCat'?'คลิกเพื่อเลื่อนไปที่หมวดนี้':'คลิกเพื่อดูทุกรายการ'):'');
 };
@@ -9360,7 +9362,7 @@ save(L){const a=L.t.totInv+L.lft;return hH('อัตราการออม')+
 duty(L){const a=L.t.fixDed+L.t.totPlan;return hH('ภาระคงที่')+hR(hDot('fix')+'ค่าใช้จ่ายคงที่',bt(L.t.fixDed))+hR(hDot('plan')+'ผ่อนและประกัน',bt(L.t.totPlan))+hR('รวม',bt(a),'t')+hR('หารด้วยรับจริง',bt(L.thS),'s')+hR('ภาระคงที่',pc(a,L.thS),'t b')+hP('เงินที่ต้องจ่ายแน่ๆ ทุกเดือน ยิ่งต่ำยิ่งมีเงินให้ปรับได้มาก');},
 act(L){const v=L.av;if(!v.n)return hH('จ่ายจริงต่างแผน')+hP('ติ๊กรายการว่าจ่ายแล้ว แล้วใส่ยอดที่จ่ายจริง แอปจะเทียบกับแผนให้ที่นี่');
 const a=v.rows.slice().sort((x,y)=>Math.abs(y.df)-Math.abs(x.df)),top=a.slice(0,5),rest=a.slice(5);
-return hH('จ่ายจริงต่างแผน',v.n+' รายการ')+top.map(x=>hR(`${hDot(x.k)}${esc(x.n)} <small>แผน ${b0(x.pl)}</small>`,Math.abs(x.df)<0.005?'ตรงแผน':hSg(x.df))).join('')+(rest.length?hR(`อีก ${rest.length} รายการ`,hSg(rest.reduce((t,x)=>t+x.df,0)),'s'):'')+hR('รวมต่างจากแผน',Math.abs(v.d)<0.005?bt(0):hSg(v.d),'t b')+hP('บวกคือจ่ายเกินแผน ลบคือจ่ายน้อยกว่าแผน');},
+return hH('จ่ายจริงต่างแผน',v.n+' รายการ')+top.map(x=>hR(`${hDot(x.k)}${esc(x.n)} <small>แผน ${b0(x.pl)}</small>`,Math.abs(x.df)<0.005?'ตรงแผน':ovSg(x.df))).join('')+(rest.length?hR(`อีก ${rest.length} รายการ`,ovSg(rest.reduce((t,x)=>t+x.df,0)),'s'):'')+hR('รวมต่างจากแผน',Math.abs(v.d)<0.005?bt(0):ovSg(v.d),'t b')+hP('บวกสีแดงคือจ่ายเกินแผน ลบสีเขียวคือจ่ายน้อยกว่าแผน');},
 low(){const f=flow();if(!f)return'';const i=f.lo,fl=f.floorV;return hH('เงินต่ำสุดของงวด',dS(f.dt(i)))+((flowMap(f)[i]||[]).length?dayHtml(f,i,{bare:1}):hP('วันนั้นไม่มีรายการเข้าออก'))+hR('ยอดคงเหลือวันนั้น',bt(f.line[i]),'t b')+(fl>0?hP(f.line[i]>=fl-0.004?`สูงกว่าเงินสำรอง ${b0(f.line[i]-fl)}`:`ต่ำกว่าเงินสำรอง ${b0(fl-f.line[i])}`,f.line[i]>=fl-0.004?'ix-ok':'ix-warn'):'')+hP('ดูจากเส้นในกราฟ '+f.full);},
 till(){const f=flow();if(!f)return'';return hH('เงินพอใช้')+(f.burn>0?hR('ใช้จ่ายเฉลี่ยต่อวัน',bt(f.burn)):'')+(f.floorV>0?hR('เงินสำรองที่กันไว้',bt(f.floorV)):'')+(f.iRun>=0?hR('ต่ำกว่าเกณฑ์ตั้งแต่',dL(f.dt(f.iRun)),'t'):f.extraD!=null?hR('ใช้ต่อหลังจบงวดได้อีก',Math.max(0,f.extraD)+' วัน','t'):'')+hP('คิดจากงบวันหยุด งบวันธรรมดา และรายการผันแปร เฉลี่ยต่อวัน เทียบกับยอดปลายงวด คิดเต็มงบเสมอ แม้ปิดสวิตช์งบในกราฟ');}
 };
@@ -9412,7 +9414,7 @@ const th=sum(r=>r.L.thS),inv=sum(r=>r.t.totInv),lf=sum(r=>r.L.lft),fx=sum(r=>r.t
 if(k==='save')return hH('อัตราการออม',n+' เดือน')+hR('แบ่งลงทุน',bt(inv))+hR('เหลือหลังหักงบ',bt(lf))+hR('รวม',bt(inv+lf),'t')+hR('หารด้วยรับจริง',bt(th),'s')+hR('อัตราการออม',pc(inv+lf,th),'t b');
 if(k==='duty')return hH('ภาระคงที่เฉลี่ย',n+' เดือน')+hR(hDot('fix')+'ค่าใช้จ่ายคงที่',bt(fx))+hR(hDot('plan')+'ผ่อนและประกัน',bt(pl))+hR('รวม',bt(fx+pl),'t')+hR('หารด้วยรับจริง',bt(th),'s')+hR('ภาระคงที่',pc(fx+pl,th),'t b');
 if(k==='cover'){const sp=(th-inv-lf)/n,la=rows[n-1].cl.v;return hH('เงินสำรองพอใช้')+hR(`เงินในบัญชีสิ้นงวด ${MS[rows[n-1].mi]}`,bt(la))+hR('หารด้วยรายจ่ายเฉลี่ยต่อเดือน',bt(sp),'s')+hR('พอใช้',sp>0?(la/sp).toFixed(1)+' เดือน':'—','t b')+hP('ถ้าไม่มีรายได้เข้าเลย จะอยู่ได้นานเท่านี้ เป้าที่นิยมใช้กันคือ 3 ถึง 6 เดือน');}
-if(k==='act'){const a=rows.filter(r=>r.L.av.n);return hH('จ่ายจริงเทียบแผน')+(a.length?a.map(r=>hR(`${MF[r.mi]} <small>${r.L.av.n} รายการ</small>`,Math.abs(r.L.av.d)<0.005?'ตรงแผน':hSg(r.L.av.d))).join('')+hR('รวม',hSg(sum(r=>r.L.av.d)),'t b'):hP('ยังไม่มีเดือนที่กรอกยอดจ่ายจริง'));}
+if(k==='act'){const a=rows.filter(r=>r.L.av.n);return hH('จ่ายจริงเทียบแผน')+(a.length?a.map(r=>hR(`${MF[r.mi]} <small>${r.L.av.n} รายการ</small>`,Math.abs(r.L.av.d)<0.005?'ตรงแผน':ovSg(r.L.av.d))).join('')+hR('รวม',ovSg(sum(r=>r.L.av.d)),'t b'):hP('ยังไม่มีเดือนที่กรอกยอดจ่ายจริง'));}
 if(k==='low'||k==='acct'){const v=k==='low'?r=>r.cl.v:r=>r.L.xa.u;return hH(k==='low'?'เงินในบัญชีสิ้นงวด':'จ่ายจากเงินในบัญชี')+rows.filter(r=>k==='low'||r.L.xa.n).map(r=>hR(MF[r.mi],`<span class="${v(r)<-0.004?'ix-red':''}">${bt(v(r))}</span>`)).join('')+(k==='acct'?hR('รวม',bt(sum(v)),'t b'):'');}
 return'';
 };
@@ -9512,7 +9514,6 @@ const rCH=(w,n)=>_rp.p?Math.round(w*.68):rWide()?w:n;
 const rN=(v,o)=>{o=o||{};const z=Math.abs(v)<0.005;return(v<-0.004?'−':o.g&&!z?'+':'')+f2(v);};
 const rSum=a=>a.reduce((t,v)=>t+Math.round((v||0)*100)/100,0);
 const rDiff=v=>v<-0.004?'ix-warn':v>0.004?'ix-ok':'';
-const rOver=v=>v>0.004?'ix-warn':v<-0.004?'ix-ok':'';
 const _fit={},rHintT=(id,t)=>_fit[id]&&_fit[id].m?`เลื่อนขวาดูอีก ${_fit[id].m} เดือน`:t,rHint=(id,t)=>_rp.p?t:`<span class="rp-ht" data-f="${id}" data-t="${t}">${rHintT(id,t)}</span>`;
 function finT(o){
 const len=[],mx=(i,t)=>{t=String(t).length;if(!(len[i]>=t))len[i]=t;};
@@ -9598,11 +9599,11 @@ return CTX[k]=m;
 function rTiles(m){
 const L=m.L,t=L.t,f=m.f,th=L.thS,a=(t.totInv+L.lft)/th,b=(t.fixDed+t.totPlan)/th,fl=cfgNum('floor'),v=L.av,r=!m.ro;
 const ev=m.c?(e=>e.dated.concat(e.undated))(buildFlowEvents(m.c)).filter(e=>e.dir==='out'):[],pd=ev.filter(e=>e.dn),ow=ev.filter(e=>!e.dn),S1=x=>x.reduce((q,e)=>q+e.v,0),pa=pd.reduce((q,e)=>q+(e.va!=null?e.va:e.v),0);
-const lo=f?f.line[f.lo]:null,avT=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(v[x[0]])>=0.005).map(x=>x[1]+' '+(v[x[0]]>0?'+':'')+b0(v[x[0]])).join(' · ');
-return`<div class="rp-g">${rK('อัตราการออม',pc(t.totInv+L.lft,th),`ลงทุน ${b0(t.totInv)} + เหลือ ${b0(L.lft)}`,th>0?(a>=.2?'good':a>=.1?'warn':'bad'):'',r?'kpi:save':'')}${rK('ภาระคงที่',pc(t.fixDed+t.totPlan,th),`คงที่ ${b0(t.fixDed)} + ผ่อน ${b0(t.totPlan)}`,th>0?(b<=.35?'good':b<=.5?'warn':'bad'):'',r?'kpi:duty':'')}${rK('จ่ายจริงต่างแผน',v.n?(Math.abs(v.d)<0.005?bt(0):(v.d>0?'+':'−')+'฿'+f2(v.d)):'—',v.n?(avT||'ตรงแผนทุกรายการ')+` · ${v.n} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',v.n?(v.d>0.005?'bad':'good'):'',r?'kpi:act':'')}${f?rK('เงินต่ำสุดของงวด',bt(lo),`${dS(f.dt(f.lo))}${f.floorV>0?(lo<f.floorV-0.004?' ต่ำกว่าเงินสำรอง':' เหนือเงินสำรอง'):''}`,lo<Math.max(0,f.floorV)-0.004?'bad':f.floorV>0&&lo<f.floorV*1.2?'warn':'good',r?'kpi:low':'')+rK('เงินพอใช้',f.iRun>=0?'ถึง '+dS(f.dt(f.iRun)):'ถึงงวดหน้า',f.iRun>=0?`หลังจากนั้นต่ำกว่า${f.floorV>0?'เงินสำรอง':' 0'}`:f.extraD!=null?`ใช้ต่อได้อีกราว ${Math.max(0,f.extraD)} วัน วันละ ${b0(f.burn)}`:'ยังไม่มีรายจ่ายรายวันให้เทียบ',f.iRun>=0?'bad':f.extraD!=null&&f.extraD<7?'warn':'good',r?'kpi:till':''):''}${rK('จ่ายแล้ว',bt(S1(pd)),`${pd.length} รายการ${Math.abs(pa-S1(pd))>=0.005?' จ่ายจริง '+bt(pa):''}`)}${rK('ยังไม่จ่าย',bt(S1(ow)),ow.length?`${ow.length} รายการที่ยังไม่ติ๊ก`:'จ่ายครบทุกรายการ')}${r&&fl>0?rK('ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<fl-0.004?`ต่ำกว่าเงินสำรอง ${b0(fl)}`:`สูงกว่าเงินสำรอง ${b0(fl)}`,m.cl.v<fl-0.004?'bad':'good'):''}</div>`;
+const lo=f?f.line[f.lo]:null,avT=avTx(v);
+return`<div class="rp-g">${rK('อัตราการออม',pc(t.totInv+L.lft,th),`ลงทุน ${b0(t.totInv)} + เหลือ ${b0(L.lft)}`,th>0?(a>=.2?'good':a>=.1?'warn':'bad'):'',r?'kpi:save':'')}${rK('ภาระคงที่',pc(t.fixDed+t.totPlan,th),`คงที่ ${b0(t.fixDed)} + ผ่อน ${b0(t.totPlan)}`,th>0?(b<=.35?'good':b<=.5?'warn':'bad'):'',r?'kpi:duty':'')}${rK('จ่ายจริงต่างแผน',v.n?(Math.abs(v.d)<0.005?bt(0):ovSg(v.d)):'—',v.n?(avT||'ตรงแผนทุกรายการ')+` · ${v.n} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',v.n?(v.d>0.005?'bad':'good'):'',r?'kpi:act':'')}${f?rK('เงินต่ำสุดของงวด',bt(lo),`${dS(f.dt(f.lo))}${f.floorV>0?(lo<f.floorV-0.004?' ต่ำกว่าเงินสำรอง':' เหนือเงินสำรอง'):''}`,lo<Math.max(0,f.floorV)-0.004?'bad':f.floorV>0&&lo<f.floorV*1.2?'warn':'good',r?'kpi:low':'')+rK('เงินพอใช้',f.iRun>=0?'ถึง '+dS(f.dt(f.iRun)):'ถึงงวดหน้า',f.iRun>=0?`หลังจากนั้นต่ำกว่า${f.floorV>0?'เงินสำรอง':' 0'}`:f.extraD!=null?`ใช้ต่อได้อีกราว ${Math.max(0,f.extraD)} วัน วันละ ${b0(f.burn)}`:'ยังไม่มีรายจ่ายรายวันให้เทียบ',f.iRun>=0?'bad':f.extraD!=null&&f.extraD<7?'warn':'good',r?'kpi:till':''):''}${rK('จ่ายแล้ว',bt(S1(pd)),`${pd.length} รายการ${Math.abs(pa-S1(pd))>=0.005?' จ่ายจริง '+bt(pa):''}`)}${rK('ยังไม่จ่าย',bt(S1(ow)),ow.length?`${ow.length} รายการที่ยังไม่ติ๊ก`:'จ่ายครบทุกรายการ')}${r&&fl>0?rK('ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<fl-0.004?`ต่ำกว่าเงินสำรอง ${b0(fl)}`:`สูงกว่าเงินสำรอง ${b0(fl)}`,m.cl.v<fl-0.004?'bad':'good'):''}</div>`;
 }
 function rEq(m){
-const L=m.L,t=L.t,sm=L.sm,av=L.av,cl=m.cl,o=[],a=(n,v,s)=>{if(Math.abs(v)>=0.005)o.push(rLine(n,(v<0?'−':'+')+'฿'+f2(v),{s}));},A=(n,v,s)=>o.push(rLine(n,`<span class="${v<-0.004?'ix-red':''}">${bt(v)}</span>`,{b:1,s})),N=(...x)=>x.filter(Boolean).join(' · '),P=(n,v)=>v>0.004?n+' '+b0(v):'';
+const L=m.L,t=L.t,sm=L.sm,av=L.av,cl=m.cl,o=[],a=(n,v,s,d)=>{if(Math.abs(v)>=0.005)o.push(rLine(n,ovT(d||0,(v<0?'−':'+')+'฿'+f2(v)),{s}));},A=(n,v,s)=>o.push(rLine(n,`<span class="${v<-0.004?'ix-red':''}">${bt(v)}</span>`,{b:1,s})),N=(...x)=>x.filter(Boolean).join(' · '),P=(n,v)=>v>0.004?n+' '+b0(v):'';
 o.push(rLine('รายได้รวมก่อนหัก',bt(t.totInc),{s:N(P('เงินเดือน',t.base),P('OT',t.totOT),P('เพิ่มเติม',t.totA-t.bonusAmt),P('โบนัส',t.bonusAmt),P('อื่นๆ',t.totO))}));
 a('หักก่อนเงินถึงมือ',-(t.sso+t.pvd+t.taxDed),N(P('ภาษี',t.taxDed),P('ประกันสังคม',t.sso),P('กองทุนฯ',t.pvd)));
 A('รับจริงตามที่คำนวณ',t.takeHome);
@@ -9612,7 +9613,7 @@ a('ค่าใช้จ่ายผันแปร',-t.varDed);
 if(sm.has||av.n){
 A('คงเหลือตามแผน',t.final);
 a('ส่วนต่างตามสลิป',sm.d,N(sm.hs?`สลิปเงินเดือน ${rN(sm.dS,{g:1})}`:'',sm.hb?`สลิปโบนัส ${rN(sm.dB,{g:1})}`:''));
-a('จ่ายจริงต่างจากแผน',-av.d,av.n+' รายการ');
+a('จ่ายจริงต่างจากแผน',-av.d,av.n+' รายการ',av.d);
 }
 A('คงเหลือใช้จริง',L.finA);
 if(L.bud>0){a(`งบวันหยุด ${L.wkN} วัน × ${b0(L.wkd)}`,-L.wkm);a(`งบวันธรรมดา ${L.wdN} วัน × ${b0(L.wdd)}`,-L.wdm);A('เหลือหลังหักงบ',L.lft);}
@@ -9639,10 +9640,10 @@ ${rLeg([[f.name,'line','#0B62D6'],two&&['ตามแผน','dash',COL.plan],f.
 }
 function rYearKpi(rows){
 const n=rows.length,sum=f=>rows.reduce((a,r)=>a+f(r),0),th=sum(r=>r.L.thS),inv=sum(r=>r.t.totInv),lf=sum(r=>r.L.lft),fx=sum(r=>r.t.fixDed+r.L.av.fix),pl=sum(r=>r.t.totPlan+r.L.av.plan),a=(inv+lf)/th,b=(fx+pl)/th;
-const nA=sum(r=>r.L.av.n),aD=sum(r=>r.L.av.d),av=k=>sum(r=>r.L.av[k]),aT=[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(av(x[0]))>=0.005).map(x=>x[1]+' '+(av(x[0])>0?'+':'')+b0(av(x[0]))).join(' · ');
+const nA=sum(r=>r.L.av.n),aD=sum(r=>r.L.av.d),av=k=>sum(r=>r.L.av[k]),aT=avTx({fix:av('fix'),vari:av('vari'),plan:av('plan')});
 const rg=linReg(rows.filter(r=>!r.nb).map(r=>({x:r.mi,y:r.L.lft}))),low=rows.reduce((m,r)=>!m||r.cl.v<m.cl.v?r:m,null),fl=cfgNum('floor'),nB=fl>0?rows.filter(r=>r.cl.v<fl).length:0,sp=(th-inv-lf)/n,la=rows[n-1].cl.v,cv=sp>0?la/sp:null;
 const xu=sum(r=>r.L.xa.u),xn=sum(r=>r.L.xa.n),xb=rows.reduce((m,r)=>r.L.xa.n&&(!m||r.L.xa.u>m.L.xa.u)?r:m,null);
-return`<div class="rp-g">${rK('อัตราการออม',pc(inv+lf,th),`ลงทุน ${b0(inv)} + เหลือ ${b0(lf)}`,th>0?(a>=.2?'good':a>=.1?'warn':'bad'):'','y:save')}${rK('ภาระคงที่เฉลี่ย',pc(fx+pl,th),`คงที่ ${b0(fx/n)} + ผ่อน ${b0(pl/n)} ต่อเดือน`,th>0?(b<=.35?'good':b<=.5?'warn':'bad'):'','y:duty')}${rK('เหลือหลังหักงบ เฉลี่ยต่อเดือน',b0(lf/n),rg?`แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`:'ต้องมีอย่างน้อย 2 เดือนเพื่อดูแนวโน้ม',lf<0?'bad':rg&&rg.b<-50?'warn':'good')}${rK('เงินสำรองพอใช้',cv==null?'—':cv.toFixed(1)+' เดือน',`ยอดล่าสุด ${b0(la)} ใช้เดือนละ ${b0(sp)}`,cv==null?'':cv>=6?'good':cv>=3?'warn':'bad','y:cover')}${rK('จ่ายจริงต่างแผน',nA?(Math.abs(aD)<0.005?bt(0):(aD>0?'+':'−')+'฿'+f2(aD)):'—',nA?(aT||'ตรงแผนทุกรายการ')+` · ${nA} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',nA?(aD>0.005?'bad':'good'):'','y:act')}${rK('ยอดเงินต่ำสุด',bt(low.cl.v),`สิ้นงวด${MF[low.mi]}${fl>0?(nB?` ต่ำกว่าเงินสำรอง ${nB} เดือน`:' เหนือเงินสำรองทุกเดือน'):''}`,low.cl.v<0||nB?'bad':'good','y:low')}${xn?rK('ใช้เงินในบัญชีทั้งปี',bt(xu),`${xn} รายการ ใน ${rows.filter(r=>r.L.xa.n).length} เดือน มากสุด ${MF[xb.mi]} ${b0(xb.L.xa.u)}`,'','y:acct'):''}</div>`;
+return`<div class="rp-g">${rK('อัตราการออม',pc(inv+lf,th),`ลงทุน ${b0(inv)} + เหลือ ${b0(lf)}`,th>0?(a>=.2?'good':a>=.1?'warn':'bad'):'','y:save')}${rK('ภาระคงที่เฉลี่ย',pc(fx+pl,th),`คงที่ ${b0(fx/n)} + ผ่อน ${b0(pl/n)} ต่อเดือน`,th>0?(b<=.35?'good':b<=.5?'warn':'bad'):'','y:duty')}${rK('เหลือหลังหักงบ เฉลี่ยต่อเดือน',b0(lf/n),rg?`แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`:'ต้องมีอย่างน้อย 2 เดือนเพื่อดูแนวโน้ม',lf<0?'bad':rg&&rg.b<-50?'warn':'good')}${rK('เงินสำรองพอใช้',cv==null?'—':cv.toFixed(1)+' เดือน',`ยอดล่าสุด ${b0(la)} ใช้เดือนละ ${b0(sp)}`,cv==null?'':cv>=6?'good':cv>=3?'warn':'bad','y:cover')}${rK('จ่ายจริงต่างแผน',nA?(Math.abs(aD)<0.005?bt(0):ovSg(aD)):'—',nA?(aT||'ตรงแผนทุกรายการ')+` · ${nA} รายการ`:'ยังไม่ได้กรอกยอดจ่ายจริง',nA?(aD>0.005?'bad':'good'):'','y:act')}${rK('ยอดเงินต่ำสุด',bt(low.cl.v),`สิ้นงวด${MF[low.mi]}${fl>0?(nB?` ต่ำกว่าเงินสำรอง ${nB} เดือน`:' เหนือเงินสำรองทุกเดือน'):''}`,low.cl.v<0||nB?'bad':'good','y:low')}${xn?rK('ใช้เงินในบัญชีทั้งปี',bt(xu),`${xn} รายการ ใน ${rows.filter(r=>r.L.xa.n).length} เดือน มากสุด ${MF[xb.mi]} ${b0(xb.L.xa.u)}`,'','y:acct'):''}</div>`;
 }
 function rYearTbl(rows){
 const cols=['ทั้งปี'].concat(rows.map(r=>MS[r.mi]+(r.nb?'*':''))),k=[-1].concat(rows.map(r=>r.mi)),la=rows[rows.length-1];
@@ -9653,7 +9654,7 @@ return finT({id:'yr',n:'ตารางสรุปทั้งปี เลื�
 {n:'รายได้',c:CAT.inc.c,r:[R('เงินเดือนฐาน',r=>r.t.base,{z:1}),R('ค่า OT',r=>r.t.totOT,{z:1,h:'rp:ot'}),rows.some(r=>hrs(r)>0)&&R('ชั่วโมง OT',hrs,{z:1,i:1,h:'rp:ot',f:v=>v.toFixed(2)+' ชม.'}),R('ค่าเพิ่มเติมและเบี้ย',r=>r.t.totA-r.t.bonusAmt,{z:1,h:'rp:ina'}),bon&&R('โบนัส',r=>r.t.bonusAmt,{z:1}),R('รายได้อื่นๆ',r=>r.t.totO,{z:1,h:'rp:ino'}),R('รายได้รวม',r=>r.t.totInc,{b:1})]},
 {n:'หักก่อนเงินถึงมือ',c:CAT.stat.c,r:[R('ประกันสังคม',r=>r.t.sso,{z:1}),R('กองทุนสำรองเลี้ยงชีพ',r=>r.t.pvd,{z:1}),R('ภาษีหัก ณ ที่จ่าย',r=>r.t.taxDed,{z:1}),R('รวมหักก่อนเงินถึงมือ',cut,{b:1,z:1})]},
 {n:'รับจริง',c:CAT.inc.c,r:[R('ตามที่คำนวณ',r=>r.t.takeHome),R('ส่วนต่างตามสลิป',r=>r.L.sm.has?r.L.sm.d:null,{g:1,c:rDiff,h:'rp:sm'}),R('รับจริง',r=>r.L.thS,{b:1})]},
-{n:'จ่ายออก',c:CAT.fix.c,r:[R('ค่าใช้จ่ายคงที่',Y('fix'),{z:1}),R('ผ่อนและประกัน',Y('plan'),{z:1,h:'rp:fcf'}),R('ค่าใช้จ่ายผันแปร',Y('vari'),{z:1}),R('แบ่งลงทุน',Y('inv'),{z:1}),R('รวมจ่ายออก',r=>r.L.thS-r.L.finA,{b:1,z:1}),rows.some(r=>r.L.av.n)&&R('ในนี้ต่างจากแผน',r=>r.L.av.n?r.L.av.d:null,{i:1,g:1,c:rOver,h:'rp:av'})]},
+{n:'จ่ายออก',c:CAT.fix.c,r:[R('ค่าใช้จ่ายคงที่',Y('fix'),{z:1}),R('ผ่อนและประกัน',Y('plan'),{z:1,h:'rp:fcf'}),R('ค่าใช้จ่ายผันแปร',Y('vari'),{z:1}),R('แบ่งลงทุน',Y('inv'),{z:1}),R('รวมจ่ายออก',r=>r.L.thS-r.L.finA,{b:1,z:1}),rows.some(r=>r.L.av.n)&&R('ในนี้ต่างจากแผน',r=>r.L.av.n?r.L.av.d:null,{i:1,g:1,c:ovC,h:'rp:av'})]},
 {n:'คงเหลือ',c:COL.left,r:[R('คงเหลือใช้จริง',r=>r.L.finA,{b:1}),R('งบวันหยุด',r=>r.L.wkm,{z:1,h:'rp:bud'}),R('งบวันธรรมดา',r=>r.L.wdm,{z:1,h:'rp:bud'}),R('เหลือหลังหักงบ',r=>r.L.lft,{b:1})]},
 {n:'เงินในบัญชี',c:CAT.acct.c,r:[R('ยอดยกมา',r=>r.cl.o.src==='none'?null:r.cl.o.v,{tot:rows[0].cl.o.src==='none'?null:rows[0].cl.o.v,h:'rp:ob'}),rows.some(r=>r.adj)&&R('ในนี้ต่างจากยอดยกไปเดือนก่อน',r=>r.adj,{z:1,i:1,g:1,c:()=>'',h:'rp:ob'}),cc&&R('จังหวะจ่ายบัตร',Y('cc'),{z:1,g:1,c:()=>''}),nx&&R('จ่ายจากเงินในบัญชี',r=>-r.L.xa.u,{z:1,c:()=>'',h:'rp:xa'}),R('ยอดยกไป',r=>r.cl.v,{b:1,tot:la.cl.v,h:'rp:cl'})]}]});
 }
@@ -9663,10 +9664,10 @@ const th=sum(r=>r.L.thS),fix=sum(r=>r.t.fixDed)+avs('fix'),plan=sum(r=>r.t.totPl
 let h='';
 h+=rSec('sum','สรุปทั้งปี',`${n} เดือน ${n>1?MS[rows[0].mi]+' – '+MS[la.mi]:nm0}`,rHero({lbl:'เหลือหลังหักงบรวม',big:lft,sub:`เฉลี่ยเดือนละ ${b0(lft/n)}`,base:th,pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริงรวม',bt(th),'ix-ok'],['จ่ายออกและงบที่กัน',bt(th-lft)],['เงินในบัญชี สิ้นงวด'+MF[la.mi],bt(la.cl.v),la.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',fix,COL.fix],['ผ่อนและประกัน',plan,COL.plan],['ค่าใช้จ่ายผันแปร',vari,COL.vari],['แบ่งลงทุน',inv,COL.inv],['งบวันหยุด',sum(r=>r.L.wkm),'#73737E'],['งบวันธรรมดา',sum(r=>r.L.wdm),'#ABABB6'],['เหลือหลังหักงบ',lft,COL.left,1]]})+rYearKpi(rows));
 const nbs=rows.filter(r=>r.nb).map(r=>MS[r.mi]);
-h+=rSec('tbl','ตารางทั้งปี',rHint('ft-yr','บาท'),rYearTbl(rows)+note([nbs.length?`* ${nbs.join(' ')} ยังไม่ได้ใส่เงินเดือนฐาน นับเฉพาะรายการที่กรอกไว้ และยังไม่หักงบ`:'',miss.length?'ยังไม่มีข้อมูล '+miss.join(' '):''].filter(Boolean).join(' · '))+rTip('วิธีอ่านตาราง',['อ่านจากบนลงล่างได้เลย รายได้รวม ลบด้วยที่หักก่อนเงินถึงมือ ได้รับจริง ลบด้วยเงินที่จ่ายออก ได้คงเหลือใช้จริง ลบงบวันหยุดและงบวันธรรมดา ได้เหลือหลังหักงบ','ส่วนต่างตามสลิป คือยอดในสลิปจริงลบยอดที่แอปคำนวณ เดือนที่ยังไม่กรอกสลิปใช้ยอดคำนวณไปก่อน','ยอดในหมวดจ่ายออกใช้ยอดที่จ่ายจริงเมื่อกรอกไว้ รายการที่ยังไม่กรอกใช้ยอดตามแผน แถว “ในนี้ต่างจากแผน” เป็นบวกเมื่อจ่ายเกินแผน เป็นลบเมื่อจ่ายน้อยกว่าแผน และนับอยู่ในยอดรวมแล้ว','ยอดยกไป คือยอดยกมา บวกเหลือหลังหักงบ ปรับด้วยจังหวะจ่ายบัตร แล้วลบเงินที่จ่ายจากบัญชี','ช่อง “ทั้งปี” ของยอดยกมาคือยอดต้นปี และของยอดยกไปคือยอดของเดือนล่าสุด เพราะยอดคงค้างบวกกันไม่ได้ ถ้าเว้นบางเดือนไว้ ยอดยกมาจะต่อจากเดือนล่าสุดที่มีข้อมูล และหักบิลบัตรที่ครบกำหนดในเดือนที่เว้นไว้ด้วย']));
+h+=rSec('tbl','ตารางทั้งปี',rHint('ft-yr','บาท'),rYearTbl(rows)+note([nbs.length?`* ${nbs.join(' ')} ยังไม่ได้ใส่เงินเดือนฐาน นับเฉพาะรายการที่กรอกไว้ และยังไม่หักงบ`:'',miss.length?'ยังไม่มีข้อมูล '+miss.join(' '):''].filter(Boolean).join(' · '))+rTip('วิธีอ่านตาราง',['อ่านจากบนลงล่างได้เลย รายได้รวม ลบด้วยที่หักก่อนเงินถึงมือ ได้รับจริง ลบด้วยเงินที่จ่ายออก ได้คงเหลือใช้จริง ลบงบวันหยุดและงบวันธรรมดา ได้เหลือหลังหักงบ','ส่วนต่างตามสลิป คือยอดในสลิปจริงลบยอดที่แอปคำนวณ เดือนที่ยังไม่กรอกสลิปใช้ยอดคำนวณไปก่อน','ยอดในหมวดจ่ายออกใช้ยอดที่จ่ายจริงเมื่อกรอกไว้ รายการที่ยังไม่กรอกใช้ยอดตามแผน แถว “ในนี้ต่างจากแผน” เป็นบวกสีแดงเมื่อจ่ายเกินแผน เป็นลบสีเขียวเมื่อจ่ายน้อยกว่าแผน และนับอยู่ในยอดรวมแล้ว','ยอดยกไป คือยอดยกมา บวกเหลือหลังหักงบ ปรับด้วยจังหวะจ่ายบัตร แล้วลบเงินที่จ่ายจากบัญชี','ช่อง “ทั้งปี” ของยอดยกมาคือยอดต้นปี และของยอดยกไปคือยอดของเดือนล่าสุด เพราะยอดคงค้างบวกกันไม่ได้ ถ้าเว้นบางเดือนไว้ ยอดยกมาจะต่อจากเดือนล่าสุดที่มีข้อมูล และหักบิลบัตรที่ครบกำหนดในเดือนที่เว้นไว้ด้วย']));
 const rg=linReg(rows.filter(r=>!r.nb).map(r=>({x:r.mi,y:r.L.lft}))),C={fix:[0,0,0],vari:[0,0,0],plan:[0,0,0]};
 rows.forEach(r=>r.L.av.rows.forEach(x=>{const c=C[x.k];c[0]++;c[1]+=x.pl;c[2]+=x.ac;}));
-const ck=['fix','vari','plan'].filter(k=>C[k][0]),ct=ck.reduce((a,k)=>a.map((v,i)=>v+C[k][i]),[0,0,0]),cr=(nn,c,b)=>({n:nn,b,v:[String(c[0]),c[1],c[2],`<span class="${rOver(c[2]-c[1])}">${rN(c[2]-c[1],{g:1})}</span>`,c[1]?`<span class="${rOver(c[2]-c[1])}">${c[2]-c[1]>0.004?'+':''}${((c[2]-c[1])/c[1]*100).toFixed(1).replace('-','−')}%</span>`:null]});
+const ck=['fix','vari','plan'].filter(k=>C[k][0]),ct=ck.reduce((a,k)=>a.map((v,i)=>v+C[k][i]),[0,0,0]),cr=(nn,c,b)=>({n:nn,b,v:[String(c[0]),c[1],c[2],`<span class="${ovC(c[2]-c[1])}">${rN(c[2]-c[1],{g:1})}</span>`,c[1]?`<span class="${ovC(c[2]-c[1])}">${c[2]-c[1]>0.004?'+':''}${((c[2]-c[1])/c[1]*100).toFixed(1).replace('-','−')}%</span>`:null]});
 h+=rSec('pva','แผนเทียบกับที่เกิดจริง','',`<section class="ix-card pad" data-k="pva"><div class="ix-lbl">เหลือหลังหักงบรายเดือน</div>
 <div class="ix-t10">${rChart({al:'กราฟเหลือหลังหักงบรายเดือน แผนเทียบกับจริง',W:rCW(),H:rCH(250,190),labels:lab,k:mk,hk:'pva',lb:1,bars:[{c:'#2F7FE0',neg:'#D4525C',d:rows.map(r=>r.L.lft)}],tick:{c:'#1C1C1E',d:rows.map(r=>r.L.planLft)},lines:rg&&n>2?[{c:'#5E5E68',w:1.8,st:1,dash:'2 5',d:rows.map(r=>rg.a+rg.b*r.mi)}]:[]})}</div>${rLeg([['ตามจริง','box','#2F7FE0'],['ตามแผน','tick','#1C1C1E'],rg&&n>2&&[`แนวโน้ม${rg.b>=0?'เพิ่ม':'ลด'}เดือนละ ${b0(Math.abs(rg.b))}`,'dash','#5E5E68']])}</section>
 ${ct[0]?finT({id:'pva',n:'แผนเทียบกับจ่ายจริงแยกหมวด',h:'หมวด',cols:['รายการ','แผน','จ่ายจริง','ต่างจากแผน','คิดเป็น'],k:[],g:[{r:ck.map(k=>Object.assign(cr(`<i class="dot" style="background:${CAT[k].c}"></i>${CAT[k].n}`,C[k]),{c:v=>''})).concat(cr('รวม',ct,1))}]}):note('ยังไม่มีรายการที่กรอกยอดจ่ายจริง ติ๊กรายการว่าจ่ายแล้วและใส่ยอดที่จ่ายจริง ตารางเทียบแผนจะแสดงที่นี่')}`);
@@ -9733,7 +9734,7 @@ const age=noEmo(ageMonthTxt(CY,S.mi));
 h+=rSec('sum','สรุปเดือนนี้',`งวด ${dS(l.pay)} – ${dS(l.end)}`,rHero({lbl:'เงินคงเหลือใช้จริง',big:L.finA,base:L.thS,sub:[age&&age!=='—'?esc(age):'',L.sm.has||av.n?`ตามแผนเหลือ ${bt(t.final)}`:''].filter(Boolean).join(' · '),pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริง'+(L.sm.has?'ตามสลิป':''),bt(L.thS),'ix-ok'],['เงินออกทั้งหมด',bt(L.thS-L.finA)],['เหลือหลังหักงบ',bt(L.lft),L.lft<-0.004?'ix-red':''],['ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan],['แบ่งลงทุน',t.totInv,COL.inv],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari],['คงเหลือใช้จริง',L.finA,COL.left,1]]}));
 h+=rSec('kpi','ตัวชี้วัด','',rTiles(m));
 const o=getOTs(),q=otPay(l.rec.base,o.h15,o.h20,o.h30),dn=r=>`<i class="${r.dn?'d':''}" role="img" aria-label="${r.dn?'จัดการแล้ว':'ยังไม่จัดการ'}">${r.dn?ic('check',10,3.4):''}</i>`;
-const I=(r,s)=>`<div class="rp-it">${r.x?'<i class="x"></i>':dn(r)}<span class="n">${r.h||nm(r)}${s?`<small>${s}</small>`:''}</span><span class="v">${bt(r.amt)}${r.va!=null?`<small class="${rOver(r.va-r.amt)}">จ่ายจริง ${bt(r.va)}</small>`:''}</span></div>`,X=(n,v,s)=>I({x:1,h:n,amt:v},s),dt=r=>isDt(r.dt)?dS(r.dt):'ยังไม่ระบุวันที่',J=(...a)=>a.filter(Boolean).join(' · ');
+const I=(r,s)=>`<div class="rp-it">${r.x?'<i class="x"></i>':dn(r)}<span class="n">${r.h||nm(r)}${s?`<small>${s}</small>`:''}</span><span class="v">${bt(r.amt)}${r.va!=null?`<small class="${ovC(r.va-r.amt)}">จ่ายจริง ${bt(r.va)}</small>`:''}</span></div>`,X=(n,v,s)=>I({x:1,h:n,amt:v},s),dt=r=>isDt(r.dt)?dS(r.dt):'ยังไม่ระบุวันที่',J=(...a)=>a.filter(Boolean).join(' · ');
 const G=(k,tt,sub,v,rows)=>`<section class="ix-card clip rp-grp" data-k="g-${k}">${catHead(k,tt,sub,v,'',{x:'r'})}<div>${rows}</div></section>`,wk=[['×1.5',o.h15,q.ot15],['×2.0',o.h20,q.ot20],['×3.0',o.h30,q.ot30]].filter(x=>x[1]>0),pos=a=>a.filter(r=>r.amt>0),ot=pos(it.o),ad=pos(it.a);
 h+=rSec('inc','รายรับ','',`<div class="rp-2"><div>${G('inc','รายได้ก่อนหัก','คิดภาษี '+bt(t.totInc-t.totO)+(t.totO>0.004?' ไม่คิดภาษี '+bt(t.totO):''),bt(t.totInc),X('เงินเดือนฐาน',t.base,'ออก '+dL(l.pay))+wk.map(x=>X('OT '+x[0],x[2],x[1].toFixed(2)+' ชม.')).join('')+ad.map(r=>I(r,J(dt(r),r.sub,'คิดภาษี'))).join('')+ot.map(r=>I(r,J(dt(r),'ไม่คิดภาษี'))).join(''))}</div>
 <div>${G('stat',CAT.stat.n,'ภาษี ประกันสังคม และกองทุนฯ','−'+bt(t.sso+t.pvd+t.taxDed),pos(it.d.filter(r=>r.ct==='tax')).map(r=>I(r,J(dt(r),PM_N[r.pm]))).join('')+pos(it.stat).map(r=>I(r,J(dt(r),r.sub))).join(''))}<section class="ix-card clip rp-net" data-k="net">${rLine('รับจริงตามที่คำนวณ',bt(t.takeHome),{s:t.taxDed>0.004?'หลังหักภาษีเหลือ '+bt(t.totInc-t.taxDed)+' แล้วหักประกันสังคมและกองทุนฯ':''})}${L.sm.has?rLine('ส่วนต่างตามสลิป',Math.abs(L.sm.d)<0.005?'ตรงกัน':rN(L.sm.d,{g:1}).replace(/^([+−])/,'$1฿'),{c:rDiff(L.sm.d),s:[L.sm.hs?`สลิปเงินเดือน ${bt(nf(l.rec.slip))} แอปคำนวณ ${bt(L.sm.salC)}`:'',L.sm.hb?`สลิปโบนัส ${bt(nf(l.rec.slipB))} แอปคำนวณ ${bt(L.sm.bonC)}`:''].filter(Boolean).join('<br>')})+rLine('รับจริงตามสลิป',bt(L.thS),{b:1}):''}</section></div></div>`);
