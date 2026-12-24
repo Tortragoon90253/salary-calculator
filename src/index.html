@@ -1214,6 +1214,18 @@ body.ix-lock{overflow:hidden}
 .ix-gh.m>i{width:28px;height:28px;border-radius:9px}
 #ios .ix-gh.m h2,.ix-gh.m>.v b{font-size:15px;line-height:20px}
 .ix-grp{margin-top:16px}
+.ix-pow{padding:14px 16px 12px;border-bottom:1px solid var(--ix-line)}
+.ix-pow .b{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-bottom:10px}.ix-pow .b i{min-width:3px}
+.ix-pow .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#ios .ix-pow button{padding:10px 12px;border-radius:16px;background:var(--ix-bg);min-width:0;text-align:left;display:block}
+.ix-pow .k{display:block;font-size:14px;line-height:20px;font-weight:600}
+.ix-pow .k i,.ix-pow p i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.ix-pow b{display:block;font-size:19px;line-height:27px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ix-pow button>.ix-s12{display:block}
+#ios .ix-pow p{margin:10px 2px 0;font-size:13px;line-height:19px;color:var(--ix-sub);display:flex;flex-wrap:wrap;gap:0 12px;font-variant-numeric:tabular-nums}
+#ix-sheets .ix-stop{margin:0;padding:0 0 14px;font-size:14px;line-height:20px;color:var(--ix-red);font-weight:600;text-wrap:pretty}
+#ix-sheets .ix-top .ok[aria-disabled=true]{background:#D5D5DC;color:#5E5E68}
+@media screen and (max-width:374px){.ix-pow{padding:12px 12px 10px}#ios .ix-pow button{padding:9px 10px}.ix-pow b{font-size:16px;letter-spacing:-.6px}}
 .ix-grp .ix-card{position:relative}
 .ix-grp .ix-card::before,.ix-due .ix-it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c);z-index:2;pointer-events:none}
 .ix-due .ix-it{position:relative}
@@ -5743,7 +5755,7 @@ function rowDelTargets(){
 
 function rowDelPreview(){
   const d=_rowDel;if(!d||!d.others.length)return;
-  const t=rowDelTargets();
+  const blk=rowEditBlk(),t=rowDelTargets().filter(k=>!blk.includes(k));
   /* บางเดือนมีแถวชื่อซ้ำกันมากกว่าหนึ่งแถว — บอกจำนวนแถวด้วย ไม่งั้นตัวเลข "กี่เดือน"
      จะทำให้เข้าใจว่าลบแค่เดือนละแถว */
   /* โหมด "เฉพาะเดือนนี้" ลบตามแถวที่ผู้ใช้ชี้ (rowDelNow ตาม id) แถวชื่อซ้ำในเดือนเดียวกัน
@@ -5757,7 +5769,8 @@ function rowDelPreview(){
     +(rows>t.length?` (${rows} แถว)`:'')+`</div>`
     +`<div style="font-size:.78rem;color:#4a5568;margin-top:3px">${t.map(ymLabel).join(' · ')}</div>`
     +(t.length<d.others.length+1
-      ?`<div style="font-size:.72rem;color:#718096;margin-top:5px">อีก ${d.others.length+1-t.length} เดือนที่มีรายการนี้จะไม่ถูกแตะ</div>`:'');
+      ?`<div style="font-size:.72rem;color:#718096;margin-top:5px">อีก ${d.others.length+1-t.length} เดือนที่มีรายการนี้จะไม่ถูกแตะ</div>`:'')
+    +acctSkipHtml(blk,'ใส่ยอดใหม่แล้วจะเกินยอดที่ใช้ได้ของเดือนนั้น จึงคงของเดิมไว้');
 }
 
 function rowDelNo(){ge('rowDelModal').classList.remove('open');_rowDel=null;}
@@ -5942,14 +5955,14 @@ function editPut(x,f,after,n){
 }
 async function rowEditYes(){
   const d=_rowDel;if(!d)return;
-  const m=d.m,targets=rowDelTargets().filter(t=>t!==d.ym);
+  const blk=rowEditBlk(),m=d.m,targets=rowDelTargets().filter(t=>t!==d.ym&&!blk.includes(t));
   if(targets.length){
     if(fbDb&&!fbReady){toast('⏳ กำลังโหลดจาก cloud — รอสักครู่');return;}
     if(pendingRemote){toast('⚠️ กรุณาตัดสินใจเรื่องข้อมูลที่ขัดแย้งก่อน');return;}
   }
   ge('rowDelModal').classList.remove('open');_rowDel=null;
   const pr=saveM();
-  if(!targets.length){await pr;toast(`✏️ แก้ไข "${d.label}" เฉพาะเดือนนี้แล้ว`);return;}
+  if(!targets.length){await pr;toast(`✏️ แก้ไข "${d.label}" เฉพาะเดือนนี้แล้ว`+acctSkipTxt(blk.length));return;}
   targets.forEach(t=>{
     const rec=DB[t];if(!rec)return;
     const n=ymDelta(d.ym,t);
@@ -5960,7 +5973,7 @@ async function rowEditYes(){
   await pr;
   const fail=await syncMonths(targets,'row edit');
   if(CT===12)renderSum();
-  toast(`✏️ แก้ไข "${d.label}" ใน ${targets.length+1} เดือนแล้ว`+syncFailTxt(fail),fail?'te':'ts');
+  toast(`✏️ แก้ไข "${d.label}" ใน ${targets.length+1} เดือนแล้ว`+acctSkipTxt(blk.length)+syncFailTxt(fail),fail?'te':'ts');
 }
 
 /* ════════════════════════════════════════════════════
@@ -5973,6 +5986,31 @@ async function rowEditYes(){
    เดือนที่ยังไม่เคยเปิดในช่วงนั้นถูกสร้างให้ (newMonthRec) และเดือนหลังงวดสุดท้ายที่ยังมีรายการนี้ค้างถูกถอดออก
    ════════════════════════════════════════════════════ */
 let _rowFwd=null;
+/* ── กันรายการ "จ่ายจากเงินในบัญชี" ไม่ให้เกินยอดที่เดือนนั้นใช้ได้ ──
+   acctPower = ใช้ได้อีกของเดือนที่บันทึกแล้ว สูตรเดียวกับหน้ารายการ: min(เงินเดิมที่เหลือ, ยอดยกไป) − เงินสำรอง
+   acctBlocked = ลองใส่ทีละเดือนจากเก่าไปใหม่ เดือนที่ใช้เพิ่มจนเกินถือว่าใส่ไม่ได้ แล้วคืนข้อมูลเดิมทั้งหมด
+   put(ym, สำเนา record หรือ null) คืน record ที่ใส่รายการแล้ว */
+function acctPower(ym){const c=closingOf(ym);return Math.min(c.o.v-(c.L?c.L.xa.u:0),c.v)-cfgNum('floor');}
+function acctBlocked(months,put){
+  const undo=[],out=[],use=r=>acctOf((r&&r.x)||[]).u,back=([t,had,old])=>{if(had)DB[t]=old;else delete DB[t];};
+  try{
+    months.slice().sort().forEach(t=>{
+      const had=!!DB[t],old=DB[t],nx=put(t,had?{...old,x:JSON.parse(JSON.stringify(old.x||[]))}:null);if(!nx)return;
+      const u=[t,had,old];undo.push(u);DB[t]=nx;
+      if(use(nx)>use(old)+0.004&&ledBatch(()=>acctPower(t))<-0.004){out.push(t);back(undo.pop());}
+    });
+  }finally{undo.reverse().forEach(back);}
+  return out;
+}
+const acctSkipTxt=n=>n?` · ข้าม ${n} เดือนที่เงินในบัญชีไม่พอ`:'';
+const acctSkipHtml=(l,t)=>l.length?`<div style="font-weight:700;color:#c53030;margin-top:10px">เงินในบัญชีไม่พอ ${l.length} เดือน</div><div style="font-size:.78rem;color:#4a5568;margin-top:3px">${l.map(ymLabel).join(' · ')}</div><div style="font-size:.72rem;color:#718096;margin-top:5px;line-height:1.6">${t}</div>`:'';
+/* แก้ยอดข้ามเดือน: เดือนไหนใส่ยอดใหม่แล้วเกิน */
+function rowEditBlk(){
+  const d=_rowDel;if(!d||d.op!=='edit'||d.m.key!=='x'||!d.diff.includes('v'))return[];
+  return acctBlocked(rowDelTargets().filter(t=>t!==d.ym),(t,r)=>{
+    if(!r)return null;const n=ymDelta(d.ym,t);
+    r.x.forEach(x=>{if(rowSame(d.m,x,d.id,d.name))d.diff.forEach(f=>editPut(x,f,d.after,n));});return r;});
+}
 
 /* ym ที่ห่างออกไป n เดือน — ข้ามปีได้ ผู้ใช้จึงส่งจาก ธ.ค. ไปต้นปีหน้าได้ */
 function ymAdd(ym,n){
@@ -6055,9 +6093,11 @@ function rowFwdCalc(){
   }
   /* 🏦 จ่ายจากบัญชีไม่ไหลตามเดือนก่อน (loadM ไม่ลอกให้) — เดือนที่ยังไม่เคยเปิดจึงต้องสร้างให้เลย ไม่งั้นรายการหาย */
   const mk=term||d.m.key==='x';
-  return{span,term,fin,
-    write:sc.hit.filter(t=>!fin.includes(t)),
-    create:mk?sc.miss:[],
+  const write=sc.hit.filter(t=>!fin.includes(t)),create=mk?sc.miss:[];
+  const blk=d.m.key==='x'?acctBlocked(write.concat(create),(t,r)=>{r=r||newMonthRec(t);r.x=rowPut(d.m,r.x,d.item,d.ym,t);return r;}):[];
+  return{span,term,fin,blk,
+    write:write.filter(t=>!blk.includes(t)),
+    create:create.filter(t=>!blk.includes(t)),
     miss:mk?[]:sc.miss};
 }
 
@@ -6138,7 +6178,7 @@ function rowFwdPreview(){
   const mlist=arr=>`<div style="font-size:.78rem;color:#4a5568;margin-top:3px">${arr.map(ymLabel).join(' · ')}</div>`;
   const tip=t=>`<div style="font-size:.72rem;color:#718096;margin-top:5px;line-height:1.6">${t}</div>`;
   let h='';
-  if(c.write.length||!c.create.length){
+  if(c.write.length||!(c.create.length||c.blk.length)){
     h+=`<div style="font-weight:700;color:#276749">✅ เขียนลง ${c.write.length} เดือน${c.create.length?'ที่มีอยู่แล้ว':''}</div>`;
     if(c.write.length)h+=mlist(c.write);
   }
@@ -6160,6 +6200,7 @@ function rowFwdPreview(){
     h+=`<div style="font-weight:700;color:#b7791f;margin-top:10px">⏭️ ยังไม่เคยเปิด ${c.miss.length} เดือน</div>`+mlist(c.miss)
       +tip('เดือนพวกนี้จะได้โครงรายการนี้เองตอนเปิด แต่<strong>ยอดต้องกรอกเอง</strong> — เปิดแล้วกดปุ่มนี้ซ้ำก็ได้ครบ');
   }
+  h+=acctSkipHtml(c.blk,'ใส่รายการนี้แล้วจะเกินยอดที่ใช้ได้ของเดือนนั้น จึงไม่ส่งไป');
   el.innerHTML=h;
   /* เปิดปุ่มไว้ถ้ายังมีเดือนที่ "ต้องถอดของเก่าออก" ด้วย ไม่ใช่เฉพาะเดือนที่เขียนใหม่ */
   go.disabled=!(c.write.length+c.create.length+c.fin.length);
@@ -6194,7 +6235,7 @@ async function rowFwdYes(){
   const newTxt=c.create.length?` (สร้างเดือนใหม่ ${c.create.length} เดือน)`:'';
   const skipTxt=c.fin.length?(c.term
     ?` · ถอดออกจาก ${c.fin.length} เดือนที่เลยงวดสุดท้าย`
-    :` · ข้าม ${c.fin.length} เดือนที่ผ่อนครบก่อนแล้ว`):'';
+    :` · ข้าม ${c.fin.length} เดือนที่ผ่อนครบก่อนแล้ว`):acctSkipTxt(c.blk.length);
   toast(wrote.length
     ? `✅ ส่ง "${nm}" ไป ${wrote.length} เดือนถัดไปแล้ว${newTxt}${skipTxt}`+syncFailTxt(fail)
     : `🎉 "${nm}" ผ่อนครบก่อนถึงทุกเดือนที่เลือก — ไม่ได้ส่งไป (ถอดรายการเก่าออกให้แล้ว ${c.fin.length} เดือน)`+syncFailTxt(fail),
@@ -9939,6 +9980,19 @@ function mkFlow(c){
 const rAm=r=>r.va!=null?r.va:r.amt,aSum=a=>a.reduce((t,r)=>t+rAm(r),0),aPl=a=>a.reduce((t,r)=>t+r.amt,0),rHas=r=>r.amt>0||rAm(r)>0;
 const plTx=(p,a)=>Math.abs(a-p)<0.005?'':`<span class="ix-nw">แผน ${bt(p)}</span> <span class="ix-nw">${ovSg(a-p)}</span>`;
 const KM={a:'A',d:'D',o:'O',i:'I',p:'P',x:'X'};
+/* ── เพดานของรายการ "จ่ายจากเงินในบัญชี" ──
+   xLim(id) = ยอดสูงสุดที่รายการนี้ใช้ได้ = ยอดเดิมของมัน + ใช้ได้อีกของเดือน (ติดลบนับเป็น 0)
+   ยอดเดิมผ่านเสมอ จึงแก้ชื่อ แก้วันที่ หรือลดยอดได้แม้เดือนนั้นใช้เกินอยู่แล้ว กันเฉพาะการใช้เพิ่ม */
+const xUse=x=>x?acctOf([x]).u:0,xRow=id=>live().rec.x.find(r=>r.id===id),xLim=id=>xUse(xRow(id))+Math.max(0,live().spend);
+const xDraft=d=>xUse({v:amtStr(d.v),va:amtStr(d.va),dn:d.dn});
+const xWhy=lim=>live().op.src==='none'?'ยังไม่รู้ยอดเงินในบัญชี ตั้งยอดยกมาต้นงวดก่อน':lim>0.004?`เกินยอดที่ใช้ได้ รายการนี้ใช้ได้ไม่เกิน ${bt(lim)}`:'ใช้เงินในบัญชีเต็มยอดที่ใช้ได้แล้ว';
+/* ติ๊กรายการที่กรอกยอดจ่ายจริงสูงกว่าแผนไว้ก่อน = ใช้เพิ่มเหมือนกัน */
+const xRise=x=>x&&!x.dn?xUse({...x,dn:true})-xUse(x):0;
+function tickOk(k,id,on){
+  if(k!=='x'||!on)return true;
+  const x=xRow(id);if(xRise(x)<=Math.max(0,live().spend)+0.004)return true;
+  say('ยังไม่ได้ติ๊ก เพราะยอดจ่ายจริงที่กรอกไว้สูงกว่ายอดที่ใช้ได้',{err:1});return false;
+}
 /* รายการของเดือนที่เปิดอยู่ ในรูปเดียวกันทุกกล่อง */
 function items(){
   if(CTX.it)return CTX.it;
@@ -10236,7 +10290,7 @@ ${more?`<button class="ix-more" data-a="allDue">${S.all?'แสดงน้อ�
 }
 act.allDue=()=>{S.all=!S.all;draw();};
 act.dueBy=v=>{S.dueBy=v;lsSet('sol_ix_due',v);draw();};
-act.tickMain=v=>{const p=splitV(v),r=findRow(p[0],p[1]);if(!r)return;S.keep[v]=1;tick(p[0],p[1],!r.dn);draw();};
+act.tickMain=v=>{const p=splitV(v),r=findRow(p[0],p[1]);if(!r||!tickOk(p[0],p[1],!r.dn))return;S.keep[v]=1;tick(p[0],p[1],!r.dn);draw();};
 const splitV=v=>{const i=v.indexOf(':');return[v.slice(0,i),v.slice(i+1)];};
 const findRow=(k,id)=>{CTX.it=null;delete CTX.it;delete CTX.l;return items()[k].find(r=>r.id===id);};
 act.toItems=(v,b)=>{if(v)S.seg=v;setTab('items');window.scrollTo(0,0);if(b&&b.dataset.c)toCat(b.dataset.c);};
@@ -10248,7 +10302,7 @@ SH.budget=s=>{
   const l=live(),L=l.L,wk=S.sheet.wk==null?money(_wkb):S.sheet.wk,wd=s.wd==null?money(_cfg.wdb):s.wd,fl=s.fl==null?money(_cfg.floor):s.fl;
   const a=wkDaysIn(l.ym),b=wdDaysIn(l.ym),tot=toNum(wk)*a+toNum(wd)*b;
   return sheet('งบใช้จ่ายและเงินสำรอง',`<p class="ix-d">กันเงินกินใช้ไว้ล่วงหน้า เพื่อดูว่าเหลือจริงเท่าไรจนถึงเงินเดือนงวดหน้า</p>
-<div class="ix-t10">${qIn('bWk','งบวันหยุด','บาทต่อวัน · งวดนี้ '+a+' วัน',wk)}${qIn('bWd','งบวันธรรมดา','บาทต่อวัน · งวดนี้ '+b+' วัน',wd)}${qIn('bFl','เงินสำรองขั้นต่ำ','เตือนเมื่อยอดในบัญชีต่ำกว่านี้',fl)}</div>
+<div class="ix-t10">${qIn('bWk','งบวันหยุด','บาทต่อวัน · งวดนี้ '+a+' วัน',wk)}${qIn('bWd','งบวันธรรมดา','บาทต่อวัน · งวดนี้ '+b+' วัน',wd)}${qIn('bFl','เงินสำรองขั้นต่ำ','กันไว้ไม่ให้รายการจ่ายจากเงินในบัญชีใช้ และเตือนเมื่อยอดต่ำกว่านี้',fl)}</div>
 <p class="ix-d">รวมกันไว้ ${bt(tot)}${L?` เหลือหลังหักงบ ${bt(L.finA-tot)}`:''}</p>
 ${_wkb!==_wkbDef?`<div class="ix-t10"><button class="ix-ghost" data-a="wkDef">ใช้งบวันหยุด ${_wkb?b0(nf(_wkb)):'(ว่าง)'} เป็นค่าเริ่มต้นทุกเดือน</button><button class="ix-ghost" data-a="wkReset">กลับไปค่าเริ่มต้น ${_wkbDef?b0(nf(_wkbDef)):'(ว่าง)'}</button></div>`:''}
 <div class="ix-t10"><button class="ix-ghost" data-a="wkSend">ส่งงบวันหยุดไปเดือนถัดๆ ไป</button></div>
@@ -10300,6 +10354,16 @@ function itemRow(r,i,grp){
   const sub=[isDt(r.dt)?dS(r.dt):(r.fix?'':'ยังไม่ระบุวันที่'),r.sub].filter(Boolean).join(' · ');
   return`<div class="ix-sw" data-k="${v}" data-row="${v}" data-grp="${grp}"><div class="ix-it">${left}<button class="ix-main${r.dn?' off':''}" data-a="${r.a||'edit'}" data-v="${r.a?(r.av||''):v}"><span class="n"><span class="ix-n1">${nm(r)}</span><span class="ix-s13" style="display:block">${sub}</span>${r.note?`<span class="ix-s13" style="display:block">${esc(r.note)}</span>`:''}${r.inst?`<span class="ix-term" role="img" aria-label="ผ่อนไปแล้ว ${Math.round(r.term)}%"><i style="width:${r.term.toFixed(1)}%"></i></span>`:''}</span><span class="v">${amtCell(r)}${r.ex?`<span class="ix-s13 ${r.exC||''}" style="display:block">${r.ex}</span>`:''}</span></button></div>${acts}</div>`;
 }
+/* เงินเดิมในบัญชีแบ่งเป็น: จ่ายจากบัญชี · ส่วนที่งวดนี้ใช้เกินรายได้ · สำรองไว้ · ใช้ได้อีก — รวมกันเท่ากับยอดยกมาต้นงวด */
+function xPower(){
+  const l=live(),fl=cfgNum('floor'),used=l.xa.u,def=Math.max(0,-l.net),free=Math.max(0,l.spend),over=-l.spend,none=l.op.src==='none';
+  const cov=Math.max(0,Math.min(fl,l.op.v-used-def)),B=[[used,'var(--c)'],[def,'#C2570C'],[cov,'#5E5E68'],[free,'#1B7F37']].filter(x=>x[0]>0.004);
+  const dot=c=>`<i style="background:${c}"></i>`,eq=[`ยอดยกมา ${bt(l.op.v)}`,used>0.004?`${dot('var(--c)')}จ่ายจากบัญชี −${bt(used)}`:'',def>0.004?`${dot('#C2570C')}งวดนี้ใช้เกินรายได้ −${bt(def)}`:'',fl>0.004?`สำรองไว้ −${bt(fl)}`:''].filter(Boolean);
+  return`<div class="ix-pow" data-k="pow">${B.length?`<div class="b" aria-hidden="true">${B.map(x=>`<i style="flex:${x[0].toFixed(2)} 1 0;background:${x[1]}"></i>`).join('')}</div>`:''}
+<div class="g"><button data-a="sheet" data-v="budget" data-h="floor"><span class="k">${dot('#5E5E68')}สำรองไว้</span><b>${bt(fl)}</b><span class="ix-s12">${fl>0.004?'กันไว้ ไม่ให้แตะ':'ยังไม่ตั้ง กดเพื่อตั้ง'}</span></button>${none?`<button data-a="sheet" data-v="open" data-h="open"><span class="k">${dot('#1B7F37')}ใช้ได้อีก</span><b>${bt(0)}</b><span class="ix-s12">กดเพื่อตั้งยอดในบัญชี</span></button>`
+:`<button data-a="go" data-v="flow" data-h="spend"><span class="k">${dot('#1B7F37')}ใช้ได้อีก</span><b class="${free>0.004?'ix-ok':over>0.004?'ix-red':''}">${bt(free)}</b><span class="ix-s12">${over>0.004?`<span class="ix-over">ใช้เกินไป ${bt(over)}</span>`:free>0.004?'เพิ่มเกินยอดนี้ไม่ได้':'ใช้เต็มยอดแล้ว'}</span></button>`}</div>
+<p>${none?'ยังไม่รู้ยอดเงินในบัญชี ตั้งยอดยกมาต้นงวดก่อน แล้วแอปจะบอกว่าใช้ได้เท่าไร':eq.map(x=>`<span>${x}</span>`).join(' ')}</p></div>`;
+}
 TB.items=()=>{
   const l=live(),L=l.L,it=items(),sg=S.seg,b=num('fBase'),ot=L?L.t.totOT:0,o=getOTs(),hrs=o.h15+o.h20+o.h30;
   const secs=[];
@@ -10315,7 +10379,7 @@ TB.items=()=>{
     add('ค่าใช้จ่ายคงที่','fix',d('fix'),'d:fix');
     add('ผ่อนและประกัน','plan',it.p,'p');
     add('ค่าใช้จ่ายผันแปร','vari',d('var'),'d:var');
-    add('จ่ายจากเงินในบัญชี','acct',it.x,'x',`ใช้เงินเดิมที่มีอยู่ จึงไม่รวมในยอดด้านบน แต่ลดยอดที่ยกไปงวดหน้า ตอนนี้ใช้ได้อีก ${bt(l.spend)}${cfgNum('floor')>0?' โดยไม่แตะเงินสำรอง':''}`,'ไม่หักจากเงินเดือน');
+    add('จ่ายจากเงินในบัญชี','acct',it.x,'x',`ใช้เงินเดิมที่มีอยู่ จึงไม่รวมในยอดด้านบน แต่ลดยอดที่ยกไปงวดหน้า`,'ไม่หักจากเงินเดือน');
   }else add('แผนลงทุน','inv',it.i,'i',L?`แบบ % คิดจากยอดรับจริง ${bt(L.t.invBase)} ซึ่งหักภาษี ประกันสังคม และกองทุนฯ แล้ว`:'แบบ % จะคิดจากยอดรับจริงของเดือน');
   const mainR=secs.filter(s=>s.ad!=='x').reduce((a,s)=>a.concat(s.rows),[]),tot=aSum(mainR),paid=aSum(mainR.filter(r=>r.dn)),totP=plTx(aPl(mainR),tot);
   const th=L?L.t.takeHome:calcBase(),kinds=SEGK[sg],any=kinds.some(k=>it[k].length);
@@ -10334,14 +10398,14 @@ TB.items=()=>{
   };
   return head+menuHtml()+`<main><div class="ix-t14" style="margin-left:16px;margin-right:16px">${seg(SEGS,sg,'seg','เลือกกลุ่มรายการ')}</div>
 <section class="ix-sum" data-k="sum"><div class="ix-s14">${{in:'รวมรายได้ก่อนหัก',out:'เงินออกจากเงินเดือนงวดนี้',inv:'แบ่งลงทุนเดือนนี้'}[sg]}</div><b>${bt(tot)}</b>${totP?`<div class="ix-s14 ix-pl"><span>${totP}</span></div>`:''}${sg==='in'?'':sg==='out'?catBar():`<div class="ix-prog on-bg"><i style="width:${tot>0?(paid/tot*100).toFixed(1):0}%"></i></div>`}<div class="ix-s14"><span>${sg==='in'?`รับจริงหลังหัก ${bt(th)}`:(sg==='out'?'สีเข้มคือจ่ายแล้ว ':'ลงทุนแล้ว ')+b0(paid)}</span><span>${sg==='in'?'':'เหลืออีก '+b0(tot-paid)}</span></div>${sg==='out'?catKey():''}</section>${tip}
-${secs.map((s,i)=>`<section class="ix-grp" data-k="sec-${sg}-${i}" data-cat="${s.c}" style="${catV(s.c)}"><div class="ix-card clip">${gHead(s)}${s.rows.map((r,j)=>itemRow(r,j,sg+i)).join('')}${S.reorder?'':addB(s.ad)}</div>${note(s.nt)}</section>`).join('')}</main>`;
+${secs.map((s,i)=>`<section class="ix-grp" data-k="sec-${sg}-${i}" data-cat="${s.c}" style="${catV(s.c)}"><div class="ix-card clip">${gHead(s)}${s.ad==='x'?xPower():''}${s.rows.map((r,j)=>itemRow(r,j,sg+i)).join('')}${S.reorder?'':addB(s.ad)}</div>${note(s.nt)}</section>`).join('')}</main>`;
 };
 /* เลื่อนไปที่กลุ่มของหมวด */
 function toCat(k){const e=document.querySelector(`#ix-body [data-cat="${k}"]`);if(e)window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-14),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
 act.toCat=v=>toCat(v);
 act.seg=v=>{S.seg=v;S.menu=false;draw();};
 act.hideTip=()=>{S.tip=false;lsSet('sol_ix_tip','1');draw();};
-act.tick=v=>{const p=splitV(v),r=findRow(p[0],p[1]);if(r){tick(p[0],p[1],!r.dn);draw();}};
+act.tick=v=>{const p=splitV(v),r=findRow(p[0],p[1]);if(r&&tickOk(p[0],p[1],!r.dn)){tick(p[0],p[1],!r.dn);draw();}};
 act.edit=v=>{const p=splitV(v);openEdit(p[0],p[1]);};
 act['new']=v=>{const p=v.split(':');openEdit(p[0],null,p[1]);};
 act.fwd=v=>{const p=splitV(v);resetSwipe();openRowFwd(p[0],p[1]);};
@@ -10372,8 +10436,10 @@ act.sort=key=>{
 act.planFwd=()=>{S.menu=false;draw();openPlanFwd();};
 act.tickAll=v=>{
   const on=v==='1',ks=SEGK[S.seg].map(k=>KM[k]),prev=ks.map(K=>[K,_CKL[K]().map(x=>[x.id,!!x.dn])]),st=[statDn('sso'),statDn('pvd')];
-  ks.forEach(K=>ckAll(K,on));S.menu=false;draw();
-  say(on?'ติ๊กครบทุกรายการแล้ว':'ยกเลิกติ๊กทั้งหมดแล้ว',{undo:()=>{prev.forEach(p=>{const m=new Map(p[1]);_CKL[p[0]]().forEach(x=>{if(m.has(x.id))x.dn=m.get(x.id);});_CKR[p[0]]();});if(ks.includes('D'))setStatDn(st[0],st[1]);updCkBars();refreshFlowTL();ckAutoSave();}});
+  /* จ่ายจากบัญชีที่ยอดจริงเกินยอดที่ใช้ได้ ไม่ติ๊กให้ */
+  let b=Math.max(0,live().spend);const no=on&&ks.includes('X')?live().rec.x.filter(x=>{const r=xRise(x);if(r<=0.004)return false;if(r>b+0.004)return true;b-=r;return false;}).map(x=>x.id):[];
+  ks.forEach(K=>ckAll(K,on));no.forEach(id=>tick('x',id,false));S.menu=false;draw();
+  say(no.length?`ติ๊กแล้ว ยกเว้น ${no.length} รายการที่จ่ายจริงเกินยอดเงินในบัญชีที่ใช้ได้`:on?'ติ๊กครบทุกรายการแล้ว':'ยกเลิกติ๊กทั้งหมดแล้ว',{undo:()=>{prev.forEach(p=>{const m=new Map(p[1]);_CKL[p[0]]().forEach(x=>{if(m.has(x.id))x.dn=m.get(x.id);});_CKR[p[0]]();});if(ks.includes('D'))setStatDn(st[0],st[1]);updCkBars();refreshFlowTL();ckAutoSave();}});
 };
 /* ── ลากจัดลำดับ ── ย้ายได้เฉพาะในกลุ่มเดียวกัน · ลำดับเป็นข้อมูลจริง บันทึกแบบเดียวกับที่ลากในหน้าเดิม */
 act.reorder=()=>{S.reorder=!S.reorder;S.menu=false;draw();};
@@ -10414,7 +10480,8 @@ const ADDS={
   in:[['ot','clock','inc','ค่า OT','กรอกนาทีรายวันในปฏิทิน','addOt'],['a','plus','inc','ค่าเพิ่มเติมและเบี้ย','คิดภาษี เช่น ค่าครองชีพ'],['o','gift','inc','รายได้อื่นๆ','ไม่คิดภาษี เช่น ค่ารักษาพยาบาล']],
   out:[['d:fix','cal','fix','ค่าใช้จ่ายคงที่','จ่ายเท่าเดิมทุกเดือน เช่น ค่าเช่าบ้าน'],['p','card','plan','ผ่อนและประกัน','นับงวดให้อัตโนมัติ เช่น ผ่อนรถ'],['d:var','bag','vari','ค่าใช้จ่ายผันแปร','แต่ละเดือนไม่เท่ากัน เช่น ของใช้ในบ้าน'],['x','bank','acct','จ่ายจากเงินในบัญชี','ใช้เงินเดิม ไม่หักจากเงินเดือน']],
   inv:[['i:%','wave','inv','ลงทุนเป็นเปอร์เซ็นต์','คิดจากยอดรับจริงของแต่ละเดือน'],['i:฿','wave','inv','ลงทุนเป็นจำนวนบาท','ลงทุนเท่ากันทุกเดือน']]};
-SH.add=s=>sheet('เพิ่มอะไร',`<div class="ix-t10">${seg(SEGS,s.g,'addG','เพิ่มในกลุ่มไหน')}</div><div class="ix-addl" data-k="addl-${s.g}">${ADDS[s.g].map(x=>`<button class="ix-addo" data-a="${x[5]||'new'}" data-v="${x[0]}"><i style="background:${CAT[x[2]].d}">${ic(x[1],20)}</i><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1 b">${x[3]}</span><span class="ix-s13" style="display:block">${x[4]}</span></span>${CHEV}</button>`).join('')}</div>`,{k:'add'});
+const addSub=x=>x[0]==='x'?`ใช้เงินเดิม ไม่หักจากเงินเดือน ใช้ได้อีก ${bt(Math.max(0,live().spend))}`:x[4];
+SH.add=s=>sheet('เพิ่มอะไร',`<div class="ix-t10">${seg(SEGS,s.g,'addG','เพิ่มในกลุ่มไหน')}</div><div class="ix-addl" data-k="addl-${s.g}">${ADDS[s.g].map(x=>`<button class="ix-addo" data-a="${x[5]||'new'}" data-v="${x[0]}"><i style="background:${CAT[x[2]].d}">${ic(x[1],20)}</i><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1 b">${x[3]}</span><span class="ix-s13" style="display:block">${addSub(x)}</span></span>${CHEV}</button>`).join('')}</div>`,{k:'add'});
 act.addG=v=>{S.sheet.g=v;draw();};
 /* อยู่หน้ารายการ = เปิดที่กลุ่มที่ดูอยู่ · หน้าอื่นเริ่มที่เงินออก */
 act.add=()=>{if(CT===12)setTab('items');openSheet('add',{g:S.tab==='items'?S.seg:'out'});};
@@ -10470,6 +10537,13 @@ SH.edit=s=>{
   const df=isBlank(d.va)?0:toNum(d.va)-toNum(d.v);
   const canAct='dpx'.includes(k)&&!(k==='d'&&d.ct==='tax');
   const done=`<section class="ix-g" data-k="done"><div class="ix-f"><span>${out||k==='stat'||k==='i'?'จัดการแล้ว':'ได้รับแล้ว'}</span>${sw(d.dn,'eDn','จัดการแล้ว')}</div>${d.dn&&canAct?`<div class="ix-f" data-k="va"><span>จ่ายจริง</span><input type="text" inputmode="decimal" data-i="eVa" value="${esc(d.va)}" placeholder="เท่ากับแผน" aria-label="จ่ายจริง" autocomplete="off" style="font-weight:600"></div>${dField('eDa','วันที่จ่ายจริง',d.da,'ตามแผน')}<div class="ix-f" style="font-size:15px;font-weight:600"><span class="${ovC(df)}">${Math.abs(df)<0.005?'ตรงตามแผน':(df>0?'เกินแผน ฿':'ต่ำกว่าแผน ฿')+f2(df)}</span></div>`:''}</section>`;
+  /* จ่ายจากเงินในบัญชี: เห็นเพดานระหว่างกรอก เกินแล้วบันทึกไม่ได้ */
+  let pow='',no=false;
+  if(k==='x'){
+    const lim=xLim(s.id),u=xDraft(d),lf=lim-u,fl=cfgNum('floor'),R=(n,v,c)=>`<div class="ix-f"><span>${n}</span><span class="${c||''}" style="font-weight:600">${v}</span></div>`;
+    no=lf<-0.004;
+    pow=`<section class="ix-g" data-k="pow">${R(s.id?'รายการนี้ใช้ได้ไม่เกิน':'ใช้ได้อีก',bt(lim))}${R('สำรองไว้ ไม่ให้แตะ',bt(fl))}${no?R('เกินยอดที่ใช้ได้',bt(-lf),'ix-over'):R('หลังรายการนี้ใช้ได้อีก',bt(lf),'ix-ok')}${no?`<p class="ix-stop" role="status">${l.op.src==='none'?'บันทึกไม่ได้ เพราะยังไม่รู้ยอดเงินในบัญชี ปิดหน้านี้แล้วกดช่อง “ใช้ได้อีก” ในหน้ารายการเพื่อตั้งยอดยกมา':`บันทึกไม่ได้ ${lim>0.004?'ลดยอดให้ไม่เกิน '+bt(lim):'เพราะไม่เหลือยอดที่ใช้ได้แล้ว'}${fl>0.004?' หรือปรับเงินสำรองก่อน':''}`}</p>`:''}</section>`;
+  }
   const ac=[];
   if(k==='stat'&&!isBlank(d.v))ac.push(`<button class="ix-act" data-a="eAuto"><span>กลับไปคิดอัตโนมัติ ${bt(autoV)}</span>${ic('undo',20)}</button>`);
   if(k==='d'&&d.ct==='tax'&&!isBTax(s))ac.push(`<button class="ix-act" data-a="eTax"><span>คำนวณภาษีหัก ณ ที่จ่าย</span>${ic('calc',20)}</button>`);
@@ -10478,8 +10552,8 @@ SH.edit=s=>{
     if(!bon&&!isBTax(s))ac.push(`<button class="ix-act" data-a="eFwd"><span>ส่งไปเดือนถัดไป</span>${ic('send',20)}</button>`);
     ac.push(`<button class="ix-act red" data-a="eDel"><span>ลบรายการ</span>${ic('trash',20)}</button>`);
   }
-  return`<section class="ix-sheet full" data-k="edit" role="dialog" aria-modal="true" aria-label="${s.id?'แก้ไข'+KT[k]:'เพิ่ม'+ktOf(s)}" tabindex="-1"><div class="ix-top"><div class="ix-hd"></div><div><button class="c ix-glass" data-a="editClose" aria-label="ปิดโดยไม่บันทึก">${ic('x',19,2.4)}</button><h1>${s.id?'แก้ไขรายการ':'เพิ่ม'+ktOf(s)}</h1><button class="ok" data-a="editSave">เสร็จ</button></div></div>
-<section class="ix-amt" data-k="amt"><span class="ix-s14">${lab}</span>${big}${calcB}</section>${pad}
+  return`<section class="ix-sheet full" data-k="edit" role="dialog" aria-modal="true" aria-label="${s.id?'แก้ไข'+KT[k]:'เพิ่ม'+ktOf(s)}" tabindex="-1"><div class="ix-top"><div class="ix-hd"></div><div><button class="c ix-glass" data-a="editClose" aria-label="ปิดโดยไม่บันทึก">${ic('x',19,2.4)}</button><h1>${s.id?'แก้ไขรายการ':'เพิ่ม'+ktOf(s)}</h1><button class="ok" data-a="editSave"${no?' aria-disabled="true"':''}>เสร็จ</button></div></div>
+<section class="ix-amt" data-k="amt"><span class="ix-s14">${lab}</span>${big}${calcB}</section>${pad}${pow}
 <section class="ix-g" data-k="name">${nameRow}${dField('eDt',dtL,d.dt)}${k==='p'?`<div class="ix-f"><span>โน้ต</span><input type="text" data-i="eNote" value="${esc(d.note)}" placeholder="ไม่ใส่ก็ได้" aria-label="โน้ต" autocomplete="off"></div>`:''}</section>
 ${g?`<section class="ix-g p" data-k="g">${g}</section>`:''}${term}${done}${ac.length?`<section class="ix-g" data-k="ac">${ac.join('')}</section>`:''}
 ${s.ask?`<div style="position:fixed;inset:0;z-index:5" data-k="ask"><button style="position:absolute;inset:0;width:100%;background:rgba(20,20,30,.42)" data-a="eKeep" aria-label="แก้ต่อ"></button>${actionSheet('ยังไม่ได้บันทึกที่แก้ไว้','',Object.assign([['ทิ้งการแก้ไข','eDrop',null,1],['บันทึก','editSave']],{cancel:'eKeep',cancelTxt:'แก้ต่อ'}))}</div>`:''}</section>`;
@@ -10548,6 +10622,10 @@ function commitEdit(ask){
     const a=s.id==='sso'?['fSso','fSsoDt']:['fPvd','fPvdDt'];
     if(chAmt('v'))setBox(a[0],amtStr(d.v));if(ch('dt'))setBox(a[1],d.dt);if(ch('dn'))tick('stat',s.id,d.dn);
     return s.id;
+  }
+  if(k==='x'){
+    delete CTX.l;const lim=xLim(s.id);
+    if(xDraft(d)>lim+0.004){s.ask=false;say('ยังไม่ได้บันทึก '+xWhy(lim),{err:1});draw();return null;}
   }
   let id=s.id;
   /* อีกเครื่องลบแถวนี้ไประหว่างที่เปิดแผ่นแก้ไขอยู่ — สิ่งที่เพิ่งแก้ต้องไม่หายเงียบๆ จึงใส่แถวกลับแล้วเขียนทับ */
@@ -11248,6 +11326,7 @@ HV.cat=(k,el)=>{
   let h=hH(CAT[k].n,`${rows.length} รายการ`,k)+hList(rows.map(r=>({...r,amt:rAm(r),pl:r.amt})),k==='inv'?'ลงทุน':k==='stat'?'หัก':'จ่าย');
   if(Math.abs(d)>=0.005)h+=hR('ตามแผน',bt(p),'s')+hR(d>0?'จ่ายจริงเกินแผน':'จ่ายจริงต่ำกว่าแผน',ovT(d,'฿'+f2(d)),'s');
   if(L&&k!=='stat'&&k!=='acct'&&s>0)h+=hR('เทียบกับรับจริง',pc(s,L.thS),'s');
+  if(k==='acct')h+=hR('สำรองไว้',bt(cfgNum('floor')),'t')+hR('ใช้ได้อีก',bt(Math.max(0,live().spend)),'b');
   return h+hP(CATX[k])+(el&&el.dataset.a?hGo(el.dataset.a==='toCat'?'คลิกเพื่อเลื่อนไปที่หมวดนี้':'คลิกเพื่อดูทุกรายการ'):'');
 };
 HV.list=(k,el)=>hH(k==='a'?'ค่าเพิ่มเติมและเบี้ย':'รายได้อื่นๆ',k==='a'?'คิดภาษี':'ไม่คิดภาษี','inc')+hList(k==='a'?items().a.filter(r=>!r.bonus):items().o,'รับ')+hP(k==='a'?'นับรวมเป็นรายได้ที่ต้องเสียภาษี':'นับในยอดรับจริง แต่ไม่นำไปคิดภาษี')+(el&&el.dataset.a?hGo('คลิกเพื่อดูรายการเงินเข้า'):'');
@@ -11287,9 +11366,10 @@ HV.flow=()=>{
   const x=(n,i)=>hR(`${n} <small>${dS(f.dt(i))}</small>`,`<span class="${f.line[i]<-0.004?'ix-red':''}">${bt(f.line[i])}</span>`);
   return hH('กระแสเงินงวดนี้')+hP('ยอดเงิน'+f.full+(f.obOn?' รวมยอดยกมา':' ไม่รวมยอดยกมา'))+x('ต้นงวด',f.a)+x('สูงสุด',f.hi)+x('ต่ำสุด',f.lo)+x('สิ้นงวด',f.b)+hGo('คลิกเพื่อดูเงินเข้าออกของแต่ละวัน');
 };
+HV.floor=()=>hH('เงินสำรองขั้นต่ำ')+hR('กันไว้',bt(cfgNum('floor')),'b')+hP('รายการจ่ายจากเงินในบัญชีใช้เงินส่วนนี้ไม่ได้ และแอปจะเตือนเมื่อยอดในบัญชีต่ำกว่านี้')+hGo('คลิกเพื่อปรับ');
 HV.spend=()=>{
   const l=live(),fl=cfgNum('floor'),m=Math.min(l.oldLeft,l.close);
-  return hH('ใช้เงินในบัญชีได้อีก')+hR('เงินเดิมที่เหลือตอนนี้',bt(l.oldLeft))+hR('ยกไปงวดหน้า',bt(l.close))+hR('ใช้ยอดที่ต่ำกว่า',bt(m),'t')+(fl>0?hR('กันเงินสำรองขั้นต่ำ',hMi(fl),'s'):'')+hR('ใช้ได้อีก',bt(l.spend),'t b')+hP('ใช้ได้โดยงวดนี้และต้นงวดหน้าเงินไม่ขาด')+hGo('คลิกเพื่อดูกระแสเงินรายวัน');
+  return hH('ใช้เงินในบัญชีได้อีก')+hR('เงินเดิมที่เหลือตอนนี้',bt(l.oldLeft))+hR('ยกไปงวดหน้า',bt(l.close))+hR('ใช้ยอดที่ต่ำกว่า',bt(m),'t')+(fl>0?hR('กันเงินสำรองขั้นต่ำ',hMi(fl),'s'):'')+hR('ใช้ได้อีก',bt(l.spend),'t b')+hP('ใช้ได้โดยงวดนี้และต้นงวดหน้าเงินไม่ขาด เพิ่มรายการจ่ายจากเงินในบัญชีเกินยอดนี้ไม่ได้')+hGo('คลิกเพื่อดูกระแสเงินรายวัน');
 };
 HV.slip=()=>{
   const L=live().L,sp=L&&liveSlipParts();if(!sp)return'';const r=gv('fSlip'),d=nf(r)-sp.sal;
