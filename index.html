@@ -3593,7 +3593,7 @@ arr.forEach(x=>{
 const vEl=ge(_CKV[k]+x.id);
 const raw=nf(vEl?vEl.value:x[_CKF[k]]);
 const amt=(k==='I'&&x.t==='%')?base*raw/100:raw;
-if(!(amt>0))return;
+if(!hasMoney(x,amt))return;
 const nEl=ge(_CKN[k]+x.id);
 const nm=String(nEl?nEl.value:(x.n||x.name||'')).trim();
 rows.push({n:nm||'(ไม่มีชื่อ)',amt,dn:!!x.dn});
@@ -3844,6 +3844,7 @@ return slipDiffs(rec.slip,rec.slipB,slipPartsRec(rec,ym).sal,t.bonusNet);
 }
 const fmtSg=v=>(v<0?'':'+')+fmt(v);
 const actHas=x=>!!(x&&x.dn&&slipHas(x.va));
+const hasMoney=(x,v)=>v>0||(v===0&&actHas(x)&&nf(x.va)>0);
 function actVarOf(dArr,pArr){
 const out={d:0,fix:0,vari:0,plan:0,n:0,pl:0,ac:0,rows:[]};
 const add=(k,n,pl,ac,dt)=>{const df=ac-pl;out[k]+=df;out.d+=df;out.n++;out.pl+=pl;out.ac+=ac;out.rows.push({k,n,pl,ac,df,dt});};
@@ -3856,7 +3857,7 @@ function acctOf(arr){
 const o={u:0,p:0,n:0,dn:0,rows:[]};
 (arr||[]).forEach(x=>{
 if(!x)return;
-const pl=nf(x.v);if(!(pl>0))return;
+const pl=nf(x.v);if(!hasMoney(x,pl))return;
 const ac=actHas(x)?nf(x.va):pl;
 o.u+=ac;o.p+=pl;o.n++;if(x.dn)o.dn++;
 o.rows.push({id:x.id,n:String(x.n||'').trim()||'(ไม่ระบุชื่อ)',pl,ac,dn:!!x.dn,dt:x.dt||'',da:x.da||''});
@@ -5754,7 +5755,7 @@ toast(`✅ ${d.op==='edit'?'ใช้':'ส่ง'}งบวันหยุด $
 function buildFlowEvents(c){
 const pay=isDt(c.baseDt)?c.baseDt:payDate(c.ym);
 const dated=[],undated=[];
-const push=(dt,dir,kind,n,v,pm,dn,id,x)=>{v=+v||0;if(v<=0)return;
+const push=(dt,dir,kind,n,v,pm,dn,id,x)=>{v=+v||0;if(!hasMoney(x,v))return;
 const va=actHas(x)?nf(x.va):null,da=va!=null&&isDt(x.da)?x.da:'';
 (isDt(dt)?dated:undated).push({dt:isDt(dt)?dt:'',dir,kind,n,v,pm,dn:!!dn,id:id||'',va,da});};
 const NN='(ไม่ระบุชื่อ)';
@@ -5818,7 +5819,7 @@ const wdb=c.nb?0:cfgNum('wdb');
 const xa=acctOf(c.xArr);
 const xEv=[];
 (c.xArr||[]).forEach(x=>{
-const v=nf(x&&x.v);if(!(v>0))return;
+const v=nf(x&&x.v);if(!hasMoney(x,v))return;
 const va=actHas(x)?nf(x.va):null,da=va!=null&&isDt(x.da)?x.da:'';
 xEv.push({dt:isDt(x.dt)?x.dt:'',dir:'out',kind:'acct',n:`🏦 ${String(x.n||'').trim()||'(ไม่ระบุชื่อ)'}`,v,pm:'bank',dn:!!x.dn,id:x.id||'',va,da});
 });
@@ -6964,7 +6965,7 @@ return{base,hr,totA,totO,ot15,ot20,ot30,totOT,totInc,totDed,takeHome,totInv,fina
 bonusAmt,bonusTax,bonusNet,
 h15,h20,h30,m15,m20,m30,sso,pvd,custDed,taxDed,otherDed,fixDed,varDed,invBase};
 }
-const recCounts=rec=>!!rec&&(!!nf(rec.base)||['a','o','d','x'].some(k=>(rec[k]||[]).some(x=>x&&nf(x.v)>0))||(rec.i||[]).some(x=>x&&x.t!=='%'&&nf(x.v)>0)||planTotal(rec.p)>0||slipHas(rec.slip)||slipHas(rec.slipB));
+const recCounts=rec=>!!rec&&(!!nf(rec.base)||['a','o','d','x','p'].some(k=>(rec[k]||[]).some(x=>x&&(k==='p'?hasMoney(x,planAmt(x)):hasMoney(x,nf(x.v)))))||(rec.i||[]).some(x=>x&&x.t!=='%'&&nf(x.v)>0)||planTotal(rec.p)>0||slipHas(rec.slip)||slipHas(rec.slipB));
 function compM(ym){const rec=DB[ym];return recCounts(rec)?computeRec(rec,ym):null;}
 function compB(ym){const rec=DB[ym];return rec&&nf(rec.base)?computeRec(rec,ym):null;}
 function chartNA(el,msg){
@@ -8118,7 +8119,7 @@ f.dt=i=>serDt(f.s0+i);
 }
 return f;
 }
-const rAm=r=>r.va!=null&&(r.k!=='x'||r.amt>0)?r.va:r.amt,aSum=a=>a.reduce((t,r)=>t+rAm(r),0),aPl=a=>a.reduce((t,r)=>t+r.amt,0),rHas=r=>r.amt>0||rAm(r)>0;
+const rAm=r=>r.va!=null?r.va:r.amt,aSum=a=>a.reduce((t,r)=>t+rAm(r),0),aPl=a=>a.reduce((t,r)=>t+r.amt,0),rHas=r=>r.amt>0||rAm(r)>0;
 const plTx=(p,a)=>Math.abs(a-p)<0.005?'':`<span class="ix-nw">แผน ${bt(p)}</span> <span class="ix-nw">${ovSg(a-p)}</span>`;
 const KM={a:'A',d:'D',o:'O',i:'I',p:'P',x:'X'};
 function items(){
