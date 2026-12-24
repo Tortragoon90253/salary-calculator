@@ -4158,7 +4158,7 @@ function ckStat(k){
     const vEl=ge(_CKV[k]+x.id);
     const raw=nf(vEl?vEl.value:x[_CKF[k]]);
     const amt=(k==='I'&&x.t==='%')?base*raw/100:raw;
-    if(!(amt>0))return;
+    if(!hasMoney(x,amt))return;
     const nEl=ge(_CKN[k]+x.id);
     const nm=String(nEl?nEl.value:(x.n||x.name||'')).trim();
     rows.push({n:nm||'(ไม่มีชื่อ)',amt,dn:!!x.dn});
@@ -4522,6 +4522,9 @@ const fmtSg=v=>(v<0?'':'+')+fmt(v);
      🏦 ยอดยกมา: กรอกเอง หรือยกมาอัตโนมัติ = ยอดยกไปของงวดก่อน
    ════════════════════════════════════════════════════ */
 const actHas=x=>!!(x&&x.dn&&slipHas(x.va));
+/* รายการนี้มีเงินเคลื่อนไหวไหม (v = ยอดแผน): มียอดแผน หรือแผนว่าง/0 แต่จ่ายจริงไปแล้ว
+   เดิมดูยอดแผนอย่างเดียว รายการที่กรอกแต่ยอดจริงจึงถูกหักจากเงินคงเหลือ แต่หายจากกราฟกระแสเงิน ปลายกราฟเลยไม่ตรงกับยอดยกไป */
+const hasMoney=(x,v)=>v>0||(v===0&&actHas(x)&&nf(x.va)>0);
 /* แยกส่วนต่างจ่ายจริงตามหมวด — fix/vari = รายการหักคงที่/ผันแปร · plan = ผ่อน/ประกัน */
 function actVarOf(dArr,pArr){
   const out={d:0,fix:0,vari:0,plan:0,n:0,pl:0,ac:0,rows:[]};
@@ -4538,7 +4541,7 @@ function acctOf(arr){
   const o={u:0,p:0,n:0,dn:0,rows:[]};
   (arr||[]).forEach(x=>{
     if(!x)return;
-    const pl=nf(x.v);if(!(pl>0))return;
+    const pl=nf(x.v);if(!hasMoney(x,pl))return;
     const ac=actHas(x)?nf(x.va):pl;
     o.u+=ac;o.p+=pl;o.n++;if(x.dn)o.dn++;
     o.rows.push({id:x.id,n:String(x.n||'').trim()||'(ไม่ระบุชื่อ)',pl,ac,dn:!!x.dn,dt:x.dt||'',da:x.da||''});
@@ -7011,7 +7014,7 @@ function buildFlowEvents(c){
   /* x = แถวต้นทางที่กรอก "ยอดจ่ายจริง" ได้ (รายการหักที่ไม่ใช่ภาษี · ผ่อน/ประกัน)
      va = ยอดจ่ายจริง (null = ยังไม่กรอก/ยังไม่ติ๊ก → ใช้ยอดแผน) · da = วันที่จ่ายจริง ('' = วันเดิม)
      ยอด v ยังเป็นยอดแผนเสมอ — เส้นฟ้าและกล่องสรุปเงินจึงไม่เปลี่ยน ยอดจริงไปอยู่บนเส้น "ตามจริง" */
-  const push=(dt,dir,kind,n,v,pm,dn,id,x)=>{v=+v||0;if(v<=0)return;
+  const push=(dt,dir,kind,n,v,pm,dn,id,x)=>{v=+v||0;if(!hasMoney(x,v))return;
     const va=actHas(x)?nf(x.va):null,da=va!=null&&isDt(x.da)?x.da:'';
     (isDt(dt)?dated:undated).push({dt:isDt(dt)?dt:'',dir,kind,n,v,pm,dn:!!dn,id:id||'',va,da});};
 
@@ -7109,7 +7112,7 @@ function renderFlowTimeline(c,opts){
   const xa=acctOf(c.xArr);
   const xEv=[];
   (c.xArr||[]).forEach(x=>{
-    const v=nf(x&&x.v);if(!(v>0))return;
+    const v=nf(x&&x.v);if(!hasMoney(x,v))return;
     const va=actHas(x)?nf(x.va):null,da=va!=null&&isDt(x.da)?x.da:'';
     xEv.push({dt:isDt(x.dt)?x.dt:'',dir:'out',kind:'acct',n:`🏦 ${String(x.n||'').trim()||'(ไม่ระบุชื่อ)'}`,v,pm:'bank',dn:!!x.dn,id:x.id||'',va,da});
   });
@@ -8556,7 +8559,7 @@ function computeRec(rec,ym){
 /* เดือนที่มีตัวเลขให้นับ: ใส่เงินเดือนฐานแล้ว หรือยังไม่ใส่ฐานแต่มีรายการ/ยอดสลิปที่กรอกไว้
    เดิมนับเฉพาะเดือนที่มีฐาน เดือนที่ใส่แต่รายการจึงหายไปทั้งเดือนจากสรุปปี และยอดยกมาของเดือนถัดไปกลับไปเริ่มที่ 0
    (นาที OT หรือลงทุนแบบ % อย่างเดียวยังคิดเป็นเงินไม่ได้ จึงยังไม่นับ) */
-const recCounts=rec=>!!rec&&(!!nf(rec.base)||['a','o','d','x'].some(k=>(rec[k]||[]).some(x=>x&&nf(x.v)>0))||(rec.i||[]).some(x=>x&&x.t!=='%'&&nf(x.v)>0)||planTotal(rec.p)>0||slipHas(rec.slip)||slipHas(rec.slipB));
+const recCounts=rec=>!!rec&&(!!nf(rec.base)||['a','o','d','x','p'].some(k=>(rec[k]||[]).some(x=>x&&(k==='p'?hasMoney(x,planAmt(x)):hasMoney(x,nf(x.v)))))||(rec.i||[]).some(x=>x&&x.t!=='%'&&nf(x.v)>0)||planTotal(rec.p)>0||slipHas(rec.slip)||slipHas(rec.slipB));
 function compM(ym){const rec=DB[ym];return recCounts(rec)?computeRec(rec,ym):null;}
 /* เฉพาะเดือนที่ใส่เงินเดือนฐานแล้ว — ใช้กับสิ่งที่ต้องมีเงินเดือนก่อนจึงเทียบกันได้ (คาดการณ์ · ภาษีสะสม · รายชื่อเดือนที่ขาดสลิป) */
 function compB(ym){const rec=DB[ym];return rec&&nf(rec.base)?computeRec(rec,ym):null;}
@@ -9933,7 +9936,7 @@ function mkFlow(c){
 }
 /* ยอดที่ใช้รวม = จ่ายจริงเมื่อติ๊กและกรอกไว้ ไม่งั้นยอดแผน (กติกาเดียวกับ actHas/acctOf) · aSum รวมตามจริง · aPl รวมตามแผน
    plTx = "แผน ฿… ±฿…" ไว้เทียบ ขึ้นเฉพาะเมื่อสองยอดไม่เท่ากัน */
-const rAm=r=>r.va!=null&&(r.k!=='x'||r.amt>0)?r.va:r.amt,aSum=a=>a.reduce((t,r)=>t+rAm(r),0),aPl=a=>a.reduce((t,r)=>t+r.amt,0),rHas=r=>r.amt>0||rAm(r)>0;
+const rAm=r=>r.va!=null?r.va:r.amt,aSum=a=>a.reduce((t,r)=>t+rAm(r),0),aPl=a=>a.reduce((t,r)=>t+r.amt,0),rHas=r=>r.amt>0||rAm(r)>0;
 const plTx=(p,a)=>Math.abs(a-p)<0.005?'':`<span class="ix-nw">แผน ${bt(p)}</span> <span class="ix-nw">${ovSg(a-p)}</span>`;
 const KM={a:'A',d:'D',o:'O',i:'I',p:'P',x:'X'};
 /* รายการของเดือนที่เปิดอยู่ ในรูปเดียวกันทุกกล่อง */
