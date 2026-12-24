@@ -688,31 +688,6 @@ font-size:.82rem;color:#2d3748;cursor:pointer;font-family:inherit;line-height:1.
 .xsum-end{margin-top:6px;padding:6px 9px;border-radius:6px;background:#ebf8ff;color:#2c5282;font-size:.73rem;line-height:1.5}
 .xsum-end .sub{color:#718096;font-size:.68rem}
 .inv-type-note{font-size:.78rem;color:#a0aec0;margin-bottom:8px}
-.tax-wrap{margin:10px 0;background:#fffaf0;border:1.5px solid #f6ad55;border-radius:9px;overflow:hidden}
-.tax-hdr{padding:9px 14px;background:#feebc8;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-.tax-hdr-lbl{font-size:.82rem;font-weight:700;color:#c05621}
-.tax-hdr-ico{font-size:.78rem;color:#c05621}
-.tax-body{padding:14px}
-.tax-note{font-size:.73rem;color:#718096;margin-bottom:10px;background:white;padding:7px 10px;border-radius:6px;border-left:3px solid #f6ad55;line-height:1.6}
-.tax-mode-wrap{margin-bottom:10px}
-.tx-select{font-size:.8rem;padding:6px 9px;border:1px solid #cbd5e0;border-radius:6px;width:100%;background:#f7fafc}
-.tx-deduct-lbl{font-size:.76rem;font-weight:700;color:#4a5568;margin-bottom:6px}
-.tx-deduct-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
-.tx-row{display:flex;align-items:center;gap:7px;background:white;border:1px solid #e2e8f0;border-radius:7px;padding:7px 10px}
-.tx-row-full{grid-column:1/-1}
-@media(max-width:560px){.tx-deduct-grid{grid-template-columns:1fr}}
-.tx-lbl{font-size:.77rem;flex:1}
-.tx-val{font-size:.75rem;font-weight:700;color:#276749}
-.tx-hint{font-size:.7rem;color:#718096}
-.tx-sub{color:#a0aec0;font-size:.7rem}
-.tx-chk{width:15px;height:15px;accent-color:#276749}
-input.tx-num-sm{width:56px;flex:0 0 56px;text-align:center;font-size:.78rem;padding:3px;border:1px solid #cbd5e0;border-radius:4px;background:#f7fafc}
-input.tx-num-md{width:110px;flex:0 0 110px;text-align:right;font-size:.78rem;padding:4px 7px;border:1px solid #cbd5e0;border-radius:4px;background:#f7fafc}
-input.tx-num-lg{width:130px;flex:0 0 130px;text-align:right;font-size:.78rem;padding:4px 7px;border:1px solid #cbd5e0;border-radius:4px;background:#f7fafc}
-.tx-hint{flex:none;white-space:nowrap}
-.tax-btns{display:flex;gap:8px;margin-top:10px}
-.tax-apply{flex:1;padding:9px;background:linear-gradient(135deg,#c05621,#ed8936);color:white;border:none;border-radius:8px;font-size:.84rem;font-weight:700;cursor:pointer}
-.tax-dismiss{padding:9px 14px;background:white;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.8rem;color:#718096;cursor:pointer;font-weight:600}
 .res-period{font-size:.72rem;opacity:.75;font-weight:400}
 .nl-grn{color:#276749}.nl-teal{color:#234e52}.nl-blue{color:#2b6cb0}
 .nfml-exc{color:#c53030}
@@ -1239,7 +1214,7 @@ body.ix-lock{overflow:hidden}
 .ix-back>button{white-space:nowrap}
 #ix-nav nav{position:relative;flex:1 1 0;min-width:0;display:flex;padding:4px;border-radius:30px}
 #ix-tabs>.ix-thumb{border-radius:26px;background:#DDE9FB}
-#ios #ix-nav nav button{flex:1 1 0;min-width:0;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:600;color:#3C3C44}
+#ios #ix-nav nav button{flex:1 1 0;min-width:0;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:600;color:#3C3C44;white-space:nowrap}
 #ios #ix-nav nav button[aria-current=page]{color:#0A55BA;font-weight:700}
 #ios #ix-plus{flex:none;width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center;background:var(--ix-tint);color:#fff;box-shadow:0 6px 18px rgba(11,98,214,.32)}
 #ix-plus span{display:none}
@@ -1329,7 +1304,8 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 #ix-nav{left:0;right:auto;top:0;bottom:0;width:252px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:26px 14px;background:rgba(255,255,255,.7);border-right:1px solid var(--ix-line);pointer-events:auto}
 #ix-nav nav{display:contents}
 #ix-tabs>.ix-thumb{border-radius:16px}
-#ios #ix-nav nav button:last-of-type{order:3;margin-top:auto}
+#ios #ix-nav nav button:nth-last-of-type(-n+2){order:3}
+#ios #ix-nav nav button:nth-last-of-type(2){margin-top:auto}
 #ios #ix-nav nav button{flex:none;height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 16px;border-radius:16px;font-size:16px;line-height:22px}
 #ios #ix-plus{width:auto;height:50px;border-radius:25px;gap:8px;font-weight:700;order:2;margin-top:10px}
 #ix-plus span{display:block}
@@ -1527,8 +1503,8 @@ body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:flex}
 }
 @media screen and (max-width:899px){.rp-col>.ix-card+.ix-card{margin-top:10px}.rp-g>:last-child:nth-child(odd){grid-column:1/-1}}
 @media screen and (orientation:landscape) and (max-height:500px){.rp-nav{position:static}}
-@media screen and (max-width:374px){#ix-sheets .ix-top h1{font-size:15px;letter-spacing:-.2px}.ix-bar{gap:2px}#ios .ix-bar .ix-circ.plain{width:40px}.ix-big{font-size:32px;line-height:40px}}
-@media screen and (max-width:340px){#ios #ix-nav nav button{font-size:10px}#ios .ix-bar .ix-pill{padding:0 10px 0 12px;font-size:14px}.ix-card.pad{padding:16px 16px 14px}.ix-card.rows{padding:0 16px}}
+@media screen and (max-width:374px){#ix-nav{gap:6px;padding-left:10px;padding-right:10px}#ios #ix-nav nav button{flex:1 1 auto}#ios #ix-plus{width:56px;height:56px}#ix-sheets .ix-top h1{font-size:15px;letter-spacing:-.2px}.ix-bar{gap:2px}#ios .ix-bar .ix-circ.plain{width:40px}.ix-big{font-size:32px;line-height:40px}}
+@media screen and (max-width:340px){#ix-nav nav{padding:4px 2px}#ios #ix-nav nav button{font-size:10px}#ios .ix-bar .ix-pill{padding:0 10px 0 12px;font-size:14px}.ix-card.pad{padding:16px 16px 14px}.ix-card.rows{padding:0 16px}}
 @media screen{
 body.ix-modal,body.ix-float{overflow:hidden}
 .modal-overlay{background:rgba(0,0,0,.36)!important;align-items:flex-end!important;padding:0 10px calc(14px + env(safe-area-inset-bottom))!important}
@@ -1658,7 +1634,7 @@ body{overflow:visible!important}
     </div>
     <div id="ix-body"><div class="ix-wait" role="status"><header class="ix-head"><i class="p"></i><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">กำลังเปิดแอป</p></header><div class="g" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
   </div>
-  <div id="ix-nav"><nav id="ix-tabs" class="ix-glass" aria-label="เมนูหลัก"><button data-a="tab" data-v="main" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="2.5"></rect><rect x="13" y="3" width="8" height="6" rx="2.5"></rect><rect x="3" y="16" width="8" height="5" rx="2"></rect><rect x="13" y="12" width="8" height="9" rx="2.5"></rect></svg><span>ภาพรวม</span></button><button data-a="tab" data-v="items"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"></path><circle cx="4.5" cy="6" r="1.4"></circle><circle cx="4.5" cy="12" r="1.4"></circle><circle cx="4.5" cy="18" r="1.4"></circle></svg><span>รายการ</span></button><button data-a="tab" data-v="ot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg><span>OT</span></button><button data-a="tab" data-v="more"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg><span>เพิ่มเติม</span></button><button data-a="tab" data-v="year"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>สรุปปี</span></button></nav><button id="ix-plus" data-a="add" aria-label="เพิ่มรายการใหม่"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่มรายการ</span></button></div>
+  <div id="ix-nav"><nav id="ix-tabs" class="ix-glass" aria-label="เมนูหลัก"><button data-a="tab" data-v="main" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="2.5"></rect><rect x="13" y="3" width="8" height="6" rx="2.5"></rect><rect x="3" y="16" width="8" height="5" rx="2"></rect><rect x="13" y="12" width="8" height="9" rx="2.5"></rect></svg><span>ภาพรวม</span></button><button data-a="tab" data-v="items"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"></path><circle cx="4.5" cy="6" r="1.4"></circle><circle cx="4.5" cy="12" r="1.4"></circle><circle cx="4.5" cy="18" r="1.4"></circle></svg><span>รายการ</span></button><button data-a="tab" data-v="ot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg><span>OT</span></button><button data-a="tab" data-v="more"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg><span>เพิ่มเติม</span></button><button data-a="tab" data-v="ded"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"></path><circle cx="7.5" cy="7.5" r="2.3"></circle><circle cx="16.500" cy="16.500" r="2.3"></circle></svg><span>ลดหย่อน</span></button><button data-a="tab" data-v="year"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>สรุปปี</span></button></nav><button id="ix-plus" data-a="add" aria-label="เพิ่มรายการใหม่"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่มรายการ</span></button></div>
 </div>
 <div id="ix-sheets"></div>
 <div id="ix-tipbox" class="ix-dt" aria-hidden="true"></div>
@@ -1797,69 +1773,6 @@ body{overflow:visible!important}
         <input type="date" class="dtin" id="fPvdDt" title="วันที่ตัดเงิน — ค่าเริ่มต้นคือวันเงินเดือนออก">
         <input id="fPvd" type="number" placeholder="อัตโนมัติ" min="0" class="input-auto" oninput="updInv()">
         <span class="atg">อัตโนมัติ</span>
-      </div>
-      <div class="tax-wrap">
-        <div class="tax-hdr" onclick="togTax()">
-          <span class="tax-hdr-lbl">🧮 คำนวณภาษีหัก ณ ที่จ่าย</span>
-          <span id="txIco" class="tax-hdr-ico">▼ แสดง</span>
-        </div>
-        <div id="txPanel" class="tax-body" style="display:none">
-          <input type="hidden" id="txReg" value="">
-          <div class="tax-note">คำนวณตาม <strong>อัตราภาษีเงินได้บุคคลธรรมดา</strong><br>
-            💰 รายการใน “<strong>รายได้อื่นๆ</strong>” <strong>ไม่ถูกนำมาคิดภาษี</strong> ในทุกโหมด</div>
-          <div class="tax-mode-wrap">
-            <label>ฐานรายได้ที่ใช้ฉายภาพต่อปี</label>
-            <select id="txMode" onchange="onTxMode()" class="tx-select">
-              <option value="running">★ ตามที่บริษัทหักจริง (แยกรายได้ประจำกับ OT)</option>
-              <option value="total">รายได้รวม (เงินเดือน + OT + เบี้ย) × 12 เดือน</option>
-              <option value="sal">เงินเดือนฐาน × 12 เดือน เท่านั้น</option>
-            </select>
-          </div>
-          <div id="txNonTaxRow" class="tax-mode-wrap">
-            <div class="tx-row">
-              <span class="tx-lbl">รายได้ไม่คิดภาษี/เดือน <span class="tx-sub">(เพิ่มเติมจากตาราง “💰 รายได้อื่นๆ” ซึ่งถูกหักออกให้แล้ว)</span></span>
-              <input type="number" id="txNonTax" value="0" min="0" oninput="calcTax()" class="tx-num-md" placeholder="0.00">
-            </div>
-          </div>
-          <div class="tx-deduct-lbl">ค่าลดหย่อนส่วนตัว</div>
-          <div class="tx-deduct-grid">
-            <div class="tx-row">
-              <input type="checkbox" id="tx1" checked onchange="calcTax()" class="tx-chk">
-              <span class="tx-lbl">ค่าลดหย่อนส่วนตัว</span>
-              <span class="tx-val">60,000 ฿</span>
-            </div>
-            <div class="tx-row">
-              <input type="checkbox" id="tx2" onchange="calcTax()" class="tx-chk">
-              <span class="tx-lbl">คู่สมรส (ไม่มีรายได้)</span>
-              <span class="tx-val">60,000 ฿</span>
-            </div>
-            <div class="tx-row">
-              <span class="tx-lbl">บุตร (คน)</span>
-              <input type="number" id="tx3" value="0" min="0" max="10" onchange="calcTax()" class="tx-num-sm">
-              <span class="tx-hint">×30,000</span>
-            </div>
-            <div class="tx-row tx-row-full">
-              <span class="tx-lbl">↳ ในนั้นเป็น<strong>บุตรคนที่ 2 ขึ้นไป ที่เกิดตั้งแต่ปี 2561</strong> <span class="tx-sub">(กลุ่มนี้ลดหย่อนได้ 60,000 — บุตรคนแรกไม่เข้าเกณฑ์)</span></span>
-              <input type="number" id="tx3b" value="0" min="0" max="9" onchange="calcTax()" class="tx-num-sm"
-                     title="บุตรคนที่ 2 เป็นต้นไปที่เกิดตั้งแต่ปี 2561 ลดหย่อนได้ 60,000 แทน 30,000">
-              <span class="tx-hint">+30,000/คน</span>
-            </div>
-            <div class="tx-row">
-              <span class="tx-lbl">เลี้ยงดูบิดา/มารดา (คน)</span>
-              <input type="number" id="tx4" value="0" min="0" max="4" onchange="calcTax()" class="tx-num-sm">
-              <span class="tx-hint">×30,000</span>
-            </div>
-            <div class="tx-row tx-row-full">
-              <span class="tx-lbl">ประกัน / กองทุน / ลดหย่อนอื่นๆ (บาท/ปี)</span>
-              <input type="number" id="tx5" value="0" min="0" oninput="calcTax()" class="tx-num-lg" placeholder="0.00">
-            </div>
-          </div>
-          <div id="txRes"></div>
-          <div class="tax-btns">
-            <button onclick="applyTax()" class="tax-apply">✓ ใช้ค่านี้ในรายการหัก</button>
-            <button onclick="clrTax()" class="tax-dismiss">ล้าง</button>
-          </div>
-        </div>
       </div>
       <hr class="sep">
       <div class="ckbar" id="ckbar_D"></div>
@@ -2416,7 +2329,6 @@ let CT=new Date().getMonth();
 const DB={};
 let A=[],D=[],I=[],O=[],P=[];
 let XA=[];
-let lastTax=undefined;
 let CH={c1:null,c2:null,c3:null,c4:null,c5:null,c6:null};
 let incChartType='bar';
 let incSeriesOn=new Set(['inc','th','fin','ded']);
@@ -3600,11 +3512,12 @@ el.className='savbtn'+(state==='dirty'||state==='saving'||state==='blocked'?' '+
 el.textContent=txt||{dirty:'✏️ รอบันทึก…',saving:'💾 กำลังบันทึก…',saved:'✅ บันทึกแล้ว',idle:'✅ บันทึกอัตโนมัติ',blocked:'⚠️ ยังไม่ได้บันทึก'}[state]||'';
 }
 function ckStat(k){
-const arr=_CKL[k]()||[],base=k==='I'?calcBase():0;
+const arr=_CKL[k]()||[],base=k==='I'?calcBase():0,au={};
+if(k==='D')liveDRows().forEach(x=>{if(x.au)au[x.id]=x.v;});
 const rows=[];let done=0,tot=0,dtot=0;
 arr.forEach(x=>{
 const vEl=ge(_CKV[k]+x.id);
-const raw=nf(vEl?vEl.value:x[_CKF[k]]);
+const raw=nf(au[x.id]??(vEl?vEl.value:x[_CKF[k]]));
 const amt=(k==='I'&&x.t==='%')?base*raw/100:raw;
 if(!hasMoney(x,amt))return;
 const nEl=ge(_CKN[k]+x.id);
@@ -3774,12 +3687,7 @@ if(dow===0)m20+=ac;else m15+=ac;m30+=o3;
 return{h15:m15/60,h20:m20/60,h30:m30/60};
 }
 function getOth(){return O.reduce((s,o)=>s+nf(ge(`ov_${o.id}`)?.value??o.v),0);}
-const liveDRows=()=>D.map(d=>({
-id:d.id,
-n:gv(`dn_${d.id}`)||d.n,
-v:ge(`dv_${d.id}`)?gv(`dv_${d.id}`):d.v,
-ct:gv(`dc_${d.id}`)||d.ct
-}));
+const liveDRows=()=>dOf(taxLiveRec(),gv('fPrd'));
 function liveTakeHome(){
 const base=num('fBase');if(!base)return 0;
 const{h15,h20,h30}=getOTs();
@@ -3804,7 +3712,7 @@ const slipWord=diff=>{const k=slipKind(diff),t=SLIP_TXT[k];return k==='even'?`${
 function liveBonus(){
 const a=A.find(x=>x.id===BONUS_ID),d=D.find(x=>x.id===BONUS_TAX_ID);
 const bonus=a?nf(ge(`av_${BONUS_ID}`)?.value??a.v):0;
-const btax=d?nf(ge(`dv_${BONUS_TAX_ID}`)?gv(`dv_${BONUS_TAX_ID}`):d.v):0;
+const btax=d?getBonusTaxFromD(liveDRows()):0;
 return{bonus,btax,row:!!a};
 }
 function slipResHtml(calc,calcLbl,calcSub,slipRaw,note){
@@ -3836,14 +3744,14 @@ const base=num('fBase');if(!base)return null;
 const{h15,h20,h30}=getOTs();
 return slipPartsFromCtx({ym:gv('fPrd'),baseDt:gv('fBaseDt'),ssoDt:gv('fSsoDt'),pvdDt:gv('fPvdDt'),
 base,totOT:otPay(base,h15,h20,h30).tot,h15,h20,h30,
-aArr:colA(),oArr:colO(),dArr:colD(),pArr:[],iArr:[],invBase:0,sso:getSso(),pvd:getPvd()});
+aArr:colA(),oArr:colO(),dArr:liveDRows(),pArr:[],iArr:[],invBase:0,sso:getSso(),pvd:getPvd()});
 }
 function slipPartsRec(rec,ym){
 if(!rec)return null;
 const t=computeRec(rec,ym);
 return slipPartsFromCtx({ym,baseDt:rec.baseDt,ssoDt:rec.ssoDt,pvdDt:rec.pvdDt,
 base:t.base,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
-aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],pArr:[],iArr:[],invBase:0,sso:t.sso,pvd:t.pvd});
+aArr:rec.a||[],oArr:rec.o||[],dArr:t.d,pArr:[],iArr:[],invBase:0,sso:t.sso,pvd:t.pvd});
 }
 const bonusNetOf=(aArr,dArr)=>nf(((aArr||[]).find(x=>x&&x.id===BONUS_ID)||{}).v)-nf(((dArr||[]).find(x=>x&&x.id===BONUS_TAX_ID)||{}).v);
 function slipDiffs(slip,slipB,salC,bonC){
@@ -4005,7 +3913,7 @@ const tax=sp.salDed.filter(e=>e.kind==='tax').reduce((t,e)=>t+e.v,0);
 const ot=sp.salIn.some(e=>e.kind==='ot');
 const tips=[];
 if(!tax)tips.push('<strong>ยังไม่มียอดภาษี</strong> ในวันเงินเดือนออก — ถ้าสลิปหักภาษีไว้ ให้ใส่ยอดภาษีตามสลิปในแถว “ภาษีหัก ณ ที่จ่าย”');
-else tips.push('<strong>ภาษี</strong> ใช้ยอดที่กรอก/กด “ใช้ค่านี้” จากกล่องคำนวณภาษี ซึ่งเป็นค่าประมาณการ — ถ้าสลิปหักไม่เท่านี้ ให้แก้เป็นยอดตามสลิป');
+else tips.push('<strong>ภาษี</strong> แอปคิดให้ตามสูตรของบริษัทเมื่อเว้นว่าง — ถ้าสลิปหักไม่เท่านี้ ให้ใส่ยอดตามสลิป');
 if(ssoAutoOn||pvdAutoOn)tips.push(`<strong>${[ssoAutoOn?'ประกันสังคม':'',pvdAutoOn?'กองทุนฯ':''].filter(Boolean).join(' / ')}</strong> ที่ขึ้นป้าย “อัตโนมัติ” แอปคิดให้เอง — ถ้าสลิปไม่เท่านี้ กรอกยอดจริงลงช่องนั้นในกล่องรายการหัก`);
 if(ot)tips.push(`<strong>ค่า OT</strong> แอปคิดค่าแรงชั่วโมงละ ฐาน ÷ 23 ÷ 8 = ${fmt(hr)} และนับ OT ที่กรอกในเดือนนี้ — บริษัทอาจหารด้วยตัวอื่น (เช่น ÷30) หรือตัดรอบ OT คนละช่วง`);
 tips.push('<strong>วันที่ของรายการ</strong> — สลิปนี้นับเฉพาะรายการที่ลงวันที่ตรงกับวันเงินเดือนออก รายการที่จ่ายมาในสลิปแต่ลงวันที่อื่นไว้จะไปอยู่ในกล่อง “เข้า/หักวันอื่น”');
@@ -4064,9 +3972,8 @@ updCkBars();
 function getPaySummary(){
 const sso=getSso(),pvd=getPvd();
 let bank=sso+pvd,cash=0,credit=0;
-D.forEach(d=>{
-const v=nf(ge(`dv_${d.id}`)?.value??d.v);
-const pm=ge(`dp_${d.id}`)?.value||d.pm||'bank';
+liveDRows().forEach(d=>{
+const v=nf(d.v),pm=d.pm||'bank';
 if(pm==='cash')cash+=v;else if(pm==='credit')credit+=v;else bank+=v;
 });
 P.forEach(x=>{
@@ -4102,10 +4009,11 @@ if(!mthEl)return;
 const raw=String(mthEl.value??'').trim();
 const mth=parseFloat(raw)||0;
 const keep=raw===''&&hidEl&&nf(hidEl.value)>0;
-const amt=keep?nf(hidEl.value):base*mth;
+const amt=keep?nf(hidEl.value):base*mth,was=nf(hidEl?.value);
 if(dispEl)dispEl.textContent=amt?`= ${fmt(amt)}`:'';
 if(hidEl&&!keep)hidEl.value=amt?amt.toFixed(2):'';
-if(!_loadingM)applyBonusTax(true);
+const bt=!_loadingM&&Math.abs(was-amt)>=0.005&&D.find(x=>x.id===BONUS_TAX_ID&&x.ok);
+if(bt){bt.v='';bt.ok=false;setRowVal(`dv_${BONUS_TAX_ID}`,'');}
 updInv();
 }
 function onBaseChg(){
@@ -4144,7 +4052,7 @@ DB[ym]=rec;
 }
 }catch(e){}
 adoptWkbDef();
-taxSetLoadLocal();taxFormApply(CY);
+taxSetLoadLocal();
 buildYearSel();
 buildTabs();updateDots();switchTab(CT,true);
 try{await restore();adoptWkbDef();}finally{fbReady=true;}
@@ -4177,7 +4085,6 @@ updAge();
 function onYrChange(){
 if(CT!==12)saveM('auto');
 CY=parseInt(gv('ySel'));buildTabs();updAge();
-taxFormApply(CY);
 if(CT===12)renderSum();else switchTab(CT,true);
 }
 function ymk(mi){return `${CY}-${p2(mi+1)}`;}
@@ -4874,7 +4781,7 @@ const s=_edit;_edit=null;clearTimeout(_editT);
 if(!s||document.querySelector('.modal-overlay.open'))return;
 if(ymk(CT)!==s.ym)return;
 const after=rowRead(s.k,s.id);if(!after)return;
-const diff=EDIT_F[s.k].filter(([f])=>s.before[f]!==after[f]);
+const diff=EDIT_F[s.k].filter(([f])=>s.before[f]!==after[f]&&!(s.k==='d'&&f==='v'&&after.ct==='tax'));
 if(!diff.length)return;
 const m=LIST_META[s.k];
 const oldName=String(s.before[m.nf]||'').trim();
@@ -5027,6 +4934,7 @@ const it={...item,ok:false,dn:false,va:'',da:''};
 if(m.key==='d'){it.ct=dedCt(item);it.pm=PM_META[item.pm]?item.pm:'bank';}
 it.dt=item.dt?shiftDt(item.dt,n):(m.pay?payDate(dstYm):'');
 const i=out.findIndex(x=>x&&x.id===it.id);
+if(m.key==='d'&&isTaxRow(it)&&!(!taxBlank(it)&&nf(it.v)===0))it.v=i>=0?out[i].v||'':'';
 if(i>=0)out[i]={...out[i],...it};else out.push(it);
 return dedupeIds(out);
 }
@@ -5239,7 +5147,7 @@ slip:(dst&&slipHas(dst.slip))?dst.slip:'',
 slipB:(dst&&slipHas(dst.slipB))?dst.slipB:'',
 ob:(dst&&slipHas(dst.ob))?dst.ob:'',
 a:anc((src.a||defA()).filter(x=>x.id!==BONUS_ID),true),
-d:anc((src.d||defD()).filter(x=>x.id!==BONUS_TAX_ID),true),
+d:anc((src.d||defD()).filter(x=>x.id!==BONUS_TAX_ID),true).map(x=>isTaxRow(x)?{...x,v:''}:x),
 i:anc(src.i||defI(),false),
 o:anc(src.o||defO(),false),
 ...((src.x||[]).length?{x:anc(src.x,false)}:{}),
@@ -5248,7 +5156,7 @@ days:{}
 };
 if(BONUS_MONTHS.includes(mi)){
 rec.a.unshift({id:BONUS_ID,n:'โบนัส',v:srcV(src.a,BONUS_ID),bm:srcBm(src.a),ok:false,dn:false,dt:payDate(dstYm)});
-rec.d.push({id:BONUS_TAX_ID,n:'ภาษีหัก ณ ที่จ่าย (โบนัส)',v:srcV(src.d,BONUS_TAX_ID),pm:'bank',ct:'tax',ok:false,dn:false,dt:payDate(dstYm)});
+rec.d.push({id:BONUS_TAX_ID,n:'ภาษีหัก ณ ที่จ่าย (โบนัส)',v:'',pm:'bank',ct:'tax',ok:false,dn:false,dt:payDate(dstYm)});
 }
 return rec;
 }
@@ -5301,7 +5209,7 @@ function renderCopyPreview(){
 const el=ge('cpyPreview'),sel=ge('cpySrcYr'),go=ge('cpyGo');
 const note=ge('cpyNote1');
 if(note)note.innerHTML=cpyKeepAmt()
-?'• ลอก<strong>โครงสร้าง + จำนวนเงิน</strong> — ตัวเลขของปีต้นทางจะถูกเติมลงให้เลย แก้ทีหลังได้'
+?'• ลอก<strong>โครงสร้าง + จำนวนเงิน</strong> — ตัวเลขของปีต้นทางจะถูกเติมลงให้เลย แก้ทีหลังได้ ส่วนภาษีแอปคิดใหม่ให้'
 :'• ลอกเฉพาะ<strong>โครงสร้าง</strong> — จำนวนเงิน, ประกันสังคม, กองทุนฯ <strong>ปล่อยว่าง</strong>ให้กรอกเอง';
 if(!sel.options.length){
 el.innerHTML='<div style="color:#c53030;font-weight:700">ยังไม่มีข้อมูลปีอื่นให้ลอก</div>';
@@ -5430,7 +5338,7 @@ const oArr=colO();
 const totO=oArr.reduce((s,x)=>s+nf(x.v),0);
 const totInc=base+totA+totOT+totO;
 const sso=getSso(),pvd=getPvd();
-const dArr=colD();
+const dArr=liveDRows();
 const taxAmt=getTaxFromD(dArr);
 const invBase=Math.max(0,totInc-sso-pvd-taxAmt);
 const iArr=colI();
@@ -6570,8 +6478,8 @@ fbDeleteMonth(ym)
 }
 const SKT='sol_v5_taxset';
 const SKTP='sol_v5_taxpend';
-const TAX_DEF={self:true,spouse:false,kids:'0',kids60:'0',parents:'0',fund:'0',mode:'running',nonTax:'0',reg:''};
-const taxNorm=o=>({...TAX_DEF,...o,...(o&&o.reg!==undefined?{}:{mode:TAX_DEF.mode})});
+const TAX_DEF={self:true,spouse:false,kids:'0',kids60:'0',parents:'0',fund:'0',nonTax:'0',reg:''};
+const taxNorm=o=>{const r={};Object.keys(TAX_DEF).forEach(k=>{r[k]=o&&o[k]!==undefined?o[k]:TAX_DEF[k];});return r;};
 let TAXSET={};
 function taxSetLoadLocal(){
 try{const o=JSON.parse(localStorage.getItem(SKT)||'{}');TAXSET=(o&&typeof o==='object')?o:{};}
@@ -6584,25 +6492,6 @@ const prev=ys.filter(n=>n<=y),next=ys.filter(n=>n>y);
 const k=prev.length?prev[prev.length-1]:(next.length?next[0]:null);
 return taxNorm(k!=null?TAXSET[k]:{});
 }
-function taxFormRead(){
-return{self:!!ge('tx1')?.checked,spouse:!!ge('tx2')?.checked,
-kids:gv('tx3')||'0',kids60:gv('tx3b')||'0',parents:gv('tx4')||'0',fund:gv('tx5')||'0',
-mode:gv('txMode')||'running',nonTax:gv('txNonTax')||'0',reg:gv('txReg')};
-}
-function taxFormApply(y){
-const o=taxSetFor(y);
-if(stableStr(o)===stableStr(taxFormRead()))return false;
-const c1=ge('tx1'),c2=ge('tx2');if(c1)c1.checked=!!o.self;if(c2)c2.checked=!!o.spouse;
-sv('tx3',o.kids);sv('tx3b',o.kids60);sv('tx4',o.parents);sv('tx5',o.fund);sv('txNonTax',o.nonTax);sv('txReg',o.reg);
-const mo=ge('txMode');if(mo&&[...mo.options].some(x=>x.value===o.mode))mo.value=o.mode;
-const nr=ge('txNonTaxRow');if(nr)nr.style.display=gv('txMode')==='running'?'block':'none';
-return true;
-}
-function taxFormRefresh(y){
-if(!taxFormApply(y))return;
-if(ge('txPanel')?.style.display!=='none'&&CT!==12)calcTax();
-if(CT===12)renderSum();
-}
 function taxPendAll(){try{return JSON.parse(localStorage.getItem(SKTP)||'{}')||{};}catch(e){return {};}}
 function taxPendGet(){return Object.assign({},taxPendAll()[fbKey()]);}
 function taxPendSet(y,on){
@@ -6612,8 +6501,8 @@ if(Object.keys(p).length)all[fbKey()]=p;else delete all[fbKey()];
 lsSet(SKTP,JSON.stringify(all));
 }
 let _txSeq=0;const _txSt={},_txSeqBy={},_txFly={};
-function taxSetSave(){
-const y=String(CY),o=taxFormRead();
+function taxSetPut(ch){
+const y=String(CY),o={...taxSetFor(CY),...ch};
 if(TAXSET[y]&&stableStr(o)===stableStr(taxNorm(TAXSET[y])))return;
 TAXSET[y]=o;
 lsSet(SKT,JSON.stringify(TAXSET));
@@ -6640,7 +6529,7 @@ else tx.update(ref,{[`taxset.${y}`]:out});
 _fbVer++;
 if(_txSeqBy[y]===seq){
 _txBase[y]=stableStr(out);
-if(_txBase[y]!==stableStr(TAXSET[y])){TAXSET[y]=out;lsSet(SKT,JSON.stringify(TAXSET));taxFormRefresh(CY);}
+if(_txBase[y]!==stableStr(TAXSET[y])){TAXSET[y]=out;lsSet(SKT,JSON.stringify(TAXSET));cfgRefresh();}
 taxPendSet(y,false);fbSkipCheck();
 }
 }catch(e){console.warn('tax settings sync failed',y,e);setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon();}
@@ -6665,55 +6554,71 @@ _txBase[y]=stableStr(r);
 if(stableStr(r)!==stableStr(TAXSET[y]||null)){TAXSET[y]=r;changed=true;}
 });
 if(first)Object.keys(TAXSET).forEach(y=>{if(!(y in rem)&&TAXSET[y])taxPendSet(y,true);});
-if(changed)lsSet(SKT,JSON.stringify(TAXSET));
+if(changed){lsSet(SKT,JSON.stringify(TAXSET));cfgRefresh();}
 if(first)taxPendFlush();
-taxFormRefresh(CY);
 }
-function personalDeduct(){
-const p1=ge('tx1')?.checked?60000:0;
-const p2v=ge('tx2')?.checked?60000:0;
-const nKid=Math.max(0,parseInt(gv('tx3'),10)||0);
-const nKid60=Math.min(Math.max(0,parseInt(gv('tx3b'),10)||0),Math.max(0,nKid-1));
-const p3=nKid*30000+nKid60*30000;
-const p4=Math.max(0,parseInt(gv('tx4'),10)||0)*30000;
-const p5=nf(gv('tx5'));
-return p1+p2v+p3+p4+p5;
+function personalDeduct(y){
+const o=taxSetFor(y||CY),n=v=>Math.max(0,parseInt(v,10)||0),kid=n(o.kids),kid2=Math.min(n(o.kids60),Math.max(0,kid-1));
+return(o.self?60000:0)+(o.spouse?60000:0)+(kid+kid2+n(o.parents))*30000+nf(o.fund);
 }
 function progTax(inc){if(inc<=0)return 0;let t=0;for(const b of BRAK){if(inc>b.a)t+=(Math.min(inc,b.b)-b.a)*b.r;}return sat(t);}
 const TAX_IRR=/ขยัน|อาหาร|น.{0,3}มัน|ล่วงเวลา|โอที|^OT\b|ค่ากะ|เดินทาง|พาหนะ|ย้อนหลัง|อื่น|รางวัล|คอมมิช/i;
 const TAX_ABS=/ขาดงาน|หักลา|ลาไม่|ไม่(?:ได้)?รับค่าจ้าง|มาสาย/;
-function taxRegMap(){try{const o=JSON.parse(gv('txReg')||'{}');return isPlainObj(o)?o:{};}catch(e){return {};}}
+function taxRegMap(o){try{const m=JSON.parse(o.reg||'{}');return isPlainObj(m)?m:{};}catch(e){return {};}}
 const taxIsReg=(n,map)=>{const k=String(n||'').trim();return Object.prototype.hasOwnProperty.call(map,k)?!!map[k]:!TAX_IRR.test(k);};
+const taxBlank=x=>String(x.v??'').trim()==='';
 function taxParts(rec,ym){
-const t=computeRec(rec,ym),map=taxRegMap(),got=(id,f)=>(rec.d||[]).some(x=>isTaxRow(x)&&(x.id===BONUS_TAX_ID)===id&&String(x.v??'').trim()!=='')?f(rec.d):null;
-let reg=t.base-(gv('txMode')==='running'?nf(gv('txNonTax')):0),irr=t.totOT,abs=0;
-(rec.a||[]).forEach(x=>{if(!x||x.id===BONUS_ID)return;if(taxIsReg(x.n,map))reg+=nf(x.v);else irr+=nf(x.v);});
+const o=taxSetFor(ym.slice(0,4)),map=taxRegMap(o),base=nf(rec.base),{m15,m20,m30}=otMinutes(rec,ym),ot=otPay(base,m15/60,m20/60,m30/60).tot;
+const got=(bon,f)=>(rec.d||[]).some(x=>isTaxRow(x)&&(x.id===BONUS_TAX_ID)===bon&&!taxBlank(x))?f(rec.d):null;
+let reg=base-nf(o.nonTax),irr=ot,abs=0,bon=0;
+(rec.a||[]).forEach(x=>{if(!x)return;if(x.id===BONUS_ID)bon=nf(x.v);else if(taxIsReg(x.n,map))reg+=nf(x.v);else irr+=nf(x.v);});
 (rec.d||[]).forEach(x=>{if(x&&!isTaxRow(x)&&TAX_ABS.test(x.n||''))abs+=actHas(x)?nf(x.va):nf(x.v);});
-return{reg,irr:irr-abs,abs,ot:t.totOT,sso:t.sso,pvd:t.pvd,non:t.totO,bon:t.bonusAmt,tax:got(false,getRegularTaxFromD),btax:got(true,getBonusTaxFromD)};
+return{reg,irr:irr-abs,abs,ot,bon,sso:rec.sso?nf(rec.sso):ssoAuto(base,ym),pvd:rec.pvd?nf(rec.pvd):pvdAuto(base),tax:got(false,getRegularTaxFromD),btax:got(true,getBonusTaxFromD)};
 }
 const taxNet=(p,inc,per)=>Math.max(0,inc-Math.min(inc*.5,100000)-p.so-p.pv-per);
 function taxStep(p,per){
 const proj=p.yi+p.reg*p.rem,n0=taxNet(p,proj,per),t0=progTax(n0),a=sat((t0-p.yt)/p.rem),b=sat(progTax(taxNet(p,proj+p.irr,per))-t0);
 return{proj,ex:Math.min(proj*.5,100000),n0,t0,a,b,v:Math.max(0,sat(a+b))};
 }
-function coTax(ym,rec,one){
-const[y0,m0]=ym.split('-').map(Number),y=m0===12?y0+1:y0,k0=m0===12?1:m0+1,per=personalDeduct(),P=[];
-for(let k=1;k<=k0;k++){
-const m=k===1?`${y-1}-12`:`${y}-${p2(k-1)}`,r=m===ym?rec:DB[m],has=!!r&&nf(r.base)>0;
-P.push({ym:m,k,rem:13-k,has,...(has?taxParts(r,m):{})});
+const taxYr=ym=>+ym.slice(0,4)+(ym.slice(5)==='12'?1:0);
+let _txFc=null;
+function taxYear(y,ym,rec){
+const c=_txFc?null:_ledC,key='txy'+y;
+if(c){if(!rec){if(key in c)return c[key];}else{c.txl=c.txl||new Map();if(c.txl.has(rec))return c.txl.get(rec);}}
+const P=[];
+for(let k=1;k<=12;k++){
+const m=k===1?`${y-1}-12`:`${y}-${p2(k-1)}`,me=!!rec&&m===ym,r=me?rec:(_txFc&&_txFc[m])||DB[m],has=!!r&&nf(r.base)>0,ck='txp'+m;
+let q=null;
+if(has){q=c&&!me&&c[ck]||taxParts(r,m);if(c&&!me)c[ck]=q;}
+P.push({ym:m,k,rem:13-k,has,per:personalDeduct(m.slice(0,4)),...q});
 }
-const cur=P[k0-1];if(!cur.has)return null;
-const kn=P.filter(p=>p.has),avg=sat(kn.reduce((s,p)=>s+p.irr,0)/kn.length);
-P.forEach(p=>{if(!p.has)Object.assign(p,{reg:cur.reg,irr:avg,abs:0,sso:cur.sso,pvd:cur.pvd,bon:0,tax:null,btax:null});});
-let fit=one?null:taxFit(P,per);
-if(!one&&!fit&&!P.some(p=>p.tax>0)){const b=`${y-1}-11`,q=DB[b]&&coTax(b,DB[b],1);fit=q?taxFit(q.P,per):null;}
-taxWalk(P,per);
-return{P,cur,y,per,fit};
+let pv=P.find(p=>p.has),n=0,sum=0;const R=pv?P:null;
+if(R){
+P.forEach(p=>{
+if(p.has){pv=p;n++;sum+=p.irr;}
+else Object.assign(p,{reg:pv.reg,irr:n?sat(sum/n):pv.irr,abs:0,ot:0,bon:0,sso:pv.sso,pvd:pv.pvd,tax:null,btax:null});
+});
+taxWalk(P);
 }
-function taxWalk(P,per){
+if(c){if(rec)c.txl.set(rec,R);else c[key]=R;}
+return R;
+}
+function coTax(ym,rec){
+const y=taxYr(ym),P=taxYear(y,ym,rec&&rec!==DB[ym]?rec:null),k=ym.slice(5)==='12'?1:+ym.slice(5)+1,cur=P&&P[k-1];
+return cur&&cur.has?{P:P.slice(0,k),cur,y,per:cur.per}:null;
+}
+function dOf(rec,ym){
+const d=rec.d||[];if(!nf(rec.base)||!ym)return d;
+const sal=d.filter(x=>isTaxRow(x)&&x.id!==BONUS_TAX_ID),rs=sal.length&&sal.every(taxBlank)?sal.find(x=>/หัก ณ ที่จ่าย/.test(x.n||''))||sal[0]:null;
+const rb=(rec.a||[]).some(x=>x&&x.id===BONUS_ID&&nf(x.v)>0)?d.find(x=>x&&x.id===BONUS_TAX_ID&&taxBlank(x)):null;
+if(!rs&&!rb)return d;
+const T=coTax(ym,rec);if(!T)return d;
+return d.map(x=>x===rs?{...x,v:T.cur.s.v.toFixed(2),au:1}:x===rb?{...x,v:T.cur.bv.toFixed(2),au:1}:x);
+}
+function taxWalk(P,ov){
 let yi=0,yt=0,ys=0,yp=0;
 P.forEach(p=>{
-Object.assign(p,{yi,yt,so:ys+p.sso*p.rem,pv:yp+p.pvd*p.rem});
+const per=ov??p.per;Object.assign(p,{yi,yt,so:ys+p.sso*p.rem,pv:yp+p.pvd*p.rem});
 p.s=taxStep(p,per);
 yi+=p.reg+p.irr;yt+=p.tax??p.s.v;ys+=p.sso;yp+=p.pvd;
 if(p.bon>0){
@@ -6722,7 +6627,10 @@ yi+=p.bon;yt+=p.btax??p.bv;
 }
 });
 }
-function taxFit(P,per){
+function taxFit(y,ym,rec){
+const A=taxYear(y,ym,rec);
+if(!A||A.filter(p=>p.tax>0).length<2)return y>taxYr(ledFirst())?taxFit(y-1):null;
+const P=A.slice(0,A.map(p=>p.tax>0).lastIndexOf(true)+1).map(p=>({...p}));let per=P[P.length-1].per;
 const gaps=P.filter(p=>!p.has).length,est=P.some(p=>p.tax==null||(p.bon>0&&p.btax==null));let f=null;
 for(let i=0;i<30;i++){
 taxWalk(P,per);const g=taxFitOnce(P);if(!g)return f&&{...f,tight:false};
@@ -6746,128 +6654,30 @@ if(tight)for(const s of[1000,500,100,50,10,5,1,.5,.1]){const v=Math.ceil(lo/s-1e
 return{v:Math.round((lo+hi)/2),n,tight};
 }
 const taxLiveRec=()=>formRec(colA(),colD(),colI(),colO(),colP(),colX());
-let lastCo=null;
+const taxTyped=m=>((DB[m]||{}).d||[]).filter(x=>isTaxRow(x)&&!taxBlank(x)).map(x=>[m,x.id,'']);
+const taxEarly=()=>Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&payDate(m)>dtToday()&&taxTyped(m).length).sort();
+function taxRowsSet(list){
+if(fbDb&&!fbReady){toast('⏳ กำลังโหลดจาก cloud — รอสักครู่');return null;}
+if(pendingRemote){toast('⚠️ กรุณาตัดสินใจเรื่องข้อมูลที่ขัดแย้งก่อน');return null;}
+saveM();
+const old=[],yms=new Set();
+list.forEach(([m,id,v])=>{const x=((DB[m]||{}).d||[]).find(r=>r&&r.id===id);if(!x||String(x.v??'')===v)return;old.push([m,id,x.v]);x.v=v;x.ok=false;yms.add(m);});
+if(!old.length)return old;
+dbSave();
+if(CT!==12&&yms.has(ymk(CT)))switchTab(CT,true);
+syncMonths([...yms],'tax').then(n=>{if(n)toast('แก้ในเครื่องแล้ว'+syncFailTxt(n),'te');});
+return old;
+}
 function taxYearSum(y){
-const r={inc:0,non:0,tax:0,sso:0,pvd:0,n:0};
+const r={inc:0,non:0,tax:0,sso:0,pvd:0,n:0,est:0};
 for(let k=1;k<=12;k++){
 const ym=k===1?`${y-1}-12`:`${y}-${p2(k-1)}`,t=compM(ym);if(!t)continue;
-const q=taxParts(DB[ym],ym);r.n++;r.inc+=q.reg+q.irr+q.bon;r.non+=t.totO;r.tax+=t.taxDed;r.sso+=t.sso;r.pvd+=t.pvd;
+const q=taxParts(DB[ym],ym);r.n++;r.inc+=q.reg+q.irr+q.bon;r.non+=t.totO;r.tax+=t.taxDed;r.sso+=t.sso;r.pvd+=t.pvd;if(t.d.some(x=>x.au))r.est++;
 }
 ['inc','non','tax','sso','pvd'].forEach(k=>{r[k]=sat(r[k]);});
 return r;
 }
-function calcBonusTax(){
-if(gv('txMode')==='running'){
-const T=num('fBase')&&gv('fPrd')?coTax(gv('fPrd'),taxLiveRec()):null;
-return T&&T.cur.bon>0?T.cur.bv:0;
-}
-const bonusItem=A.find(x=>x.id===BONUS_ID);
-const bonusAmt=nf(ge(`av_${BONUS_ID}`)?.value||bonusItem?.v||'0');
-if(!bonusAmt)return 0;
-const base=num('fBase');if(!base)return 0;
-const{h15,h20,h30}=getOTs();
-const totOT=otPay(base,h15,h20,h30).tot;
-const regularA=A.reduce((s,a)=>a.id===BONUS_ID?s:s+nf(ge(`av_${a.id}`)?.value??a.v),0);
-const ssoA=getSso()*12,pvdA=getPvd()*12;
-const perD=personalDeduct();
-const annualReg=(base+regularA+totOT)*12;
-const empDReg=Math.min(annualReg*.5,100000);
-const taxableReg=Math.max(0,annualReg-empDReg-ssoA-pvdA-perD);
-const annualTotal=annualReg+bonusAmt;
-const empDTotal=Math.min(annualTotal*.5,100000);
-const taxableTotal=Math.max(0,annualTotal-empDTotal-ssoA-pvdA-perD);
-return Math.max(0,progTax(taxableTotal)-progTax(taxableReg));
-}
-function togTax(){
-const p=ge('txPanel'),ic=ge('txIco');const s=p.style.display!=='none';
-p.style.display=s?'none':'block';ic.textContent=s?'▼ แสดง':'▲ ซ่อน';if(!s)calcTax();
-}
-function onTxMode(){
-const m=gv('txMode');
-const nr=ge('txNonTaxRow');if(nr)nr.style.display=m==='running'?'block':'none';
-calcTax();
-}
-function calcTax(){
-const base=num('fBase');const res=ge('txRes');
-if(!base){res.innerHTML='<div style="color:#a0aec0;font-size:.78rem;text-align:center;padding:8px">กรุณากรอกเงินเดือนฐานก่อนครับ</div>';return;}
-const{h15,h20,h30}=getOTs();
-const totOT=otPay(base,h15,h20,h30).tot;
-const totA=A.reduce((s,a)=>a.id===BONUS_ID?s:s+nf(ge(`av_${a.id}`)?.value??a.v),0);
-const totInc=base+totA+totOT;
-const mode=gv('txMode');
-const perD=personalDeduct();
-const ssoA=getSso()*12,pvdA=getPvd()*12;
-const f2=n=>n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-let bRows='',annTax=0,mTax=0,taxable=0,empD=0,topR=0;
-lastCo=null;
-if(mode==='running'){
-const pv=gv('fPrd');
-if(!pv){res.innerHTML='<div style="color:#e53e3e;font-size:.78rem;text-align:center;padding:8px">กรุณาเลือกเดือนก่อนครับ</div>';return;}
-const T=lastCo=coTax(pv,taxLiveRec()),p=T.cur,s=p.s,R=(n,v,b)=>`<span style="${b?'font-weight:700':'color:#718096'}">${n}</span><span style="text-align:right;${b?'font-weight:700':''}">฿${f2(v)}</span>`;
-const miss=T.P.filter(x=>!x.has).map(x=>MS[+x.ym.slice(5)-1]);
-res.innerHTML=`<div style="background:white;border-radius:8px;border:1px solid #fbd38d;padding:12px;font-size:.78rem">
-      <div style="font-weight:700;color:#c05621;margin-bottom:8px">📊 ตามที่บริษัทหักจริง — งวดที่ ${p.k} ของปีภาษี ${T.y+543}</div>
-      ${miss.length?`<div style="margin-bottom:8px;color:#975a16">⚠️ ยังไม่ได้กรอก ${miss.length} งวด (${esc(miss.join(' · '))}) — ใช้ค่าประมาณแทน</div>`:''}
-      <div style="display:grid;grid-template-columns:1fr auto;gap:3px 10px">
-        ${R('รายได้สะสมก่อนงวดนี้',p.yi)}${R(`รายได้ประจำ × ${p.rem} งวดที่เหลือ`,p.reg*p.rem)}${R('ค่าใช้จ่าย (50% สูงสุด 1 แสน)',s.ex)}${R('ประกันสังคม + กองทุนฯ ทั้งปี',p.so+p.pv)}${R('ค่าลดหย่อนรวม',T.per)}
-        ${R('เงินได้สุทธิ',s.n0,1)}${R('ภาษีทั้งปี',s.t0)}${R('หักไปแล้ว',p.yt)}${R(`ภาษีรายได้ประจำ (÷ ${p.rem} งวด)`,s.a,1)}${R('ภาษีของ OT และรายได้เฉพาะเดือน',s.b,1)}${R('ภาษีหัก ณ ที่จ่าย เดือนนี้',s.v,1)}
-      </div></div>`;
-lastTax=s.v;
-} else {
-const annual=(mode==='sal'?base:totInc)*12;
-empD=Math.min(annual*.5,100000);
-taxable=Math.max(0,annual-empD-perD-ssoA-pvdA);
-annTax=progTax(taxable);mTax=sat(annTax/12);
-topR=(BRAK.slice().reverse().find(b=>taxable>b.a)?.r||0)*100;
-for(const b of BRAK){if(taxable<=b.a)break;const seg=Math.min(taxable,b.b)-b.a;const st=seg*b.r;
-if(seg>0&&b.r>0)bRows+=`<div style="display:grid;grid-template-columns:1fr auto auto;gap:4px;font-size:.72rem;padding:2px 0;border-bottom:1px solid #feebc8"><span style="color:#718096">${(b.a/1000).toFixed(0)}K–${b.b===Infinity?'∞':(b.b/1000).toFixed(0)+'K'} (${b.r*100}%)</span><span style="text-align:right">฿${f2(seg)}</span><span style="color:#c53030;font-weight:600;text-align:right">฿${f2(st)}</span></div>`;}
-res.innerHTML=`<div style="background:white;border-radius:8px;border:1px solid #fbd38d;padding:12px;font-size:.78rem">
-      <div style="font-weight:700;color:#c05621;margin-bottom:8px;border-bottom:1px solid #feebc8;padding-bottom:6px">📊 รายละเอียดการคำนวณภาษีต่อปี</div>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin-bottom:8px">
-        <span style="color:#718096">รายได้ต่อปี (×12)</span><span style="font-weight:600;text-align:right">฿${f2(annual)}</span>
-        <span style="color:#c53030">− ค่าใช้จ่ายพนักงาน (50%, สูงสุด 1 แสน)</span><span style="color:#c53030;text-align:right">−฿${f2(empD)}</span>
-        <span style="color:#c53030">− ประกันสังคม + กองทุนฯ (ทั้งปี)</span><span style="color:#c53030;text-align:right">−฿${f2(ssoA+pvdA)}</span>
-        <span style="color:#c53030">− ค่าลดหย่อนส่วนตัวรวม</span><span style="color:#c53030;text-align:right">−฿${f2(perD)}</span>
-        <span style="font-weight:700;border-top:1.5px solid #e2e8f0;padding-top:5px">= เงินได้สุทธิที่ต้องเสียภาษี</span>
-        <span style="font-weight:700;text-align:right;border-top:1.5px solid #e2e8f0;padding-top:5px;color:#553c9a">฿${f2(taxable)}</span>
-      </div>
-      ${bRows||'<div style="font-size:.72rem;color:#a0aec0;text-align:center;padding:4px">ไม่ต้องเสียภาษี 🎉</div>'}
-      <div style="display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin-top:8px;padding-top:6px;border-top:1.5px solid #e2e8f0">
-        <span style="color:#718096">อัตราสูงสุดที่ถึง</span><span style="font-weight:700;color:#c05621;text-align:right">${topR}%</span>
-        <span style="font-weight:700">ภาษีทั้งปี</span><span style="font-weight:700;color:#c53030;text-align:right">฿${f2(annTax)}</span>
-      </div>
-      <div style="margin-top:10px;background:linear-gradient(135deg,#fff7ed,#feebc8);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
-        <div><div style="font-size:.72rem;color:#c05621;margin-bottom:2px">ภาษีหัก ณ ที่จ่าย / เดือน</div><div style="font-size:.68rem;color:#a0aec0">= ภาษีทั้งปี ÷ 12</div></div>
-        <div style="font-size:1.4rem;font-weight:800;color:#c05621">฿${f2(mTax)}</div>
-      </div></div>`;
-lastTax=mTax;
-}
-}
 const setRowVal=(id,v)=>{const e=ge(id);if(e)e.value=v;};
-function applyTax(){
-if(lastTax===undefined){toast('กรุณากดคำนวณก่อนครับ','te');return;}
-const it=D.find(x=>x.id!==BONUS_TAX_ID&&dedCt({id:x.id,n:gv(`dn_${x.id}`)||x.n,ct:gv(`dc_${x.id}`)||x.ct})==='tax');
-if(it){const v=lastTax.toFixed(2);it.v=v;it.ok=true;it.ct='tax';setRowVal(`dv_${it.id}`,v);rD();}
-else{const id=uid();D.push({id,n:'ภาษีหัก ณ ที่จ่าย',v:lastTax.toFixed(2),pm:'bank',ct:'tax',ok:true,dn:false,dt:salDay(gv('fPrd'),gv('fBaseDt'))});rD();}
-updInv();toast(`✓ บันทึกภาษี ฿${lastTax.toFixed(2)}/เดือน`);
-}
-function applyBonusTax(quiet){
-const bt=calcBonusTax();
-const existing=D.find(x=>x.id===BONUS_TAX_ID);
-if(bt>0){
-if(existing){existing.v=bt.toFixed(2);existing.ok=true;}
-else D.push({id:BONUS_TAX_ID,n:'ภาษีหัก ณ ที่จ่าย (โบนัส)',v:bt.toFixed(2),pm:'bank',ct:'tax',ok:true,dn:false});
-setRowVal(`dv_${BONUS_TAX_ID}`,bt.toFixed(2));rD();
-if(!quiet)toast(`✓ คำนวณภาษีโบนัส ฿${bt.toFixed(2)}`);
-}else if(existing){D=D.filter(x=>x.id!==BONUS_TAX_ID);rD();}
-updInv();
-}
-function clrTax(){
-ge('tx2').checked=false;ge('tx1').checked=true;
-['tx3','tx3b','tx4','tx5'].forEach(id=>sv(id,'0'));
-ge('txRes').innerHTML='';lastTax=undefined;
-taxSetSave();
-}
 window.addEventListener('beforeprint',()=>{
 document.body.classList.toggle('print-monthly',CT!==12);
 });
@@ -6965,7 +6775,6 @@ adoptWkbDef();
 dbSave();
 const first=Object.keys(tmp).sort()[0];
 if(first){CY=parseInt(first.split('-')[0]);buildYearSel();buildTabs();}
-taxFormApply(CY);
 updateDots();switchTab(CT,true);
 toast(`✅ Import สำเร็จ! ${cnt} เดือน`);
 if(fbDb){
@@ -7015,7 +6824,7 @@ const totA=(rec.a||[]).reduce((s,x)=>s+nf(x.v),0);
 const totO=(rec.o||[]).reduce((s,x)=>s+nf(x.v),0);
 const sso=rec.sso?nf(rec.sso):ssoAuto(base,ym);
 const pvd=rec.pvd?nf(rec.pvd):pvdAuto(base);
-const dArr=rec.d||[];
+const dArr=dOf(rec,ym);
 const custDed=dArr.reduce((s,x)=>s+nf(x.v),0);
 const taxDed=getTaxFromD(dArr);
 const totInc=base+totA+totOT+totO;
@@ -7032,7 +6841,7 @@ const bonusTax=nf((dArr.find(x=>x&&x.id===BONUS_TAX_ID)||{}).v);
 const bonusNet=bonusAmt-bonusTax;
 return{base,hr,totA,totO,ot15,ot20,ot30,totOT,totInc,totDed,takeHome,totInv,final,totPlan,fcf,
 bonusAmt,bonusTax,bonusNet,
-h15,h20,h30,m15,m20,m30,sso,pvd,custDed,taxDed,otherDed,fixDed,varDed,invBase};
+d:dArr,h15,h20,h30,m15,m20,m30,sso,pvd,custDed,taxDed,otherDed,fixDed,varDed,invBase};
 }
 const recCounts=rec=>!!rec&&(!!nf(rec.base)||['a','o','d','x','p'].some(k=>(rec[k]||[]).some(x=>x&&(k==='p'?hasMoney(x,planAmt(x)):hasMoney(x,nf(x.v)))))||(rec.i||[]).some(x=>x&&x.t!=='%'&&nf(x.v)>0)||planTotal(rec.p)>0||slipHas(rec.slip)||slipHas(rec.slipB));
 function compM(ym){const rec=DB[ym];return recCounts(rec)?computeRec(rec,ym):null;}
@@ -7097,7 +6906,7 @@ const sso=rec.sso?nf(rec.sso):ssoAuto(base,ymk(i));
 const pvd=rec.pvd?nf(rec.pvd):pvdAuto(base);
 if(sso)add('sso','ประกันสังคม (SSO)',i,sso);
 if(pvd)add('pvd','กองทุนสำรองเลี้ยงชีพ (PVD)',i,pvd);
-(rec.d||[]).forEach(d=>{
+dOf(rec,ymk(i)).forEach(d=>{
 const v=nf(d.v);if(!v)return;
 const nm=d.n||'(ไม่ระบุชื่อ)';
 add('d_'+nm,nm,i,v);
@@ -7221,7 +7030,7 @@ for(let i=0;i<12;i++){
 const ym=ymk(i),rec=DB[ym],t=compM(ym);
 if(!rec||!t)continue;
 add('bank',i,t.sso);add('bank',i,t.pvd);
-(rec.d||[]).forEach(d=>{const v=nf(d.v);if(!v)return;add(PM_META[d.pm]?d.pm:'bank',i,v);});
+t.d.forEach(d=>{const v=nf(d.v);if(!v)return;add(PM_META[d.pm]?d.pm:'bank',i,v);});
 (rec.p||[]).forEach(x=>{const v=planAmt(x);if(!v)return;add(PM_META[x.pm]?x.pm:'bank',i,v);});
 add('inv',i,t.totInv);
 }
@@ -7274,7 +7083,7 @@ if(L.bud>0){wkbTot+=Math.round(L.bud*100)/100;wkbMonths++;}
 }
 if(!months){box.innerHTML='<div style="color:#a0aec0;font-style:italic;font-size:.78rem">— ยังไม่มีข้อมูล —</div>';return;}
 const row=(l,v,cls,sub)=>`<div class="li"><span>${l}${sub?` <span class="tyr-sub">${sub}</span>`:''}</span><span class="${cls||''}">${fmt(v)}</span></div>`;
-const ssoNote=`ลดหย่อนได้ตามที่จ่ายจริง — กล่องคำนวณภาษีหักให้เต็ม ${fN(sso)} ฿`;
+const ssoNote=`ลดหย่อนได้ตามที่จ่ายจริง — แอปหักให้เต็ม ${fN(sso)} ฿`;
 const expDed=Math.min(taxable*.5,100000);
 const perD=personalDeduct();
 const netTaxable=Math.max(0,taxable-expDed-sso-pvd-perD);
@@ -7305,7 +7114,7 @@ box.innerHTML=`<div class="tyr-grid">
       ${row('เงินได้ที่เข้าฐานภาษี',taxable,'vai')}
       ${row('− ค่าใช้จ่ายพนักงาน',expDed,'vad','50% สูงสุด 100,000')}
       ${row('− ประกันสังคม + กองทุนสำรองฯ',sso+pvd,'vad','ตามที่จ่ายจริงทั้งปี')}
-      ${row('− ค่าลดหย่อนส่วนตัวรวม',perD,'vad','ตามที่ตั้งไว้ในกล่องคำนวณภาษี')}
+      ${row('− ค่าลดหย่อนส่วนตัวรวม',perD,'vad','ตามที่ตั้งไว้ในแท็บลดหย่อน')}
       ${row('= เงินได้สุทธิที่ต้องเสียภาษี',netTaxable,'')}
       ${row('ภาษีที่ต้องเสียทั้งปี',dueTax,'vad')}
       ${row('หัก ณ ที่จ่ายไปแล้ว',tax,'vai')}
@@ -7315,7 +7124,7 @@ box.innerHTML=`<div class="tyr-grid">
       </div>
       <div class="tyr-rec-warn">
         ${ty.n<12?`⚠️ มีข้อมูลแค่ ${ty.n} งวด — ตัวเลขนี้คิดจากเท่าที่กรอกไว้ ยังไม่ใช่ทั้งปี<br>`:''}
-        • ใช้ค่าลดหย่อนจาก<strong>กล่อง 🧮 คำนวณภาษี</strong> ในหน้าเดือน — ยังไม่ได้ใส่ประกันชีวิต / ดอกเบี้ยบ้าน / เงินบริจาค ฯลฯ ให้ใส่รวมในช่อง <strong>ประกัน / กองทุน / ลดหย่อนอื่นๆ</strong> ถ้าต้องการให้ครบ<br>
+        • ใช้ค่าลดหย่อนจาก<strong>แท็บลดหย่อน</strong> — ยังไม่ได้ใส่ประกันชีวิต / ดอกเบี้ยบ้าน / เงินบริจาค ฯลฯ ให้ใส่รวมในช่อง <strong>ประกัน / กองทุน / ลดหย่อนอื่นๆ</strong> ถ้าต้องการให้ครบ<br>
         • เป็นการประมาณการเพื่อวางแผน ไม่ใช่ยอดตามแบบ ภ.ง.ด.91 อย่างเป็นทางการ
       </div>
     </div>
@@ -7431,7 +7240,7 @@ function flowCtxFromRec(ym,r0){
 const rec=r0||DB[ym],t=r0?(recCounts(r0)?computeRec(r0,ym):null):compM(ym);
 if(!rec||!t)return null;
 return{ym,baseDt:rec.baseDt,ssoDt:rec.ssoDt,pvdDt:rec.pvdDt,ssoDn:!!rec.ssoDn,pvdDn:!!rec.pvdDn,
-base:t.base,aArr:rec.a||[],oArr:rec.o||[],dArr:rec.d||[],iArr:rec.i||[],pArr:rec.p||[],
+base:t.base,aArr:rec.a||[],oArr:rec.o||[],dArr:t.d,iArr:rec.i||[],pArr:rec.p||[],
 invBase:t.invBase,totOT:t.totOT,h15:t.h15,h20:t.h20,h30:t.h30,
 sso:t.sso,pvd:t.pvd,totInc:t.totInc,finalCash:t.final,
 wkb:t.base?(rec.wkb||_wkbDef||''):'',nb:!t.base,slip:rec.slip||'',slipB:rec.slipB||'',ob:rec.ob||'',xArr:rec.x||[]};
@@ -7583,6 +7392,7 @@ const stat3=a=>a.length?{min:Math.min(...a),avg:a.reduce((s,v)=>s+v,0)/a.length,
 function buildForecast(N){
 const own=!_ledC;if(own)_ledC={};
 try{
+_txFc=null;
 const keys=Object.keys(DB).filter(k=>/^\d{4}-\d{2}$/.test(k)&&compB(k)).sort();
 if(!keys.length)return null;
 const now=dtToday(),le=keys.filter(k=>payDate(k)<=now);
@@ -7605,10 +7415,10 @@ const ends={};
 const start=closingOf(anchor).v;
 const bud=f=>nf(wkbOf(f))*wkDaysIn(f)+cfgNum('wdb')*wdDaysIn(f);
 const out={anchor,start,hist,otS,vrS,nHist:hist.length,months:[],recurN:recur};
-let bN=start,bG=start,bB=start;
+let bN=start,bG=start,bB=start;_txFc={};
 for(let k=1;k<=N;k++){
 const f=ymAdd(anchor,k),mi=+f.slice(5)-1,notes=[];
-let rec,src,keepVar=false,otAdd=true,recVar=0;
+let rec,src,keepVar=false,otAdd=true,recVar=0,bonN=0;
 if(compB(f)){
 rec=DB[f];src='rec';
 const t0=computeRec(rec,f);
@@ -7616,35 +7426,37 @@ otAdd=!(t0.totOT>0);recVar=t0.varDed;keepVar=recVar>0;
 }else{
 src='proj';
 const keepR=(arr,k,skip)=>(arr||[]).filter(x=>x&&x.id!==skip&&nf(x.v)>0&&recur[k].has(String(x.n||'').trim())).map(x=>({...x}));
-const a=keepR(tpl.a,'a',BONUS_ID),o=keepR(tpl.o,'o'),d=keepR(tpl.d,'d',BONUS_TAX_ID).filter(x=>isTaxRow(x)||dedCt(x)!=='var');
+const a=keepR(tpl.a,'a',BONUS_ID),o=keepR(tpl.o,'o'),d=keepR(tpl.d,'d',BONUS_TAX_ID).filter(x=>!isTaxRow(x)&&dedCt(x)!=='var');
+(tpl.d||[]).filter(x=>isTaxRow(x)&&x.id!==BONUS_TAX_ID).forEach(x=>d.push({...x,v:!taxBlank(x)&&nf(x.v)===0?'0':''}));
 const ly=DB[ymAdd(f,-12)];
 if(ly)[['a',a,BONUS_ID],['o',o,null],['d',d,BONUS_TAX_ID]].forEach(([k,arr,skip])=>{
 (ly[k]||[]).forEach(x=>{
 const nm=String((x&&x.n)||'').trim();
 if(!x||x.id===skip||!(nf(x.v)>0)||recur[k].has(nm)||arr.some(y=>String(y.n||'').trim()===nm))return;
-if(k==='d'&&!isTaxRow(x)&&dedCt(x)==='var')return;
+if(k==='d'&&(isTaxRow(x)?/หัก ณ ที่จ่าย/.test(nm):dedCt(x)==='var'))return;
 arr.push({...x,id:'ann_'+x.id});notes.push(`📅 ${k==='d'?'รายการรายปี':'รายรับรายปี'}: ${nm||'(ไม่ระบุชื่อ)'} ${tlAmt(nf(x.v))}`);
 });
 });
 if(BONUS_MONTHS.includes(mi)){
 const bs=[ymAdd(f,-12)].concat(bonusSrc).map(y=>DB[y]).find(r=>bonOf(r)>0);
 if(bs){
-const bv=bonOf(bs),bt=nf(((bs.d||[]).find(x=>x&&x.id===BONUS_TAX_ID)||{}).v);
-a.unshift({id:BONUS_ID,n:'โบนัส',v:String(bv)});d.push({id:BONUS_TAX_ID,n:'ภาษีหัก ณ ที่จ่าย (โบนัส)',v:String(bt),ct:'tax'});
-notes.push(`🎁 โบนัส ${tlAmt(bv)} (หักภาษี ${tlAmt(bt)})`);
+const bv=bonOf(bs);
+a.unshift({id:BONUS_ID,n:'โบนัส',v:String(bv)});d.push({id:BONUS_TAX_ID,n:'ภาษีหัก ณ ที่จ่าย (โบนัส)',v:'',ct:'tax'});bonN=bv;
 }else notes.push('🎁 เดือนโบนัส — ยังไม่มียอดโบนัสในประวัติ จึงไม่ได้นับ');
 }
 rec={base:tpl.base,sso:tpl.sso||'',pvd:tpl.pvd||'',a,o,d,i:(tpl.i||[]).map(x=>({...x})),p:forwardPlans(tpl.p,tplYm,f).list,days:{}};
 }
 (ends[f]||[]).forEach(x=>notes.push(`✅ ผ่อน ${x.name||'(ไม่ระบุชื่อ)'} ครบแล้ว (+${tlAmt(planAmt(x))}/เดือน)`));
-const scen=(ot,vr)=>{
-const r={...rec,o:(rec.o||[]).slice(),d:(rec.d||[]).slice()};
-if(otAdd&&ot>0)r.o.push({id:'fc_ot',n:'OT (คาดการณ์)',v:String(ot)});
+const scen=(ot,vr,nx)=>{
+const r={...rec,a:(rec.a||[]).slice(),d:(rec.d||[]).slice()};
+if(otAdd&&ot>0)r.a.push({id:'fc_ot',n:'OT (คาดการณ์)',v:String(ot)});
 if(keepVar)r.d.push({id:'fc_var',n:'ผันแปร (ปรับตามช่วง)',v:String(vr-vrS.avg),ct:'var'});
 else if(vr>0)r.d.push({id:'fc_var',n:'ผันแปร (คาดการณ์)',v:String(vr),ct:'var'});
+if(nx)_txFc[f]=r;
 return computeRec(r,f);
 };
-const tN=scen(otS.avg,vrS.avg),tG=scen(otS.max,vrS.min),tB=scen(otS.min,vrS.max);
+const tN=scen(otS.avg,vrS.avg,1),tG=scen(otS.max,vrS.min),tB=scen(otS.min,vrS.max);
+if(bonN)notes.push(`🎁 โบนัส ${tlAmt(bonN)} (หักภาษี ${tlAmt(tN.bonusTax)})`);
 const bd=bud(f);
 const lN=tN.final-bd,lG=tG.final-bd,lB=tB.final-bd;
 const xv=src==='rec'?acctOf(rec.x).p:0;
@@ -7653,7 +7465,7 @@ bN+=lN-xv;bG+=lG-xv;bB+=lB-xv;
 out.months.push({ym:f,mi,src,t:tN,bud:bd,lN,lG,lB,bN,bG,bB,xv,notes});
 }
 return out;
-}finally{if(own)_ledC=null;}
+}finally{_txFc=null;if(own)_ledC=null;}
 }
 function fcHtml(fc){
 const btn=n=>`<button class="ict-btn yr-an-btn${_fcN===n?' on':''}" onclick="setFcN(${n})">${n} เดือน</button>`;
@@ -7839,7 +7651,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)fbResync(true,true);});
 setInterval(()=>fbTick(true),15000);
 window.addEventListener('storage',e=>{
 if(e.key===SK||e.key===SKP)dbSync();
-if(e.key===SKT){taxSetLoadLocal();taxFormRefresh(CY);}
+if(e.key===SKT){taxSetLoadLocal();cfgRefresh();}
 if(e.key===SKP||e.key===SKTP)fbSkipCheck();
 });
 window.addEventListener('beforeunload',e=>{
@@ -7848,7 +7660,6 @@ if(!fbHasPending()&&!(_dbFail&&!fbDb))return;
 e.preventDefault();
 e.returnValue='';
 });
-['input','change'].forEach(ev=>ge('txPanel')?.addEventListener(ev,()=>{if(CT!==12)taxSetSave();}));
 ['input','change'].forEach(ev=>{
 ge('mv')?.addEventListener(ev,e=>{
 if(CT===12)return;
@@ -8209,7 +8020,9 @@ const act=(x,r)=>{if(actHas(x)&&r.ct!=='tax'){const d=nf(x.va)-r.amt;r.va=nf(x.v
 const cut=(x,r)=>{if(x.pm==='credit'&&cc&&!r.ex){const u=ccDueOf(isDt(x.dt)?x.dt:l.pay);r.ex='ตัดเงิน '+dS(u);}};
 l.rec.a.forEach(x=>out.a.push({k:'a',id:x.id,n:x.n,amt:nf(x.v),dt:x.dt,dn:x.dn,bonus:x.id===BONUS_ID,sub:x.id===BONUS_ID&&!isBlank(x.bm)?nf(x.bm)+' เดือน':''}));
 l.rec.o.forEach(x=>out.o.push({k:'o',id:x.id,n:x.n,amt:nf(x.v),dt:x.dt,dn:x.dn}));
-l.rec.d.forEach(x=>{const r={k:'d',id:x.id,n:x.n,amt:nf(x.v),dt:x.dt,dn:x.dn,pm:x.pm,ct:isTaxRow(x)?'tax':dedCt(x),btax:x.id===BONUS_TAX_ID,sub:PM_N[x.pm]||''};act(x,r);cut(x,r);out.d.push(r);});
+(l.L?l.L.t.d:l.rec.d).forEach(x=>{const tx=isTaxRow(x),r={k:'d',id:x.id,n:x.n,amt:nf(x.v),dt:x.dt,dn:x.dn,pm:x.pm,ct:tx?'tax':dedCt(x),btax:x.id===BONUS_TAX_ID,sub:PM_N[x.pm]||''};
+if(tx){r.tx=x.au?'au':!taxBlank(x)?'set':!l.L||r.btax?'wait':'';r.sub={au:'แอปคิดให้',set:'กรอกเอง',wait:'แอปคิดให้'}[r.tx]||'';}
+act(x,r);cut(x,r);out.d.push(r);});
 l.rec.p.forEach(x=>{
 const inst=planTy(x.type)==='installment',cur=planTerm(x.current_term),tot=planTerm(x.total_term);
 const r={k:'p',id:x.id,n:x.name,amt:planAmt(x),dt:x.dt,dn:x.dn,pm:x.pm,inst,term:inst?Math.min(100,cur/tot*100):0,sub:inst?`งวด ${cur} จาก ${tot}${cur>tot?' เกินกำหนด':''}`:'ทุกเดือน',note:x.note};
@@ -8238,7 +8051,7 @@ const tickBtn=(r,a)=>`<button class="ix-tick" data-a="${a||'tick'}" data-v="${r.
 const nm=r=>isBlank(r.n)?'<span class="ix-sub" style="color:var(--ix-sub)">ยังไม่ตั้งชื่อ</span>':esc(r.n);
 const monthPill=()=>`<button class="ix-pill ix-glass" data-a="pick" aria-label="เลือกเดือน ตอนนี้ ${mName(CY,S.mi)}"><span>${mName(CY,S.mi)}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span></button>`;
 const monthHead=(t,right)=>`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div>${right||''}</div><h1 class="ix-h1">${t}</h1></header>`;
-const TABS=[['main','home','ภาพรวม'],['items','list','รายการ'],['ot','clock','OT'],['more','more','เพิ่มเติม'],['year','chart','สรุปปี']];
+const TABS=[['main','home','ภาพรวม'],['items','list','รายการ'],['ot','clock','OT'],['more','more','เพิ่มเติม'],['ded','pct','ลดหย่อน'],['year','chart','สรุปปี']];
 const backHead=(t,right)=>{const b=S.stack.length>1?PG[S.stack[S.stack.length-2].p].t:TABS.find(x=>x[0]===S.tab)[2];return`<header class="ix-back"><button class="ix-glass" data-a="back">${ic('left',20,2.4)}<span>${b}</span></button><h1>${t}</h1><div style="justify-self:end">${right||''}</div></header>`;};
 function saveTxt(){
 const el=$('savSt'),c=el?el.className:'';
@@ -8401,10 +8214,10 @@ if(isDt(r.dt)){const g=dayGap(r.dt),rel=relD(r.dt);if(rel)p.push(rel);p.push(dS(
 else p.push('ยังไม่ระบุวันที่');
 if(r.k==='i')p.push(/%/.test(r.sub)?r.sub.split(' ')[0]:'');
 else if(r.k==='p')p.push(r.inst?r.sub:(PM_N[r.pm]||''));
-else if(r.k==='d')p.push(PM_N[r.pm]||'');
+else if(r.k==='d')p.push(r.tx?r.sub:PM_N[r.pm]||'');
 return p.filter(Boolean).join(' · ');
 }
-const amtCell=r=>r.amt>0?`<b>${bt(r.amt)}</b>`:'<span class="none">ใส่ยอด</span>';
+const amtCell=r=>r.amt>0||r.tx==='au'||r.tx==='set'?`<b>${bt(r.amt)}</b>`:r.tx==='wait'?'<span class="ix-s14">อัตโนมัติ</span>':'<span class="none">ใส่ยอด</span>';
 function incSrc(t){
 const o=getOTs(),h=o.h15+o.h20+o.h30;
 return[['เงินเดือนฐาน',t.base,'','item:b:base'],['ค่า OT',t.totOT,h>0?h.toFixed(2)+' ชม.':'','item:b:ot'],['ค่าเพิ่มเติมและเบี้ย',t.totA-t.bonusAmt,'','list:a'],['โบนัส',t.bonusAmt,'','item:a:'+BONUS_ID],['รายได้อื่นๆ',t.totO,'','list:o']].filter(x=>x[1]>0.004);
@@ -8552,7 +8365,7 @@ add('ค่าเพิ่มเติมและเบี้ย','plus',it.a,'
 add('รายได้อื่นๆ','gift',it.o,'o','นับรวมในรายได้และยอดรับจริงตามปกติ แต่ไม่นำไปคำนวณภาษี','ไม่คิดภาษี');
 }else if(sg==='out'){
 const d=c=>it.d.filter(r=>c==='tax'?r.ct==='tax':c==='var'?r.ct==='var':r.ct!=='tax'&&r.ct!=='var');
-add('หักก่อนเงินถึงมือ','stat',d('tax').concat(it.stat),['go','tax','คำนวณภาษีหัก ณ ที่จ่าย']);
+add('หักก่อนเงินถึงมือ','stat',d('tax').concat(it.stat),['go','tax','วิธีคิดภาษีเดือนนี้']);
 add('ค่าใช้จ่ายคงที่','fix',d('fix'),'d:fix');
 add('ผ่อนและประกัน','plan',it.p,'p');
 add('ค่าใช้จ่ายผันแปร','vari',d('var'),'d:var');
@@ -8677,14 +8490,14 @@ const wEm=t=>[...String(t||'0')].reduce((a,c)=>a+('.,'.includes(c)?0.28:0.63),0.
 const dField=(i,label,v,empty)=>`<div class="ix-f"><span>${label}</span><span class="ix-dtp">${v?dL(v):empty||'เลือกวันที่'}<input type="date" data-i="${i}" value="${esc(v||'')}" aria-label="${label}"></span></div>`;
 SH.edit=s=>{
 const d=s.d,k=s.kind,bon=isBonus(s),pct=k==='i'&&d.t==='%',l=live();
-const autoV=k==='stat'?(s.id==='sso'?ssoAuto(num('fBase'),l.ym):pvdAuto(num('fBase'))):0;
+const autoV=k==='stat'?(s.id==='sso'?ssoAuto(num('fBase'),l.ym):pvdAuto(num('fBase'))):k==='d'&&(d.ct==='tax'||isBTax(s))?taxAuto(s.id):null;
 let big='',lab='ยอดตามแผน';
 if(bon){lab='จำนวนเดือนของโบนัส';big=`<div><input inputmode="decimal" autocomplete="off" data-i="eBm" value="${esc(d.bm)}" placeholder="0" aria-label="${lab}" style="width:${wEm(d.bm)};text-align:center"><span>เดือน</span></div><p class="ix-s14">เท่ากับ ${bt(isBlank(d.bm)?toNum(d.v):num('fBase')*toNum(d.bm))}</p>`;}
 else{
-if(k==='stat')lab=isBlank(d.v)?'ยอดอัตโนมัติ':'ยอดที่กรอกเอง';
+if(autoV!=null)lab=isBlank(d.v)?'ยอดอัตโนมัติ':'ยอดที่กรอกเอง';
 if(k==='i')lab=pct?'แบ่งกี่เปอร์เซ็นต์':'ยอดต่อเดือน';
-const ph=k==='stat'?f2(autoV):'0.00',show=d.v||ph;
-big=`<div>${pct?'':'<span>฿</span>'}<input inputmode="decimal" autocomplete="off" data-i="eV" value="${esc(d.v)}" placeholder="${pct?'0':ph}" aria-label="${lab}" style="width:${wEm(pct?d.v||'0':show)}">${pct?'<span>%</span>':''}</div>${pct?`<p class="ix-s14">เท่ากับ ${bt(sat((l.L?l.L.t.invBase:calcBase())*toNum(d.v)/100))}</p>`:''}`;
+const ph=autoV!=null?f2(autoV):'0.00',show=d.v||ph;
+big=`<div>${pct?'':'<span>฿</span>'}<input inputmode="decimal" autocomplete="off" data-i="eV" value="${esc(d.v)}" placeholder="${pct?'0':ph}" aria-label="${lab}" style="width:${wEm(pct?d.v||'0':show)}">${pct?'<span>%</span>':''}</div>${pct?`<p class="ix-s14">เท่ากับ ${bt(sat((l.L?l.L.t.invBase:calcBase())*toNum(d.v)/100))}</p>`:k==='d'&&autoV!=null?`<p class="ix-s14">${isBlank(d.v)?'ถ้าสลิปหักไม่เท่านี้ พิมพ์ยอดตามสลิปทับได้เลย':taxDiff(autoV,toNum(d.v))}</p>`:''}`;
 }
 const calcB=bon||pct?'':`<button class="ix-calcb ix-t6" data-a="eCalc" aria-expanded="${s.calc}">${ic('calc',19)}${s.calc?'ซ่อนเครื่องคิดเลข':'เครื่องคิดเลข'}</button>`;
 const keys=['C','%','⌫','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
@@ -8707,9 +8520,8 @@ no=lf<-0.004;
 pow=`<section class="ix-g" data-k="pow">${R(s.id?'รายการนี้ใช้ได้ไม่เกิน':'ใช้ได้อีก',bt(lim))}${R('สำรองไว้ ไม่ให้แตะ',bt(fl))}${no?R('เกินยอดที่ใช้ได้',bt(-lf),'ix-over'):R('หลังรายการนี้ใช้ได้อีก',bt(lf),'ix-ok')}${no?`<p class="ix-stop" role="status">${l.op.src==='none'?'บันทึกไม่ได้ เพราะยังไม่รู้ยอดเงินในบัญชี ปิดหน้านี้แล้วกดช่อง “ใช้ได้อีก” ในหน้ารายการเพื่อตั้งยอดยกมา':`บันทึกไม่ได้ ${lim>0.004?'ลดยอดให้ไม่เกิน '+bt(lim):'เพราะไม่เหลือยอดที่ใช้ได้แล้ว'}${fl>0.004?' หรือปรับเงินสำรองก่อน':''}`}</p>`:''}</section>`;
 }
 const ac=[];
-if(k==='stat'&&!isBlank(d.v))ac.push(`<button class="ix-act" data-a="eAuto"><span>กลับไปคิดอัตโนมัติ ${bt(autoV)}</span>${ic('undo',20)}</button>`);
-if(k==='d'&&d.ct==='tax'&&!isBTax(s))ac.push(`<button class="ix-act" data-a="eTax"><span>คำนวณภาษีหัก ณ ที่จ่าย</span>${ic('calc',20)}</button>`);
-if(isBTax(s))ac.push(`<button class="ix-act" data-a="eBtax"><span>คำนวณภาษีโบนัสใหม่</span>${ic('calc',20)}</button>`);
+if(autoV!=null&&!isBlank(d.v))ac.push(`<button class="ix-act" data-a="eAuto"><span>${k==='stat'?'กลับไปคิดอัตโนมัติ':'ให้แอปคิดเอง'} ${bt(autoV)}</span>${ic('undo',20)}</button>`);
+if(k==='d'&&s.id&&autoV!=null)ac.push(`<button class="ix-act" data-a="eTax"><span>ดูวิธีคิดภาษีเดือนนี้</span>${ic('calc',20)}</button>`);
 if(s.id&&k!=='stat'){
 if(!bon&&!isBTax(s))ac.push(`<button class="ix-act" data-a="eFwd"><span>ส่งไปเดือนถัดไป</span>${ic('send',20)}</button>`);
 ac.push(`<button class="ix-act red" data-a="eDel"><span>ลบรายการ</span>${ic('trash',20)}</button>`);
@@ -8796,6 +8608,7 @@ if(k==='i'&&(nw||ch('t'))){const it=I.find(x=>x.id===id);if(it){it.t=d.t;it.v=''
 if(nw||ch('n'))put('n',d.n);
 if(k==='a'&&id===BONUS_ID){if(ch('bm'))setBox('abm_'+id,amtStr(d.bm));}
 else if(nw||chAmt('v')||(k==='i'&&ch('t')))put('v',amtStr(d.v));
+if(k==='d'&&(nw||chAmt('v'))){const r=D.find(x=>x.id===id);if(r)r.ok=false;}
 if(k==='p'&&d.type==='installment'){if(nw||ch('cur'))put('cur',String(planTerm(d.cur)));if(nw||ch('tot'))put('tot',String(planTerm(d.tot)));}
 if(k==='p'&&ch('note'))put('note',d.note);
 if(F.ct&&(nw||ch('ct')))put('ct',d.ct);
@@ -8820,7 +8633,6 @@ if(!document.querySelector('.modal-overlay.open'))say(s.back?'อีกเคร
 act.eDel=()=>{const s=S.sheet,k=s.kind,id=s.id;closeSheet();openRowDel(k,id);later();};
 act.eFwd=()=>{const s=S.sheet,k=s.kind;if(eDirty(s)){if(commitEdit(false)==null)return;}const id=s.id;closeSheet();openRowFwd(k,id);};
 act.eTax=()=>{const s=S.sheet;if(eDirty(s)&&commitEdit(false)==null)return;S.sheet=null;push('tax');};
-act.eBtax=()=>{S.sheet=null;applyBonusTax();draw();};
 document.addEventListener('focusout',e=>{const i=e.target.dataset&&e.target.dataset.i,s=S.sheet;if(!s||!s.d)return;if((i==='eV'&&!s.calc&&!(s.kind==='i'&&s.d.t==='%'))||i==='eVa'){const f=i==='eV'?'v':'va';if(!isBlank(s.d[f]))s.d[f]=f2(toNum(s.d[f]));later();}});
 SH.base=s=>{
 const v=s.v==null?money(gv('fBase')):s.v,dt=s.dt==null?gv('fBaseDt'):s.dt,l=live(),b=toNum(v);
@@ -8876,7 +8688,7 @@ if(CTX.yo)return CTX.yo;const o=[];
 rows.forEach((r,j)=>{
 const rec=r.L.rec,pm=x=>PM_N[x.pm]?x.pm:'bank',ac=(x,v)=>actHas(x)?nf(x.va):v,add=(k,m,n,v)=>{v=+v||0;if(v)o.push({k,m,n:yNm(n),j,v});};
 add('stat','bank','ประกันสังคม',r.t.sso);add('stat','bank','กองทุนสำรองเลี้ยงชีพ',r.t.pvd);
-(rec.d||[]).forEach(x=>{const tx=isTaxRow(x),v=nf(x.v);add(tx?'stat':dedCt(x)==='var'?'vari':'fix',pm(x),x.n,tx?v:ac(x,v));});
+r.t.d.forEach(x=>{const tx=isTaxRow(x),v=nf(x.v);add(tx?'stat':dedCt(x)==='var'?'vari':'fix',pm(x),x.n,tx?v:ac(x,v));});
 (rec.p||[]).forEach(x=>add('plan',pm(x),x.name,ac(x,planAmt(x))));
 (rec.i||[]).forEach(x=>add('inv','inv',x.n,invAmt(x,r.t.invBase)));
 (rec.x||[]).forEach(x=>{const v=nf(x&&x.v);if(v>0)add('acct','acct',x.n,ac(x,v));});
@@ -8905,7 +8717,7 @@ return CTX.yk=rows.map(r=>{
 const rec=r.L.rec,o=[],add=(k,n,v,x,nd)=>{if(v>0.004)o.push({k,n:yNm(n),v,dn:!!x.dn,nd:!nd&&!isDt(x.dt),late:!x.dn&&isDt(x.dt)&&x.dt<td,dt:isDt(x.dt)?x.dt:''});};
 (rec.a||[]).forEach(x=>add('inc',x.n,nf(x.v),x));(rec.o||[]).forEach(x=>add('inc',x.n,nf(x.v),x));
 add('stat','ประกันสังคม',r.t.sso,{dn:rec.ssoDn,dt:rec.ssoDt},1);add('stat','กองทุนสำรองเลี้ยงชีพ',r.t.pvd,{dn:rec.pvdDn,dt:rec.pvdDt},1);
-(rec.d||[]).forEach(x=>{const tx=isTaxRow(x);add(tx?'stat':dedCt(x)==='var'?'vari':'fix',x.n,!tx&&actHas(x)?nf(x.va):nf(x.v),x);});
+r.t.d.forEach(x=>{const tx=isTaxRow(x);add(tx?'stat':dedCt(x)==='var'?'vari':'fix',x.n,!tx&&actHas(x)?nf(x.va):nf(x.v),x);});
 (rec.p||[]).forEach(x=>add('plan',x.name,actHas(x)?nf(x.va):planAmt(x),x));(rec.i||[]).forEach(x=>add('inv',x.n,invAmt(x,r.t.invBase),x));
 (rec.x||[]).forEach(x=>add('acct',x.n,actHas(x)?nf(x.va):nf(x.v),x));
 const un=o.filter(x=>!x.dn),S1=a=>a.reduce((t,x)=>t+x.v,0);
@@ -9027,16 +8839,16 @@ return`<div class="ix-cols"><div><section class="ix-card pad ix-t14"><div class=
 }
 act.fcn=v=>{setFcN(+v);draw();};
 function yrTax(rows){
-const sum=f=>rows.reduce((a,r)=>a+f(r),0),r2=v=>Math.round(v*100)/100,{inc,non,tax,sso,pvd,n}=taxYearSum(CY),plan=sum(r=>r.t.totPlan+r.L.av.plan);
+const sum=f=>rows.reduce((a,r)=>a+f(r),0),r2=v=>Math.round(v*100)/100,{inc,non,tax,sso,pvd,n,est}=taxYearSum(CY),plan=sum(r=>r.t.totPlan+r.L.av.plan);
 const ex=Math.min(inc*.5,100000),per=personalDeduct(),net=Math.max(0,inc-ex-sso-pvd-per),due=progTax(net),gap=due-tax,ev=Math.abs(gap)<0.5;
 const h=ev?'ถ้ายื่นภาษีวันนี้ พอดี':gap>0?'ถ้ายื่นภาษีวันนี้ ต้องจ่ายเพิ่มประมาณ':'ถ้ายื่นภาษีวันนี้ ได้คืนประมาณ',m=v=>'−'+bt(v),yy=String(CY+543).slice(2),py=String(CY+542).slice(2);
 return`<div class="ix-cols"><div><section class="ix-card pad ix-t14"><div class="ix-lbl">${h}</div><div class="ix-big${!ev&&gap>0?' ix-warn':''}">${bt(ev?0:Math.abs(gap))}</div><div class="ix-s14${n<12?' ix-warn':''}">${n<12?`คิดจากสลิป ${n} งวด ยังไม่ครบ 12 งวด`:'คิดจากสลิปครบ 12 งวด'}</div><div class="ix-s13" style="margin-top:4px">นับเงินที่จ่ายในปี ${CY+543} คืองวด ธ.ค. ${py} ถึง พ.ย. ${yy} เหมือนใบ 50 ทวิ</div></section>
 ${sect('ที่มาของตัวเลข')}<section class="ix-card" style="padding:4px 20px">${line('เงินได้ที่เข้าฐานภาษี',bt(inc),'','','ty:inc')}${line('ค่าใช้จ่ายพนักงาน',m(ex),'','','ty:ex')}${line('ประกันสังคม + กองทุนฯ',m(sso+pvd))}${line('ค่าลดหย่อน',m(per),'','','ty:per')}${line('เงินได้สุทธิ',bt(net),1)}${line('ภาษีที่ต้องเสียทั้งปี',bt(due),'','','ty:due')}${line('หัก ณ ที่จ่ายไปแล้ว',m(tax))}${line(ev?'พอดี':gap>0?'ต้องจ่ายเพิ่ม':'ได้คืน',bt(ev?0:Math.abs(gap)),1)}</section></div>
 <div>${sect('ยอดรวมสำหรับยื่นภาษี')}<section class="ix-card" style="padding:4px 20px">${line('รายได้ไม่คิดภาษี',bt(non))}${line('ประกันสังคม',bt(sso))}${line('กองทุนสำรองเลี้ยงชีพ',bt(pvd))}</section>
 ${sect('ยอดรวมงวด ม.ค. – ธ.ค.')}<section class="ix-card" style="padding:4px 20px">${line('งบวันหยุดรวม',bt(sum(r=>r2(r.L.wkm))))}${line('งบวันธรรมดารวม',bt(sum(r=>r2(r.L.wdm))))}${line('ผ่อนและประกันรวม',bt(plan))}</section>
-<p class="ix-note" style="margin-top:12px">เป็นการประมาณเพื่อวางแผน ไม่ใช่ยอดตามแบบยื่นภาษีจริง ค่าลดหย่อนใช้ชุดที่ตั้งไว้ในหน้าคำนวณภาษี</p><div style="margin:6px 16px 0"><button class="ix-ghost" data-a="toTax">แก้ค่าลดหย่อนปี ${CY+543}</button></div></div></div>`;
+<p class="ix-note" style="margin-top:12px">เป็นการประมาณเพื่อวางแผน ไม่ใช่ยอดตามแบบยื่นภาษีจริง ค่าลดหย่อนใช้ชุดที่ตั้งไว้ในแท็บลดหย่อน${est?` ภาษีที่หักแล้ว ${est} งวดเป็นยอดที่แอปคิดให้ เพราะยังไม่ได้กรอกตามสลิป`:''}</p><div style="margin:6px 16px 0"><button class="ix-ghost" data-a="toTax">แก้ค่าลดหย่อนปี ${CY+543}</button></div></div></div>`;
 }
-act.toTax=()=>{setTab('main');push('tax');};
+act.toTax=()=>{setTab('ded');};
 PG.slipyr={t:'เทียบสลิป',h(){
 const a=slipYearData('sal'),b=slipYearData('bon'),w=d=>Math.abs(d)<0.005?'ตรงกัน':(d<0?'ขาด ':'เกิน ')+'฿'+f2(d),cl=d=>Math.abs(d)<0.005?'ix-ok':d<0?'ix-warn':'ix-ok';
 const tb=(y,t)=>{const r=y.rows.filter(x=>x.t);return sect(t,`<span>${y.nSlip?'กรอกแล้ว '+y.nSlip+' เดือน':'ยังไม่กรอก'}</span>`)+(r.length?`<section class="ix-card rows">${r.map(x=>`<button class="ix-row" data-a="slipM" data-v="${x.mi}"><span class="n"><span class="ix-n1">${MF[x.mi]}</span><span class="ix-s13" style="display:block">คำนวณ ${bt(x.c)}${x.has?' · สลิป '+bt(x.slip):''}</span></span><span class="v ${x.has?cl(x.diff):'l'}">${x.has?w(x.diff):'ยังไม่กรอก'}</span>${CHEV}</button>`).join('')}</section>`:note('ปีนี้ยังไม่มีเดือนที่มีโบนัส'));};
@@ -9150,66 +8962,95 @@ const showB=lb.row||slipHas(gv('fSlipB')),r2=slipYearData('sal');
 return head+`<main><div class="ix-cols"><div>${box('fSlip','slip',`รับสุทธิตามสลิปเงินเดือน ${mn}`,sp.sal)}
 ${sect('สลิปโบนัส')}${showB?box('fSlipB','slipb',`รับสุทธิตามสลิปโบนัส ${mn}`,lb.bonus-lb.btax)+(lb.row?'':note('เดือนนี้ไม่มีแถวโบนัส ถ้ากรอกไว้ผิดเดือน ให้ลบยอดนี้ออก')):`<section class="ix-card" style="padding:16px 20px;display:flex;align-items:center;gap:14px;color:var(--ix-sub)">${ic('gift',24)}<span style="font-size:15px;line-height:21px">เดือนนี้ไม่มีโบนัส ช่องกรอกจะแสดงใน พ.ค. และ พ.ย.</span></section>`}</div>
 <div>${sect('ไล่เทียบกับสลิปทีละบรรทัด')}<section class="ix-card" style="padding:4px 20px">${lines}</section>${oth.length?note(oth.join(' และ ')+' จึงไม่นับในสลิปนี้'):''}
-${sect('จุดที่มักทำให้ไม่ตรง')}<section class="ix-card" style="padding:0 20px">${tip('ค่า OT',`แอปคิดชั่วโมงละ ${bt(p.hr)} จากฐาน ÷ 23 ÷ 8 บริษัทอาจหารด้วยตัวอื่น หรือตัดรอบ OT คนละช่วง`)}${tip('ภาษี','ยอดจากหน้าคำนวณภาษีเป็นค่าประมาณ ถ้าสลิปหักไม่เท่ากัน ให้แก้เป็นยอดตามสลิป')}${tip('ประกันสังคมและกองทุนฯ','แอปคิดให้อัตโนมัติ ถ้าสลิปไม่เท่านี้ กรอกยอดจริงทับในรายการได้')}${tip('วันที่ของรายการ','นับเฉพาะรายการที่ลงวันที่ตรงกับวันเงินเดือนออก รายการที่ลงวันอื่นจะไม่อยู่ในสลิปนี้')}</section>
+${sect('จุดที่มักทำให้ไม่ตรง')}<section class="ix-card" style="padding:0 20px">${tip('ค่า OT',`แอปคิดชั่วโมงละ ${bt(p.hr)} จากฐาน ÷ 23 ÷ 8 บริษัทอาจหารด้วยตัวอื่น หรือตัดรอบ OT คนละช่วง`)}${tip('ภาษี','แอปคิดให้ตามสูตรของบริษัท ถ้าสลิปหักไม่เท่ากัน ใส่ยอดตามสลิปทับได้ เดือนถัดไปจะคิดต่อจากยอดนั้น')}${tip('ประกันสังคมและกองทุนฯ','แอปคิดให้อัตโนมัติ ถ้าสลิปไม่เท่านี้ กรอกยอดจริงทับในรายการได้')}${tip('วันที่ของรายการ','นับเฉพาะรายการที่ลงวันที่ตรงกับวันเงินเดือนออก รายการที่ลงวันอื่นจะไม่อยู่ในสลิปนี้')}</section>
 ${sect('ทั้งปี')}<section class="ix-card rows">${row('go','slipyr','เทียบสลิปทุกเดือน',r2.nSlip?'กรอกแล้ว '+r2.nSlip+' เดือน':'')}</section></div></div></main>`;
 }};
 inp.slip=v=>setBox('fSlip',amtStr(v));inp.slipb=v=>setBox('fSlipB',amtStr(v));
-const TXM=[['running','ตามบริษัท'],['total','รายได้รวม'],['sal','ฐาน']];
-function taxSteps(l){
-const mode=gv('txMode'),t=l.L.t,per=personalDeduct(),o=[],a=(n,v,b)=>o.push([n,v,b]);
-if(mode==='running'){
-if(!lastCo)return{o,per};
-const p=lastCo.cur,s=p.s,soc=p.so+p.pv;
+function taxAuto(id){
+const l=live(),k=id||'_new',me={id:k,n:'',ct:'tax',v:''},has=l.rec.d.some(x=>x.id===k),d=has?l.rec.d.map(x=>x.id===k?{...x,ct:'tax',v:''}:x):l.rec.d.concat(me);
+const r=dOf({...l.rec,d},l.ym).find(x=>x.id===k);return r&&r.au?+r.v:null;
+}
+const taxDiff=(c,v)=>{const d=sat(v-c);return`แอปคิดได้ ${bt(c)} ${Math.abs(d)<0.015?'<span class="ix-ok">ตรงกัน</span>':`<span class="ix-warn">${d>0?'หักจริงมากกว่า':'หักจริงน้อยกว่า'} ฿${f2(d)}</span>`}`;};
+const perT=v=>v%1?bt(v):b0(v);
+function taxSteps(T){
+const p=T.cur,s=p.s,o=[],a=(n,v,b)=>o.push(line(n,v,b));
 if(p.k>1)a(`รายได้สะสม ${p.k-1} งวดก่อน`,bt(p.yi));
-a(`รายได้ประจำ ${bt(p.reg)} × ${p.rem} งวด`,bt(p.reg*p.rem));a('รายได้ทั้งปีที่คาด',bt(s.proj),1);a('ค่าใช้จ่ายพนักงาน','−'+bt(s.ex));a('ประกันสังคม + กองทุนฯ','−'+bt(soc));a('ค่าลดหย่อน','−'+bt(per));a('เงินได้สุทธิ',bt(s.n0),1);
-a('ภาษีทั้งปี',bt(s.t0));if(p.k>1)a(`หักไปแล้ว ${p.k-1} งวด`,'−'+bt(p.yt));a(`ภาษีรายได้ประจำ (หาร ${p.rem} งวด)`,bt(s.a),1);a(`ภาษีของรายได้เฉพาะเดือน ${bt(p.irr)}`,bt(s.b),1);
-return{o,per};
+a(`รายได้ประจำ ${bt(p.reg)} × ${p.rem} งวด`,bt(p.reg*p.rem));a('รายได้ทั้งปีที่คาด',bt(s.proj),1);a('ค่าใช้จ่ายพนักงาน','−'+bt(s.ex));a('ประกันสังคม + กองทุนฯ','−'+bt(p.so+p.pv));a('ค่าลดหย่อน','−'+bt(T.per));a('เงินได้สุทธิ',bt(s.n0),1);
+a('ภาษีทั้งปี',bt(s.t0));if(p.k>1)a(`หักไปแล้ว ${p.k-1} งวด`,'−'+bt(p.yt));a(`ภาษีรายได้ประจำ (หาร ${p.rem} งวด)`,bt(s.a),1);a(`ภาษีของรายได้เฉพาะเดือน ${bt(p.irr)}`,bt(s.b),1);a('ภาษีเดือนนี้',bt(s.v),1);
+return o.join('');
 }
-const soc=(getSso()+getPvd())*12,bon=nf(((l.rec.a||[]).find(x=>x.id===BONUS_ID)||{}).v),yr=(mode==='total'?t.base+t.totOT+t.totA-bon:t.base)*12;
-const ex=Math.min(yr*.5,100000),net=Math.max(0,yr-ex-per-soc),tx=progTax(net),top=(BRAK.slice().reverse().find(b=>net>b.a)||{r:0}).r;
-a('รายได้ทั้งปีที่คาด',bt(yr));a('ค่าใช้จ่ายพนักงาน','−'+bt(ex));a('ประกันสังคม + กองทุนฯ','−'+bt(soc));a('ค่าลดหย่อน','−'+bt(per));a('เงินได้สุทธิ',bt(net),1);a('อัตราสูงสุดที่ถึง',(top*100)+'%');a('ภาษีทั้งปี',bt(tx),1);
-return{o,per};
-}
-function taxKinds(l,T){
-const map=taxRegMap(),p=T.cur,t=l.L.t,k=(n,v,on,id)=>`<div class="ix-swrow" style="min-height:60px"><span style="flex:1 1 0;min-width:0">${esc(n)}<span class="ix-s13" style="display:block">${v} · ${on?'ประจำ':'เฉพาะเดือน'}</span></span>${id?sw(on,'txReg','นับ '+esc(n)+' เป็นรายได้ประจำ',id):''}</div>`;
-return sect('รายได้ที่คิดภาษี',`<span style="font-size:15px;font-weight:600">${bt(p.reg+p.irr)}</span>`)+`<section class="ix-card" style="padding:0 20px">${k('เงินเดือนฐาน',bt(t.base),true)}${l.rec.a.filter(x=>x.id!==BONUS_ID&&nf(x.v)).map(x=>k(x.n||'ไม่มีชื่อ',bt(nf(x.v)),taxIsReg(x.n,map),x.id)).join('')}${p.ot?k('ค่า OT',bt(p.ot),false):''}${p.abs?k('หักขาดงานหรือลา','−'+bt(p.abs),false):''}</section>${note('เปิดสวิตช์ที่รายได้ซึ่งได้เท่าเดิมทุกเดือน บริษัทจะคาดไปถึงสิ้นปี ที่ปิดไว้คิดภาษีเฉพาะเดือนที่ได้'+(p.non?` · รายได้อื่นๆ ${bt(p.non)} ไม่ถูกคิดภาษี ถ้าในสลิปรวมอยู่ในรายได้คิดภาษี ให้ย้ายไปไว้ในค่าเพิ่มเติม`:''))}`;
-}
-function taxCheck(T){
-const R=(n,c,v)=>{const d=v==null?0:sat(c-v),ok=Math.abs(d)<0.015;return`<div class="ix-krow"><span class="n"><span class="ix-n1">${n}</span><span class="ix-s13" style="display:block">คำนวณ ${bt(c)}${v==null?'':' · หักจริง '+bt(v)}</span></span><span class="v ${v==null?'':ok?'ix-ok':'ix-warn'}" style="font-size:15px;font-weight:600">${v==null?'ยังไม่กรอก':ok?'ตรงกัน':(d>0?'แอปสูงกว่า ฿':'แอปต่ำกว่า ฿')+f2(d)}</span></div>`;};
-const L=[];T.P.forEach(p=>{const n=ymTh(p.ym);if(!p.has)L.push(`<div class="ix-krow"><span class="n"><span class="ix-n1">${n}</span><span class="ix-s13" style="display:block">ประมาณ ${bt(p.s.v)}</span></span><span class="v" style="font-size:15px;font-weight:400;color:var(--ix-sub)">ไม่มีข้อมูล</span></div>`);else{L.push(R(n,p.s.v,p.tax));if(p.bon>0)L.push(R('โบนัส '+n,p.bv,p.btax));}});
-return sect('เทียบกับที่หักจริง',`<span>ปีภาษี ${T.y+543}</span>`)+`<section class="ix-card rows">${L.reverse().join('')}</section>${note('ภาษีที่หักจริงมาจากยอดภาษีในรายการหักของแต่ละเดือน ใส่ตามสลิปทุกเดือนแล้วเดือนถัดไปจะแม่น')}`;
-}
-function taxFitBox(T){
-const f=T.fit;if(!f||Math.abs(f.v-T.per)<(f.tight?0.5:f.gaps?5000:200))return'';
-const ok=nf(gv('tx5'))+f.v-T.per>-0.005;
-return`<section class="ix-card pad ix-t14"><div class="ix-lbl">บริษัทใช้ค่าลดหย่อนรวม</div><div style="font-size:24px;line-height:1.35;font-weight:700;margin:4px 0">${f.tight?bt(f.v):'ประมาณ '+b0(f.v)}</div><div class="ix-s14">คิดย้อนจากภาษีที่หักจริง ${f.n} งวดล่าสุด${f.gaps?` ยังขาดข้อมูล ${f.gaps} งวด`:''} แอปตั้งไว้ ${b0(T.per)}</div>${ok?`<button class="ix-ghost ix-t14" data-a="txFit">ปรับให้เท่าบริษัท</button>`:'<div class="ix-s14 ix-warn" style="margin-top:8px">น้อยกว่าที่ตั้งไว้ ลองปิดค่าลดหย่อนที่ไม่ได้แจ้งบริษัท</div>'}</section>`;
-}
-PG.tax={t:'คำนวณภาษี',one:false,enter(){if(CT!==12){calcTax();}},h(){
-const l=live(),L=l.L,head=backHead('คำนวณภาษี');if(!L)return head+firstRun();
-calcTax();
-const mode=gv('txMode'),mt=lastTax||0,cur=getRegularTaxFromD(l.rec.d),d=Math.round((mt-cur)*100)/100,s=taxSteps(l),nk=nf(gv('tx3')),nk2=nf(gv('tx3b')),mk=['total','running'].includes(mode)?mode:'sal',T=mk==='running'?lastCo:null;
-const sws=(id,n,amt)=>`<div class="ix-swrow" style="min-height:58px"><span>${n} <span class="ix-s13">${amt}</span></span>${sw($(id).checked,'txSw',n,id)}</div>`;
-const stp=(id,n,sub,v,mx)=>`<div class="ix-swrow" style="min-height:64px"><span style="flex:1 1 0;min-width:0">${n}<span class="ix-s13" style="display:block">${sub}</span></span><span class="ix-cnt"><button data-a="txN" data-v="${id}:-1" aria-label="ลด ${n}"${v<=0?' disabled':''}>${ic('minus',18,2.4)}</button><b>${v}</b><button data-a="txN" data-v="${id}:1" aria-label="เพิ่ม ${n}"${v>=mx?' disabled':''}>${ic('plus',18,2.4)}</button></span></div>`;
-const fld=(i,id,n,sub)=>`<div class="ix-swrow" style="min-height:58px"><label for="ix-${i}">${n} <span class="ix-s13 ix-nw">${sub}</span></label><input class="ix-field" id="ix-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${nf(gv(id))?money(gv(id)):''}" placeholder="฿0"></div>`;
-return head+`<main><div class="ix-cols"><div><section class="ix-card pad ix-t6" style="padding-bottom:20px"><div class="ix-lbl">ภาษีที่ควรหักเดือนนี้</div><div class="ix-big">${bt(mt)}</div><div class="ix-s14">${cur>0?`ตอนนี้ใช้ ${bt(cur)} ${Math.abs(d)<0.005?'เท่ากัน':(d>0?'ควรหักเพิ่ม ฿':'หักเกินไป ฿')+f2(d)}`:'ยังไม่ได้ใส่ภาษีในรายการหัก'}</div>${T&&T.cur.bon>0?`<div class="ix-s14">ภาษีโบนัส ${bt(T.cur.bv)}</div>`:''}
-<div class="ix-t14">${seg(TXM.map(x=>[x[0]==='sal'?txSal():x[0],x[1]]),mk==='sal'?txSal():mk,'txMode','ฐานรายได้ที่ใช้คิด')}</div><p class="ix-s13" style="margin:10px 4px 0">${{total:'เงินเดือน + OT + เบี้ย ของเดือนนี้ คูณ 12',sal:'เงินเดือนฐานอย่างเดียว คูณ 12',running:'สูตรเดียวกับสลิป รายได้ประจำเฉลี่ยทั้งปี ส่วน OT คิดภาษีเฉพาะเดือนที่ได้'}[mk]}</p>${T&&nf(gv('txNonTax'))?`<div style="border-top:1px solid var(--ix-line);margin-top:12px">${fld('txNt','txNonTax','รายได้ไม่คิดภาษี','ต่อเดือน')}</div>`:''}</section>${T?taxFitBox(T):''}
-${sect('ค่าลดหย่อน',`<span style="font-size:15px;font-weight:600">${b0(s.per)}</span>`)}<section class="ix-card" style="padding:0 20px">${sws('tx1','ส่วนตัว','฿60,000')}${sws('tx2','คู่สมรสไม่มีรายได้','฿60,000')}${stp('tx3','บุตร','คนละ ฿30,000',nk,10)}${stp('tx3b','บุตรคนที่ 2 ขึ้นไป','เกิดตั้งแต่ปี 2561 เพิ่มอีก ฿30,000',Math.min(nk2,Math.max(0,nk-1)),Math.min(9,Math.max(0,nk-1)))}${stp('tx4','เลี้ยงดูบิดามารดา','คนละ ฿30,000',nf(gv('tx4')),4)}${fld('txF','tx5','ประกัน กองทุน และอื่นๆ','ต่อปี')}</section><div style="margin:4px 16px 0"><button class="ix-ghost" data-a="txClr">ล้างค่าลดหย่อน</button></div>${T?taxKinds(l,T):''}</div>
-<div>${sect('วิธีคิด')}<section class="ix-card" style="padding:4px 20px">${s.o.map(x=>line(x[0],x[1],x[2])).join('')}${T?line('ภาษีเดือนนี้',bt(mt),1):''}</section>${note(T?'ปีภาษีนับตามวันที่จ่าย งวด ธ.ค. จ่ายเดือน ม.ค. จึงเป็นงวดแรกของปีถัดไป':'รายได้อื่นๆ ไม่ถูกนำมาคิดภาษี เป็นค่าประมาณตามอัตราภาษีเงินได้บุคคลธรรมดา ค่าลดหย่อนจำแยกของแต่ละปี')}${T?taxCheck(T):''}</div></div></main>
-<div class="ix-dock"><button class="ix-cta" data-a="txUse"><span>ใช้ ${bt(mt)} ในรายการหัก</span></button></div>`;
+PG.tax={t:'วิธีคิดภาษี',one:false,h(){
+const l=live(),L=l.L,head=backHead('ภาษีเดือนนี้');if(!L)return head+firstRun();
+const T=coTax(l.ym,l.rec),p=T.cur,map=taxRegMap(taxSetFor(CY)),rows=l.rec.d.filter(isTaxRow),mn=MF[S.mi];
+const card=(t,bon,c,v)=>{const r=rows.find(x=>(x.id===BONUS_TAX_ID)===bon);
+return`<section class="ix-card pad ${bon?'ix-t14':'ix-t6'}" data-k="tx${+bon}"><div class="ix-lbl">${t}</div><div class="ix-big">${bt(!r?0:v??c)}</div><div class="ix-s14">${!r?'เดือนนี้ไม่มีรายการภาษี แอปจึงไม่หัก':v==null?'แอปคิดให้ ถ้าสลิปหักไม่เท่านี้ ใส่ยอดตามสลิปได้':'กรอกเอง · '+taxDiff(c,v)}</div>${!r?`<button class="ix-ghost ix-t10" data-a="taxAdd" data-v="${+bon}">ให้แอปหักภาษี ${bt(c)}</button>`:v==null?`<button class="ix-ghost ix-t10" data-a="edit" data-v="d:${esc(r.id)}">ใส่ยอดตามสลิป</button>`:`<button class="ix-ghost ix-t10" data-a="taxAu" data-v="${+bon}">ให้แอปคิดเอง ${bt(c)}</button>`}</section>`;};
+const inc=(n,k,v)=>line(`${esc(n)} <span class="ix-s13">${k}</span>`,v),R='ประจำ',I='เฉพาะเดือน';
+return head+`<main><div class="ix-cols"><div>${card('ภาษีหัก ณ ที่จ่าย '+mn,false,p.s.v,p.tax)}${p.bon>0?card('ภาษีของโบนัส '+bt(p.bon),true,p.bv,p.btax):''}
+${sect('รายได้ที่คิดภาษี',`<span style="font-size:15px;font-weight:600">${bt(p.reg+p.irr)}</span>`)}<section class="ix-card" style="padding:4px 20px">${inc('เงินเดือนฐาน',R,bt(nf(l.rec.base)))}${l.rec.a.filter(x=>x.id!==BONUS_ID&&nf(x.v)).map(x=>inc(x.n||'ไม่มีชื่อ',taxIsReg(x.n,map)?R:I,bt(nf(x.v)))).join('')}${p.ot?inc('ค่า OT',I,bt(p.ot)):''}${p.abs?inc('หักขาดงานหรือลา',I,'−'+bt(p.abs)):''}${nf(taxSetFor(CY).nonTax)?inc('รายได้ไม่คิดภาษี',R,'−'+bt(nf(taxSetFor(CY).nonTax))):''}</section>${note(L.t.totO>0.004?`รายได้อื่นๆ ${bt(L.t.totO)} ไม่ถูกคิดภาษี ถ้าในสลิปรวมอยู่ในรายได้คิดภาษี ให้ย้ายไปไว้ในค่าเพิ่มเติม`:'')}</div>
+<div>${sect('วิธีคิด',`<span>งวดที่ ${p.k} ของปีภาษี ${T.y+543}</span>`)}<section class="ix-card" style="padding:4px 20px">${taxSteps(T)}</section>${note('สูตรเดียวกับสลิปของบริษัท ปีภาษีนับตามวันที่จ่าย งวด ธ.ค. จ่ายเดือน ม.ค. จึงเป็นงวดแรกของปีถัดไป')}
+<section class="ix-card rows ix-t14">${row('tab','ded','ค่าลดหย่อน',perT(T.per))}</section></div></div></main>`;
 }};
-act.txReg=id=>{
-const x=live().rec.a.find(r=>r.id===id);if(!x)return;
-const k=String(x.n||'').trim(),m=taxRegMap(),on=!taxIsReg(k,m);delete m[k];if(taxIsReg(k,m)!==on)m[k]=on?1:0;
-const ks=Object.keys(m).sort();setBox('txReg',ks.length?JSON.stringify(Object.fromEntries(ks.map(q=>[q,m[q]]))):'');draw();
+act.taxAdd=b=>{
+const bon=b==='1',id=bon?BONUS_TAX_ID:uid();
+D=colD().concat({id,n:bon?'ภาษีหัก ณ ที่จ่าย (โบนัส)':'ภาษีหัก ณ ที่จ่าย',v:'',pm:'bank',ct:'tax',ok:false,dn:false,dt:live().pay});rD();
+formDirty=true;_blankYm=null;ckAutoSave();draw();
 };
-act.txFit=()=>{const T=lastCo;if(!T||!T.fit)return;setBox('tx5',amtStr(Math.max(0,nf(gv('tx5'))+T.fit.v-T.per)));draw();say('ปรับค่าลดหย่อนให้เท่าบริษัทแล้ว');};
-const txSal=()=>[...$('txMode').options].map(o=>o.value).find(v=>v!=='total'&&v!=='running');
-act.txMode=v=>{setBox('txMode',v);draw();};
-act.txSw=id=>{const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}));draw();};
-act.txN=v=>{const p=v.split(':'),n=Math.max(0,nf(gv(p[0]))+(+p[1]));setBox(p[0],String(n));if(p[0]==='tx3'&&nf(gv('tx3b'))>Math.max(0,n-1))setBox('tx3b',String(Math.max(0,n-1)));draw();};
-inp.txF=v=>setBox('tx5',amtStr(v)||'0');inp.txNt=v=>setBox('txNonTax',amtStr(v)||'0');
-act.txUse=()=>{applyTax();formDirty=true;_blankYm=null;ckAutoSave();goBack();};
-act.txClr=()=>{clrTax();calcTax();draw();say('ล้างค่าลดหย่อนแล้ว');};
+act.taxAu=b=>{
+const l=live(),ids=l.rec.d.filter(x=>isTaxRow(x)&&(x.id===BONUS_TAX_ID)===(b==='1')&&!taxBlank(x)).map(x=>[x.id,x.v]);
+const put=a=>{a.forEach(([id,v])=>{const r=D.find(x=>x.id===id);if(r)r.ok=false;setBox('dv_'+id,v);});formDirty=true;_blankYm=null;ckAutoSave();draw();};
+put(ids.map(x=>[x[0],'']));say('แอปคิดภาษีให้แล้ว',{undo:()=>put(ids)});
+};
+function taxRange(y){
+const ys=Object.keys(TAXSET).map(Number).filter(n=>n&&isPlainObj(TAXSET[n])).sort((a,b)=>a-b);
+if(ys.length<2)return'ใช้กับทุกเดือน ทุกปี';
+const k=ys.filter(n=>n<=y).pop()||ys[0],i=ys.indexOf(k),nx=ys[i+1],E=n=>n+543;
+return!i?`ใช้กับทุกเดือน จนถึงปี ${E(nx-1)}`:!nx?`ใช้กับทุกเดือน ตั้งแต่ปี ${E(k)} เป็นต้นไป`:nx-1===k?`ใช้กับทุกเดือนของปี ${E(k)}`:`ใช้กับทุกเดือน ปี ${E(k)} ถึง ${E(nx-1)}`;
+}
+function taxFitBox(f,per,o){
+if(!f||Math.abs(f.v-per)<(f.tight?0.5:f.gaps?5000:200))return'';
+return`<section class="ix-card pad ix-t14" data-k="fit"><div class="ix-lbl">บริษัทใช้ค่าลดหย่อนรวม</div><div style="font-size:24px;line-height:1.35;font-weight:700;margin:4px 0">${f.tight?bt(f.v):'ประมาณ '+b0(f.v)}</div><div class="ix-s14">คิดย้อนจากภาษีที่หักจริง ${f.n} งวดล่าสุด${f.gaps?` ยังขาดข้อมูล ${f.gaps} งวด`:''} แอปตั้งไว้ ${perT(per)}</div>${nf(o.fund)+f.v-per>-0.005?`<button class="ix-ghost ix-t14" data-a="txFit">ปรับให้เท่าบริษัท</button>`:'<div class="ix-s14 ix-warn" style="margin-top:8px">น้อยกว่าที่ตั้งไว้ ลองปิดค่าลดหย่อนที่ไม่ได้แจ้งบริษัท</div>'}</section>`;
+}
+function taxKinds(o,P,l){
+const map=taxRegMap(o),ns=[];(P||[]).map(p=>p.ym).concat(l.ym).forEach(m=>((m===l.ym?l.rec:DB[m]||{}).a||[]).forEach(x=>{const n=String((x&&x.n)||'').trim();if(n&&x.id!==BONUS_ID&&!ns.includes(n))ns.push(n);}));
+if(!ns.length)return'';
+return sect('รายได้แบบไหนคิดภาษีทั้งปี')+`<section class="ix-card" style="padding:0 20px">${ns.map(n=>{const on=taxIsReg(n,map);return`<div class="ix-swrow" style="min-height:60px"><span style="flex:1 1 0;min-width:0">${esc(n)}<span class="ix-s13" style="display:block">${on?'ได้ประจำทุกเดือน':'คิดเฉพาะเดือนที่ได้'}</span></span>${sw(on,'txReg','นับ '+esc(n)+' เป็นรายได้ประจำ',esc(n))}</div>`;}).join('')}</section>${note('เปิดสวิตช์ที่รายได้ซึ่งได้เท่าเดิมทุกเดือน บริษัทจะคาดไปถึงสิ้นปี เงินเดือนฐานนับเป็นประจำ ส่วน OT คิดเฉพาะเดือนที่ได้เสมอ')}`;
+}
+function taxList(P){
+const st=(c,v)=>v==null?['','แอปคิดให้']:Math.abs(sat(c-v))<0.015?['ix-ok','ตรงกับที่แอปคิด']:['ix-warn',`แอปคิดได้ ${bt(c)}`];
+const R=(p,n,c,v)=>{const s=st(c,v);return row('taxM',p.ym,n,bt(v??c),{sub:`<span class="${s[0]}">${s[1]}</span>`});};
+const o=[];P.forEach(p=>{const n=ymTh(p.ym);
+if(!p.has)o.push(`<div class="ix-krow"><span class="n"><span class="ix-n1">${n}</span><span class="ix-s13" style="display:block">ยังไม่มีข้อมูล ใช้ยอดประมาณ</span></span><span class="v" style="font-size:15px;font-weight:400;color:var(--ix-sub)">${bt(p.s.v)}</span></div>`);
+else{o.push(R(p,n,p.s.v,p.tax));if(p.bon>0)o.push(R(p,'โบนัส '+n,p.bv,p.btax));}});
+return o.join('');
+}
+TB.ded=()=>{
+const l=live(),o=taxSetFor(CY),per=personalDeduct(CY),P=taxYear(CY,l.ym,l.rec),T=l.L?coTax(l.ym,l.rec):null,nk=nf(o.kids),fit=taxFit(CY,l.ym,l.rec),N=P?P.filter(p=>p.has&&(p.tax!=null||p.btax!=null)).length:0;
+const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY+543}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div></div><h1 class="ix-h1">ลดหย่อน</h1><p class="ix-lead">${taxRange(CY)}</p></header>`;
+const sws=(f,n,amt)=>`<div class="ix-swrow" style="min-height:58px"><span>${n} <span class="ix-s13">${amt}</span></span>${sw(o[f],'txSw',n,f)}</div>`;
+const stp=(f,n,sub,v,mx)=>`<div class="ix-swrow" style="min-height:64px"><span style="flex:1 1 0;min-width:0">${n}<span class="ix-s13" style="display:block">${sub}</span></span><span class="ix-cnt"><button data-a="txN" data-v="${f}:-1" aria-label="ลด ${n}"${v<=0?' disabled':''}>${ic('minus',18,2.4)}</button><b>${v}</b><button data-a="txN" data-v="${f}:1" aria-label="เพิ่ม ${n}"${v>=mx?' disabled':''}>${ic('plus',18,2.4)}</button></span></div>`;
+const fld=(i,f,n,sub)=>`<div class="ix-swrow" style="min-height:58px"><label for="ix-${i}">${n} <span class="ix-s13 ix-nw">${sub}</span></label><input class="ix-field" id="ix-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${nf(o[f])?money(o[f]):''}" placeholder="฿0"></div>`;
+return head+`<main><div class="ix-cols"><div><section class="ix-card pad ix-t14" data-k="hero"><div class="ix-lbl">ค่าลดหย่อนรวมต่อปี</div><div class="ix-big">${perT(per)}</div><div class="ix-s14">ตั้งครั้งเดียว แอปใช้คิดภาษีหัก ณ ที่จ่ายให้ทุกเดือน</div></section>${T?`<section class="ix-card rows ix-t14">${row('go','tax','ภาษี'+mName(CY,S.mi),bt(l.L.t.taxDed),{sub:l.L.t.d.some(x=>x.au)?'แอปคิดให้ แตะเพื่อดูวิธีคิด':'แตะเพื่อดูวิธีคิด'})}</section>`:''}${taxFitBox(fit,per,o)}
+${sect('ค่าลดหย่อนที่ใช้')}<section class="ix-card" style="padding:0 20px">${sws('self','ส่วนตัว','฿60,000')}${sws('spouse','คู่สมรสไม่มีรายได้','฿60,000')}${stp('kids','บุตร','คนละ ฿30,000',nk,10)}${stp('kids60','บุตรคนที่ 2 ขึ้นไป','เกิดตั้งแต่ปี 2561 เพิ่มอีก ฿30,000',Math.min(nf(o.kids60),Math.max(0,nk-1)),Math.min(9,Math.max(0,nk-1)))}${stp('parents','เลี้ยงดูบิดามารดา','คนละ ฿30,000',nf(o.parents),4)}${fld('txF','fund','ประกัน กองทุน และอื่นๆ','ต่อปี')}${nf(o.nonTax)?fld('txNt','nonTax','รายได้ไม่คิดภาษี','ต่อเดือน'):''}</section>${note('ใส่เท่าที่แจ้งบริษัทไว้ ประกันสังคม กองทุนสำรองเลี้ยงชีพ และค่าใช้จ่ายพนักงาน แอปหักให้อยู่แล้ว ถ้าปีไหนเปลี่ยน ให้เลือกปีนั้นแล้วแก้ ปีอื่นที่ตั้งไว้แล้วไม่เปลี่ยนตาม')}<div style="margin:4px 16px 0"><button class="ix-ghost" data-a="txClr">ล้างค่าลดหย่อน</button></div></div>
+<div>${P?sect('ภาษีแต่ละงวด',`<span>ปีภาษี ${CY+543}</span>`)+`<section class="ix-card rows">${taxList(P)}</section>${note(`งวดที่ใส่ยอดตามสลิปแล้วแอปใช้ยอดนั้น งวดที่เหลือแอปคิดให้ นับตามวันที่จ่าย งวด ธ.ค. ${String(CY+542).slice(2)} จ่ายเดือน ม.ค. จึงอยู่ในปีนี้`)}${N||taxEarly().length?`<div style="margin:4px 16px 0"><button class="ix-ghost" data-a="sheet" data-v="taxAll">ให้แอปคิดแทนยอดที่กรอกไว้</button></div>`:''}`:''}${taxKinds(o,P,l)}</div></div></main>`;
+};
+SH.taxAll=()=>{
+const e=taxEarly(),P=taxYear(CY)||[],n=P.filter(p=>p.has&&taxTyped(p.ym).length).length;
+return actionSheet('ให้แอปคิดแทนยอดที่กรอกไว้','งวดที่จ่ายแล้วควรเก็บยอดตามสลิปไว้ เพราะเดือนถัดไปคิดต่อจากยอดที่ถูกหักจริง',[...(e.length?[[`เฉพาะ ${e.length} งวดที่ยังไม่ถึงวันจ่าย`,'taxAll','e']]:[]),...(n?[[`ทั้ง ${n} งวดของปีภาษี ${CY+543}`,'taxAll','y',1]]:[])]);
+};
+act.taxAll=v=>{
+S.sheet=null;const ms=v==='e'?taxEarly():(taxYear(CY)||[]).map(p=>p.ym),old=taxRowsSet(ms.flatMap(taxTyped));draw();
+if(old&&old.length)say(`แอปคิดภาษีให้ ${new Set(old.map(x=>x[0])).size} งวดแล้ว`,{undo:()=>{taxRowsSet(old);draw();}});
+};
+act.taxM=m=>{goMonth(+m.slice(0,4),+m.slice(5)-1);push('tax');};
+act.txReg=k=>{
+const m=taxRegMap(taxSetFor(CY)),on=!taxIsReg(k,m);delete m[k];if(taxIsReg(k,m)!==on)m[k]=on?1:0;
+const ks=Object.keys(m).sort();taxSetPut({reg:ks.length?JSON.stringify(Object.fromEntries(ks.map(q=>[q,m[q]]))):''});draw();
+};
+act.txFit=()=>{const l=live(),f=taxFit(CY,l.ym,l.rec),o=taxSetFor(CY);if(!f)return;taxSetPut({fund:amtStr(Math.max(0,nf(o.fund)+f.v-personalDeduct(CY)))||'0'});draw();say('ปรับค่าลดหย่อนให้เท่าบริษัทแล้ว',{undo:()=>{taxSetPut(o);draw();}});};
+act.txSw=f=>{taxSetPut({[f]:!taxSetFor(CY)[f]});draw();};
+act.txN=v=>{const p=v.split(':'),o=taxSetFor(CY),n=Math.max(0,nf(o[p[0]])+(+p[1])),c={[p[0]]:String(n)};if(p[0]==='kids'&&nf(o.kids60)>Math.max(0,n-1))c.kids60=String(Math.max(0,n-1));taxSetPut(c);draw();};
+inp.txF=v=>taxSetPut({fund:amtStr(v)||'0'});inp.txNt=v=>taxSetPut({nonTax:amtStr(v)||'0'});
+act.txClr=()=>{const o=taxSetFor(CY);taxSetPut({...TAX_DEF,reg:o.reg});draw();say('ล้างค่าลดหย่อนแล้ว',{undo:()=>{taxSetPut(o);draw();}});};
 const MC={B:'#0B62D6',G:'#1B7F37',V:'#4B3FA8',O:'#B4480A',K:'#5E5E68'};
 const mi=(icon,c,n,val,a,v,red)=>`<button class="ix-mi${red?' ix-red':''}" data-a="${a}"${v!=null?` data-v="${v}"`:''}>${icon?`<i style="background:${c}">${ic(icon,19,2)}</i>`:''}<span><span>${n}</span><span class="v">${val||''}</span>${red?'':CHEV}</span></button>`;
 function syncTxt(){
@@ -9222,7 +9063,7 @@ TB.more=()=>{
 const l=live(),L=l.L,wk=nf(_wkb),wd=cfgNum('wdb'),fl=cfgNum('floor'),sd=!L||!L.sm.has?'':Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ฿':'เกิน ฿')+f2(L.sm.d),bd=$('bdg');
 const g=(t,rows,n)=>sect(t)+`<section class="ix-card clip">${rows.join('')}</section>`+note(n);
 return`<header class="ix-head"><h1 class="ix-h1" style="margin-top:8px">เพิ่มเติม</h1><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
-${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip'),mi('pct',MC.B,'คำนวณภาษีหัก ณ ที่จ่าย','','go','tax'),mi('calc',MC.K,'เครื่องคิดเลข','','calc')])}
+${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip'),mi('calc',MC.K,'เครื่องคิดเลข','','calc')])}
 ${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')),'sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
 ${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(era(noEmo(bd?bd.textContent:''))))}
 ${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+(CY+543),'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
@@ -9407,7 +9248,8 @@ const r=(items()[k]||[]).find(x=>x.id===id);if(!r)return'';
 const c=catOf(r),raw=(l.rec[k]||[]).find(x=>x&&x.id===id)||{},m=k==='a'||k==='o';
 let h=hH(nm(r),CAT[c].s,c);
 if(r.va!=null){h+=hR('ตามแผน',bt(r.amt),'s')+hR('จ่ายจริง',bt(r.va));const d=r.va-r.amt;if(Math.abs(d)>=0.005)h+=hR(d>0?'จ่ายเกินแผน':'จ่ายต่ำกว่าแผน',ovT(d,'฿'+f2(d)),'s');}
-else h+=hR('ยอดเงิน',r.amt>0?bt(r.amt):'ยังไม่ใส่ยอด');
+else h+=hR('ยอดเงิน',r.amt>0||r.tx==='au'||r.tx==='set'?bt(r.amt):r.tx==='wait'?'แอปคิดให้เมื่อมี'+(r.btax?'โบนัส':'เงินเดือน'):'ยังไม่ใส่ยอด');
+if(r.tx==='au')h+=hP('แอปคิดให้ตามสูตรของบริษัท ใส่ยอดตามสลิปทับได้');
 if(k==='i'&&raw.t==='%'&&L)h+=hR('คิดจาก',`${nf(raw.v)}% × ${bt(L.t.invBase)}`,'s');
 if(k==='stat')h+=hR('คิดจาก',/กรอกเอง/.test(r.sub)?'กรอกเอง':id==='sso'?`5% ของฐาน ไม่เกิน ${b0(ssoMax(l.ym))}`:`7% × ${bt(num('fBase'))}`,'s');
 if(r.bonus&&r.sub)h+=hR('เท่ากับ',r.sub,'s');
@@ -9482,7 +9324,7 @@ return hH('เทียบกับสลิปจริง')+hR('แอปค�
 };
 HV.tax=()=>{
 const L=live().L;if(!L)return'';const t=L.t,b=t.totInc-t.totO;
-return hH('ภาษีหัก ณ ที่จ่าย')+hR('รายได้ที่คิดภาษี',bt(b))+hR('ภาษีที่หักเดือนนี้',bt(t.taxDed))+(b>0?hR('คิดเป็น',pc(t.taxDed,b),'s'):'')+hP('ภาษีคิดจากรายได้ทั้งปี หักค่าใช้จ่ายและค่าลดหย่อน แล้วคิดตามขั้นบันได')+hGo('คลิกเพื่อคำนวณและตั้งค่าลดหย่อน');
+return hH('ภาษีหัก ณ ที่จ่าย')+hR('รายได้ที่คิดภาษี',bt(b))+hR('ภาษีที่หักเดือนนี้',bt(t.taxDed)+(t.d.some(x=>x.au)?' แอปคิดให้':''))+(b>0?hR('คิดเป็น',pc(t.taxDed,b),'s'):'')+hP('ภาษีคิดจากรายได้ทั้งปี หักค่าใช้จ่ายและค่าลดหย่อน แล้วคิดตามขั้นบันได')+hGo('คลิกเพื่อดูวิธีคิด');
 };
 const KPI={
 save(L){const a=L.t.totInv+L.lft;return hH('อัตราการออม')+hR('แบ่งลงทุน',bt(L.t.totInv))+hR('เหลือหลังหักงบ',bt(L.lft))+hR('รวม',bt(a),'t')+hR('หารด้วยรับจริง',bt(L.thS),'s')+hR('อัตราการออม',pc(a,L.thS),'t b')+hP('ยิ่งสูงยิ่งดี เป้าที่นิยมใช้กันคือ 20% ขึ้นไป');},
@@ -9549,7 +9391,7 @@ HV.fc=i=>{
 const m=buildForecast(_fcN).months[+i];if(!m)return'';
 return hH('คาดการณ์ '+ymTh(m.ym),m.src==='rec'?'กรอกไว้แล้ว':'')+hR('เหลือเดือนนี้',bt(m.lN))+hR('เงินในบัญชีกรณีดี',bt(m.bG),'s')+hR('เงินในบัญชีกรณีปกติ',bt(m.bN),'t')+hR('เงินในบัญชีกรณีแย่',bt(m.bB),'s')+m.notes.map(x=>hP(esc(noEmo(x)))).join('')+hP(m.src==='rec'?'ใช้รายการที่กรอกไว้ในเดือนนั้น':'คิดจากรายการประจำ งวดผ่อนที่เหลือ และประวัติที่ผ่านมา');
 };
-HV.ty=k=>({inc:hH('เงินได้ที่เข้าฐานภาษี')+hP('เงินเดือน OT เงินเพิ่ม และโบนัสที่จ่ายในปีนี้ หักวันที่ขาดงานหรือลาไม่รับค่าจ้างออกแล้ว ไม่รวมรายได้อื่นๆ ที่ไม่คิดภาษี')+hP('ควรเท่ากับช่องเงินได้ในใบ 50 ทวิ'),ex:hH('ค่าใช้จ่ายพนักงาน')+hP('กฎหมายให้หักได้ 50% ของเงินได้ แต่ไม่เกิน ฿100,000 ต่อปี'),per:hH('ค่าลดหย่อนส่วนตัว')+hP('ใช้ชุดที่ตั้งไว้ในหน้าคำนวณภาษี เช่น ตัวเอง คู่สมรส บุตร และบิดามารดา'),due:hH('ภาษีที่ต้องเสียทั้งปี')+hP('คิดจากเงินได้สุทธิตามขั้นบันได เริ่มที่ 5% ส่วนที่ไม่เกิน ฿150,000 แรกได้รับยกเว้น')})[k]||'';
+HV.ty=k=>({inc:hH('เงินได้ที่เข้าฐานภาษี')+hP('เงินเดือน OT เงินเพิ่ม และโบนัสที่จ่ายในปีนี้ หักวันที่ขาดงานหรือลาไม่รับค่าจ้างออกแล้ว ไม่รวมรายได้อื่นๆ ที่ไม่คิดภาษี')+hP('ควรเท่ากับช่องเงินได้ในใบ 50 ทวิ'),ex:hH('ค่าใช้จ่ายพนักงาน')+hP('กฎหมายให้หักได้ 50% ของเงินได้ แต่ไม่เกิน ฿100,000 ต่อปี'),per:hH('ค่าลดหย่อนส่วนตัว')+hP('ใช้ชุดที่ตั้งไว้ในแท็บลดหย่อน เช่น ตัวเอง คู่สมรส บุตร และบิดามารดา'),due:hH('ภาษีที่ต้องเสียทั้งปี')+hP('คิดจากเงินได้สุทธิตามขั้นบันได เริ่มที่ 5% ส่วนที่ไม่เกิน ฿150,000 แรกได้รับยกเว้น')})[k]||'';
 HV.otd=v=>{
 const d=+v,w=otDow(d),b=num('fBase'),a=otMin(d)/60,o3=isN3Dow(w)?otMin(d,'ot3_')/60:0,x=w===0?2:1.5,p=otPay(b,w===0?0:a,w===0?a:0,o3),h=hH(`${DLONG[w]} ${d} ${MF[S.mi]}`);
 if(!(a+o3>0))return h+hP('ไม่มี OT')+hP(`วันนี้คิด ×${x.toFixed(1)}${isN3Dow(w)?' และหลัง 16:36 น. ×3.0':''} ชั่วโมงละ ${bt(p.hr*x)}`)+hGo('คลิกเพื่อกรอกนาที');
@@ -9568,7 +9410,7 @@ exp:()=>hH('ส่งออก CSV')+hP('บันทึกข้อมูลท
 imp:()=>hH('นำเข้า CSV')+hP('แทนที่ข้อมูลในแอปด้วยไฟล์สำรอง ถามยืนยันก่อนเสมอ'),
 clrM:()=>hH('ล้างข้อมูลเดือน'+MF[S.mi])+hP('ลบทุกรายการของเดือนนี้ ถามยืนยันก่อนลบ','ix-warn'),
 clrY:()=>hH('ล้างข้อมูลปี '+(CY+543))+hP('ลบข้อมูลทุกเดือนของปีนี้ ถามยืนยันก่อนลบ','ix-warn'),
-toTax:()=>hH('ค่าลดหย่อน')+hP('ใช้ชุดเดียวกันทั้งปีนี้ แก้แล้วประมาณภาษีทั้งปีจะเปลี่ยนตาม'),
+toTax:()=>hH('ค่าลดหย่อน')+hP('ตั้งครั้งเดียว ใช้คิดภาษีทุกเดือน แก้แล้วภาษีที่แอปคิดให้จะเปลี่ยนตาม'),
 fEq:()=>hH('กระทบยอด')+hP('ไล่ตั้งแต่รายได้รวม หักทีละอย่าง จนถึงยอดยกไปงวดหน้า ใช้ตรวจว่าตัวเลขมาจากไหน')
 };
 const NEWX={d:'รายการที่หักจากเงินเดือน เลือกได้ว่าคงที่หรือผันแปร',p:'ใส่จำนวนงวดครั้งเดียว แอปนับงวดของเดือนต่อๆ ไปให้',x:'ใช้เงินเดิมที่มีอยู่ ไม่หักจากเงินเดือนงวดนี้',a:'รายได้ที่ต้องคิดภาษี เช่น ค่าครองชีพ',o:'รายได้ที่ไม่คิดภาษี เช่น ค่ารักษาพยาบาล',i:'ใส่เป็น % ของยอดรับจริง หรือเป็นจำนวนบาท'};
