@@ -1284,6 +1284,7 @@ body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:none}
 #ix-sheets .ix-as .x{width:100%;height:56px;margin-top:8px;border-radius:28px;background:#fff;font-size:18px;font-weight:700;color:var(--ix-tint);text-align:center}
 #ix-sheets .ix-addo{width:100%;min-height:60px;display:flex;align-items:center;gap:14px;text-align:left}
 .ix-addo+.ix-addo{border-top:1px solid var(--ix-line)!important}
+.ix-addl{min-height:246px;margin-top:8px}
 .ix-addo>i{flex:none;width:36px;height:36px;border-radius:11px;color:#fff;display:flex;align-items:center;justify-content:center}
 .ix-q{display:flex;align-items:center;gap:12px;min-height:56px;padding:5px 0}
 .ix-q+.ix-q{border-top:1px solid var(--ix-line)}
@@ -1406,7 +1407,18 @@ body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:flex}
 .rp-k .t>i.warn{background:#FDF1D8;color:#7A4A00}.rp-k .t>i.bad{background:#FCE6E8;color:#A81224}
 .rp-k>b{display:block;margin:4px 0 2px;font-size:21px;line-height:28px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rp-k>.ix-s13{display:block}
-.rp-tw{overflow-x:auto;overscroll-behavior-x:contain}
+.rp-tw{overflow-x:auto;overscroll-behavior-x:none}
+#ix-body .rp-tc{overflow:visible}
+#ix-body .rp-tw{border-radius:0 0 24px 24px}
+.rp-th{position:sticky;top:var(--rp-y,114px);z-index:5;background:var(--ix-bg)}
+.rp-th::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8px;background:var(--ix-bg);pointer-events:none}
+.rp-th>div{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none;scrollbar-width:none;outline:0;background:#fff;border-radius:24px 24px 0 0}
+.rp-th>div::-webkit-scrollbar{display:none}
+.rp-th .rp-t{table-layout:fixed;width:1px}
+#ix-body .rp-tw thead th{padding-top:0;padding-bottom:0;border:0;line-height:0;opacity:0}
+#ios .rp-mo{position:sticky;top:var(--rp-y,114px);z-index:6;margin-bottom:0;padding-bottom:10px;background:linear-gradient(to bottom,var(--ix-bg) 82%,rgba(242,242,247,0))}
+.rp-mo::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8px;background:var(--ix-bg);pointer-events:none}
+#rp-flow{overflow-anchor:none}
 .rp-t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
 .rp-t :is(th,td){padding:8px 10px;text-align:right;white-space:nowrap;border:0;background:#fff;color:var(--ix-ink);font-weight:400;vertical-align:middle}
 .rp-t thead th{padding-top:14px;font-size:13px;font-weight:600;color:var(--ix-sub);border-bottom:1px solid var(--ix-line)}
@@ -1482,7 +1494,7 @@ body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:flex}
 }
 @media screen and (max-width:899px){.rp-col>.ix-card+.ix-card{margin-top:10px}.rp-g>:last-child:nth-child(odd){grid-column:1/-1}}
 @media screen and (orientation:landscape) and (max-height:500px){.rp-nav{position:static}}
-@media screen and (max-width:374px){.ix-bar{gap:2px}#ios .ix-bar .ix-circ.plain{width:40px}.ix-big{font-size:32px;line-height:40px}}
+@media screen and (max-width:374px){#ix-sheets .ix-top h1{font-size:15px;letter-spacing:-.2px}.ix-bar{gap:2px}#ios .ix-bar .ix-circ.plain{width:40px}.ix-big{font-size:32px;line-height:40px}}
 @media screen and (max-width:340px){#ios #ix-nav nav button{font-size:10px}#ios .ix-bar .ix-pill{padding:0 10px 0 12px;font-size:14px}.ix-card.pad{padding:16px 16px 14px}.ix-card.rows{padding:0 16px}}
 @media screen{
 body.ix-modal,body.ix-float{overflow:hidden}
@@ -8400,7 +8412,7 @@ act.obSave=()=>{const v=S.sheet.v;S.sheet=null;if(v!=null&&amtStr(v)!==amtStr(_o
 act.obAuto=()=>{S.sheet=null;saveOb('');draw();};
 function saveOb(v){setOb(v);formDirty=true;_blankYm=null;autoSaveSoon();}
 const SEGK={in:['a','o'],out:['d','p','x'],inv:['i']};
-const ADDL={a:'เพิ่มค่าเพิ่มเติม',o:'เพิ่มรายได้อื่นๆ',d:'เพิ่มรายการหัก',p:'เพิ่มรายการผ่อนหรือประกัน',x:'เพิ่มรายการจ่ายจากบัญชี',i:'เพิ่มแผนลงทุน'};
+const ADDL={a:'เพิ่มค่าเพิ่มเติม',o:'เพิ่มรายได้อื่นๆ',d:'เพิ่มค่าใช้จ่ายคงที่','d:var':'เพิ่มค่าใช้จ่ายผันแปร',p:'เพิ่มรายการผ่อนหรือประกัน',x:'เพิ่มรายการจ่ายจากบัญชี',i:'เพิ่มแผนลงทุน'};
 function itemRow(r,i,grp){
 const v=r.k+':'+esc(r.id);
 const left=S.reorder&&!r.fix&&r.k!=='stat'?`<button class="ix-grip" data-g="${v}" data-grp="${grp}" aria-label="ลากเพื่อจัดลำดับ ${esc(r.n)} หรือกดลูกศรขึ้นลง">${ic('grip',20,2.2)}</button>`
@@ -8430,7 +8442,7 @@ const th=L?L.t.takeHome:calcBase(),kinds=SEGK[sg],any=kinds.some(k=>it[k].length
 const right=circ('sort','เรียงและจัดการหลายรายการ','menu',null,` aria-expanded="${S.menu}"`);
 const head=monthHead('รายการ',S.reorder?`<button class="ix-pill ix-glass" style="padding:0 18px;color:var(--ix-tint)" data-a="reorder">เสร็จ</button>`:right);
 const tip=S.reorder?`<div class="ix-tip" data-k="tip2"><span>กดค้างที่ขีดสองเส้นแล้วลากขึ้นลงเพื่อจัดลำดับเอง</span></div>`:S.tip&&any?`<div class="ix-tip" data-k="tip"><span>${matchMedia('(hover:hover) and (pointer:fine)').matches?'กดวงกลมเมื่อจัดการแล้ว กดที่รายการเพื่อแก้ ส่งต่อ หรือลบ':'แตะวงกลมเมื่อจัดการแล้ว ปัดซ้ายเพื่อส่งต่อหรือลบ'}</span><button data-a="hideTip" aria-label="ปิดคำแนะนำ">${ic('x',16,2.4)}</button></div>`:'';
-const addB=(ad)=>Array.isArray(ad)?`<button class="ix-add" data-a="${ad[0]}" data-v="${ad[1]}">${ic(ad[1]==='ot'?'clock':'calc',20,2.2)}<span>${ad[2]}</span></button>`:`<button class="ix-add" data-a="new" data-v="${ad}">${ic('plus',20,2.2)}<span>${ADDL[ad.split(':')[0]]}</span></button>`;
+const addB=(ad)=>Array.isArray(ad)?`<button class="ix-add" data-a="${ad[0]}" data-v="${ad[1]}">${ic(ad[1]==='ot'?'clock':'calc',20,2.2)}<span>${ad[2]}</span></button>`:`<button class="ix-add" data-a="new" data-v="${ad}">${ic('plus',20,2.2)}<span>${ADDL[ad]||ADDL[ad.split(':')[0]]}</span></button>`;
 const sumR=a=>a.reduce((t,r)=>t+r.amt,0);
 const catP=secs.filter(s=>s.ad!=='x').map(s=>({k:s.c,v:sumR(s.rows),p:sumR(s.rows.filter(r=>r.dn))})).filter(x=>x.v>0.004);
 const catBar=()=>`<div class="ix-stack" role="img" aria-label="${catP.map(x=>CAT[x.k].n+' '+pc(x.v,tot,0)+' จ่ายแล้ว '+pc(x.p,x.v,0)).join(', ')||'ยังไม่มีรายการ'}">${catP.map(x=>`<div data-h="cat:${x.k}" style="flex:${x.v.toFixed(2)} 1 0;background:linear-gradient(90deg,${CAT[x.k].c} ${(x.p/x.v*100).toFixed(1)}%,${CAT[x.k].c}59 0)"></div>`).join('')||'<div style="flex:1;background:#D3DDEC"></div>'}</div>`;
@@ -8440,7 +8452,7 @@ const n=s.rows.length,dn=s.rows.filter(r=>r.dn).length,w=sg==='in'?'รับ':s
 const sub=s.tag&&(sg==='in'||!n)?s.tag:n?(dn===n?`${w}ครบ ${n} รายการแล้ว`:`${w}แล้ว ${dn} จาก ${n}`)+(s.tag?' · '+s.tag:''):'ยังไม่มีรายการ';
 return catHead(s.c,s.t,sub,bt(v),sg==='out'&&s.ad!=='x'&&v>0?pc(v,tot,0):'',{i:s.i,x:s.i,h:sg==='in'?(s.ad==='a'||s.ad==='o'?'list:'+s.ad:'in'):'cat:'+s.c});
 };
-return head+menuHtml()+`<main><div class="ix-t14" style="margin-left:16px;margin-right:16px">${seg([['in','เงินเข้า'],['out','เงินออก'],['inv','ลงทุน']],sg,'seg','เลือกกลุ่มรายการ')}</div>
+return head+menuHtml()+`<main><div class="ix-t14" style="margin-left:16px;margin-right:16px">${seg(SEGS,sg,'seg','เลือกกลุ่มรายการ')}</div>
 <section class="ix-sum" data-k="sum"><div class="ix-s14">${{in:'รวมรายได้ก่อนหัก',out:'เงินออกจากเงินเดือนงวดนี้',inv:'แบ่งลงทุนเดือนนี้'}[sg]}</div><b>${bt(tot)}</b>${sg==='in'?'':sg==='out'?catBar():`<div class="ix-prog on-bg"><i style="width:${tot>0?(paid/tot*100).toFixed(1):0}%"></i></div>`}<div class="ix-s14"><span>${sg==='in'?`รับจริงหลังหัก ${bt(th)}`:(sg==='out'?'สีเข้มคือจ่ายแล้ว ':'ลงทุนแล้ว ')+b0(paid)}</span><span>${sg==='in'?'':'เหลืออีก '+b0(tot-paid)}</span></div>${sg==='out'?catKey():''}</section>${tip}
 ${secs.map((s,i)=>`<section class="ix-grp" data-k="sec-${sg}-${i}" data-cat="${s.c}" style="${catV(s.c)}"><div class="ix-card clip">${gHead(s)}${s.rows.map((r,j)=>itemRow(r,j,sg+i)).join('')}${S.reorder?'':addB(s.ad)}</div>${note(s.nt)}</section>`).join('')}</main>`;
 };
@@ -8509,15 +8521,17 @@ e.preventDefault();
 const all=[...document.querySelectorAll('[data-grp="'+g.dataset.grp+'"][data-row]')],i=all.findIndex(x=>x.dataset.row===g.dataset.g),t=all[i+(e.key==='ArrowUp'?-1:1)];
 const v=g.dataset.g;if(t&&moveRow(v,t.dataset.row)){const n=document.querySelector(`[data-g="${CSS.escape(v)}"]`);if(n)n.focus();}
 });
-const ADDS=[['d:fix','cal',CAT.fix.d,'ค่าใช้จ่าย','หักจากเงินเดือน คงที่หรือผันแปร'],['p','card',CAT.plan.d,'ผ่อนหรือประกัน','นับงวดให้อัตโนมัติ'],['x','bank',CAT.acct.d,'จ่ายจากเงินในบัญชี','ใช้เงินเดิม ไม่หักจากเงินเดือน'],['o','cash','#1B7F37','รายได้อื่นๆ','ไม่คิดภาษี เช่น ค่ารักษาพยาบาล'],['a','plus','#0B62D6','ค่าเพิ่มเติมหรือเบี้ย','คิดภาษี เช่น ค่าครองชีพ'],['i','wave',CAT.inv.d,'แผนลงทุน','เป็น % หรือจำนวนบาท']];
-SH.add=()=>{
-const first={in:['o','a'],out:['d:fix','p','x'],inv:['i']}[S.tab==='items'?S.seg:'out'],l=ADDS.slice().sort((a,b)=>(first.includes(a[0])?0:1)-(first.includes(b[0])?0:1));
-const one=x=>`<button class="ix-addo" data-a="${x[5]||'new'}" data-v="${x[0]}"><i style="background:${x[2]}">${ic(x[1],20)}</i><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1 b">${x[3]}</span><span class="ix-s13" style="display:block">${x[4]}</span></span>${CHEV}</button>`;
-return sheet('เพิ่มอะไร',`<div class="ix-t6">${l.map(one).join('')}${one(['ot','clock','#8A5A00','OT','กรอกนาทีรายวันในปฏิทิน','addOt'])}</div>`,{k:'add'});
-};
-act.add=()=>{if(CT===12)setTab('items');openSheet('add');};
+const SEGS=[['in','เงินเข้า'],['out','เงินออก'],['inv','ลงทุน']];
+const ADDS={
+in:[['ot','clock','inc','ค่า OT','กรอกนาทีรายวันในปฏิทิน','addOt'],['a','plus','inc','ค่าเพิ่มเติมและเบี้ย','คิดภาษี เช่น ค่าครองชีพ'],['o','gift','inc','รายได้อื่นๆ','ไม่คิดภาษี เช่น ค่ารักษาพยาบาล']],
+out:[['d:fix','cal','fix','ค่าใช้จ่ายคงที่','จ่ายเท่าเดิมทุกเดือน เช่น ค่าเช่าบ้าน'],['p','card','plan','ผ่อนและประกัน','นับงวดให้อัตโนมัติ เช่น ผ่อนรถ'],['d:var','bag','vari','ค่าใช้จ่ายผันแปร','แต่ละเดือนไม่เท่ากัน เช่น ของใช้ในบ้าน'],['x','bank','acct','จ่ายจากเงินในบัญชี','ใช้เงินเดิม ไม่หักจากเงินเดือน']],
+inv:[['i:%','wave','inv','ลงทุนเป็นเปอร์เซ็นต์','คิดจากยอดรับจริงของแต่ละเดือน'],['i:฿','wave','inv','ลงทุนเป็นจำนวนบาท','ลงทุนเท่ากันทุกเดือน']]};
+SH.add=s=>sheet('เพิ่มอะไร',`<div class="ix-t10">${seg(SEGS,s.g,'addG','เพิ่มในกลุ่มไหน')}</div><div class="ix-addl" data-k="addl-${s.g}">${ADDS[s.g].map(x=>`<button class="ix-addo" data-a="${x[5]||'new'}" data-v="${x[0]}"><i style="background:${CAT[x[2]].d}">${ic(x[1],20)}</i><span class="n" style="flex:1 1 0;min-width:0"><span class="ix-n1 b">${x[3]}</span><span class="ix-s13" style="display:block">${x[4]}</span></span>${CHEV}</button>`).join('')}</div>`,{k:'add'});
+act.addG=v=>{S.sheet.g=v;draw();};
+act.add=()=>{if(CT===12)setTab('items');openSheet('add',{g:S.tab==='items'?S.seg:'out'});};
 act.addOt=()=>{S.sheet=null;setTab('ot');};
 const KT={a:'ค่าเพิ่มเติม',o:'รายได้อื่นๆ',d:'รายการหัก',p:'ผ่อนหรือประกัน',x:'จ่ายจากบัญชี',i:'แผนลงทุน',stat:'รายการหักตามกฎหมาย',base:'เงินเดือนฐาน'};
+const ktOf=s=>s.kind==='d'?({fix:'ค่าใช้จ่ายคงที่',var:'ค่าใช้จ่ายผันแปร',tax:'ภาษี'})[s.d.ct]||KT.d:KT[s.kind];
 const FLD={a:{n:'an_',v:'av_',dt:'adt_'},o:{n:'on_',v:'ov_',dt:'odt_'},d:{n:'dn_',v:'dv_',dt:'ddt_',pm:'dp_',ct:'dc_',va:'dva_',da:'dda_'},p:{n:'pn_',v:'pv_',dt:'pdt_',pm:'pp_',note:'pnote_',cur:'pc_',tot:'pt_',va:'pva_',da:'pda_'},x:{n:'xn_',v:'xv_',dt:'xdt_',va:'xva_',da:'xda_'},i:{n:'in_',v:'iv_',dt:'idt_'}};
 const show2=v=>isBlank(v)?'':f2(v);
 function openEdit(k,id,pre){
@@ -8553,7 +8567,7 @@ big=`<div>${pct?'':'<span>฿</span>'}<input inputmode="decimal" autocomplete="o
 const calcB=bon||pct?'':`<button class="ix-calcb ix-t6" data-a="eCalc" aria-expanded="${s.calc}">${ic('calc',19)}${s.calc?'ซ่อนเครื่องคิดเลข':'เครื่องคิดเลข'}</button>`;
 const keys=['C','%','⌫','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
 const pad=s.calc?`<section class="ix-kp" data-k="kp" aria-label="เครื่องคิดเลข"><p>${s.op?f2(s.a)+' '+s.op:matchMedia('(hover:hover) and (pointer:fine)').matches?'กดปุ่มหรือพิมพ์จากคีย์บอร์ดได้เลย':'แตะปุ่มเพื่อคิดยอด'}</p><div>${keys.map(x=>`<button data-a="eKey" data-v="${x}" class="${x==='='?'e':'÷×−+'.includes(x)?'o':'C⌫%'.includes(x)?'f':''}"${x==='⌫'?' aria-label="ลบหนึ่งตัว"':x==='C'?' aria-label="ล้าง"':''}>${x}</button>`).join('')}</div></section>`:'';
-const nameRow=k==='stat'?`<div class="ix-f"><span>ชื่อรายการ</span><span style="color:var(--ix-sub)">${esc(d.n)}</span></div>`:`<div class="ix-f"><span>ชื่อรายการ</span><input type="text" data-i="eN" value="${esc(d.n)}" placeholder="เช่น ${{a:'เบี้ยขยัน',o:'ค่ารักษาพยาบาล',d:'ค่าเช่าบ้าน',p:'ผ่อนรถ',x:'ซ่อมรถ',i:'กองทุนรวม'}[k]}" aria-label="ชื่อรายการ" autocomplete="off"></div>`;
+const nameRow=k==='stat'?`<div class="ix-f"><span>ชื่อรายการ</span><span style="color:var(--ix-sub)">${esc(d.n)}</span></div>`:`<div class="ix-f"><span>ชื่อรายการ</span><input type="text" data-i="eN" value="${esc(d.n)}" placeholder="เช่น ${{a:'เบี้ยขยัน',o:'ค่ารักษาพยาบาล',d:d.ct==='var'?'ของใช้ในบ้าน':'ค่าเช่าบ้าน',p:'ผ่อนรถ',x:'ซ่อมรถ',i:'กองทุนรวม'}[k]}" aria-label="ชื่อรายการ" autocomplete="off"></div>`;
 const out='dpx'.includes(k),dtL=out||k==='stat'||k==='i'?'วันที่ตัดเงิน':'วันที่เงินเข้า';
 const cr=d.pm==='credit',pmN=cr?(ccOn()?`รูดวันที่ ${dS(d.dt||l.pay)} เงินออกจากบัญชีวันที่ ${dS(ccDueOf(isDt(d.dt)?d.dt:l.pay))}`:'ตั้งวันตัดรอบบัตรในหน้าเพิ่มเติม เพื่อให้เห็นวันที่เงินออกจริง'):d.pm==='cash'?'จ่ายด้วยเงินสดที่ถอนไว้':'หักจากบัญชีในวันที่ตัดเงิน';
 let g='';
@@ -8572,7 +8586,7 @@ if(s.id&&k!=='stat'){
 if(!bon&&!isBTax(s))ac.push(`<button class="ix-act" data-a="eFwd"><span>ส่งไปเดือนถัดไป</span>${ic('send',20)}</button>`);
 ac.push(`<button class="ix-act red" data-a="eDel"><span>ลบรายการ</span>${ic('trash',20)}</button>`);
 }
-return`<section class="ix-sheet full" data-k="edit" role="dialog" aria-modal="true" aria-label="${s.id?'แก้ไข':'เพิ่ม'}${KT[k]}" tabindex="-1"><div class="ix-top"><div class="ix-hd"></div><div><button class="c ix-glass" data-a="editClose" aria-label="ปิดโดยไม่บันทึก">${ic('x',19,2.4)}</button><h1>${s.id?'แก้ไขรายการ':'เพิ่ม'+KT[k]}</h1><button class="ok" data-a="editSave">เสร็จ</button></div></div>
+return`<section class="ix-sheet full" data-k="edit" role="dialog" aria-modal="true" aria-label="${s.id?'แก้ไข'+KT[k]:'เพิ่ม'+ktOf(s)}" tabindex="-1"><div class="ix-top"><div class="ix-hd"></div><div><button class="c ix-glass" data-a="editClose" aria-label="ปิดโดยไม่บันทึก">${ic('x',19,2.4)}</button><h1>${s.id?'แก้ไขรายการ':'เพิ่ม'+ktOf(s)}</h1><button class="ok" data-a="editSave">เสร็จ</button></div></div>
 <section class="ix-amt" data-k="amt"><span class="ix-s14">${lab}</span>${big}${calcB}</section>${pad}
 <section class="ix-g" data-k="name">${nameRow}${dField('eDt',dtL,d.dt)}${k==='p'?`<div class="ix-f"><span>โน้ต</span><input type="text" data-i="eNote" value="${esc(d.note)}" placeholder="ไม่ใส่ก็ได้" aria-label="โน้ต" autocomplete="off"></div>`:''}</section>
 ${g?`<section class="ix-g p" data-k="g">${g}</section>`:''}${term}${done}${ac.length?`<section class="ix-g" data-k="ac">${ac.join('')}</section>`:''}
@@ -8666,9 +8680,10 @@ act.editSave=()=>{
 const s=S.sheet;S.after=0;
 if(s.id&&!eDirty(s)&&!s.op){closeSheet();return;}
 const id=commitEdit(true);if(id==null)return;
+if(!s.id)S.seg=Object.keys(SEGK).find(g=>SEGK[g].includes(s.kind))||S.seg;
 closeSheet();
 if(S.after)editCheck();
-if(!document.querySelector('.modal-overlay.open'))say(s.back?'อีกเครื่องลบรายการนี้ไปแล้ว แต่เก็บไว้ให้เพราะคุณเพิ่งแก้':s.id?'บันทึกแล้ว':'เพิ่ม'+KT[s.kind]+'แล้ว');
+if(!document.querySelector('.modal-overlay.open'))say(s.back?'อีกเครื่องลบรายการนี้ไปแล้ว แต่เก็บไว้ให้เพราะคุณเพิ่งแก้':s.id?'บันทึกแล้ว':'เพิ่ม'+ktOf(s)+'แล้ว');
 };
 act.eDel=()=>{const s=S.sheet,k=s.kind,id=s.id;closeSheet();openRowDel(k,id);later();};
 act.eFwd=()=>{const s=S.sheet,k=s.kind;if(eDirty(s)){if(commitEdit(false)==null)return;}const id=s.id;closeSheet();openRowFwd(k,id);};
@@ -9405,7 +9420,8 @@ if(typeof v==='string')return`<td${t?' class="t"':''}>${v}</td>`;
 const z=Math.abs(v)<0.005,no=z&&r.z,c=[t,no?'z':'',r.c?r.c(v):v<-0.004?'ix-red':''].filter(Boolean).join(' ');
 return`<td${c?` class="${c}"`:''}${r.h&&!t&&!no?` data-h="${r.h}:${o.k[i]}"`:''}>${no?'—':z&&r.e?r.e:r.f?r.f(v):rN(v,r)}</td>`;
 };
-return`<section class="ix-card clip rp-tc${o.g.reduce((a,g)=>a+1+g.r.filter(Boolean).reduce((b,r)=>b+(r.s?1.6:1),0),0)>36?' long':''}" data-k="ft-${o.id}"><div class="rp-tw"${_rp.p?'':` tabindex="0" role="region" aria-label="${o.n}"`}><table class="rp-t"><thead><tr><th class="l" scope="col">${o.h||'รายการ'}</th>${o.cols.map((c,i)=>`<th scope="col"${o.t&&i===0?' class="t"':''}>${c}</th>`).join('')}</tr></thead>${o.g.filter(g=>g.r.filter(Boolean).length).map(g=>`<tbody>${g.n?`<tr class="g"><th scope="rowgroup" colspan="${o.cols.length+1}"><span>${g.c?`<i style="background:${g.c}"></i>`:''}${g.n}</span></th></tr>`:''}${g.r.filter(Boolean).map(r=>`<tr${r.b?' class="b"':''}><th class="l" scope="row">${r.n}${r.s?`<small>${r.s}</small>`:''}</th>${r.v.map((v,i)=>td(v,r,i)).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div></section>`;
+const hd=`<thead><tr><th class="l" scope="col">${o.h||'รายการ'}</th>${o.cols.map((c,i)=>`<th scope="col"${o.t&&i===0?' class="t"':''}>${c}</th>`).join('')}</tr></thead>`;
+return`<section class="ix-card clip rp-tc${o.g.reduce((a,g)=>a+1+g.r.filter(Boolean).reduce((b,r)=>b+(r.s?1.6:1),0),0)>36?' long':''}" data-k="ft-${o.id}">${_rp.p?'':`<div class="rp-th" aria-hidden="true"><div tabindex="-1"><table class="rp-t"><colgroup data-keep></colgroup>${hd}</table></div></div>`}<div class="rp-tw"${_rp.p?'':` tabindex="0" role="region" aria-label="${o.n}"`}><table class="rp-t">${hd}${o.g.filter(g=>g.r.filter(Boolean).length).map(g=>`<tbody>${g.n?`<tr class="g"><th scope="rowgroup" colspan="${o.cols.length+1}"><span>${g.c?`<i style="background:${g.c}"></i>`:''}${g.n}</span></th></tr>`:''}${g.r.filter(Boolean).map(r=>`<tr${r.b?' class="b"':''}><th class="l" scope="row">${r.n}${r.s?`<small>${r.s}</small>`:''}</th>${r.v.map((v,i)=>td(v,r,i)).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div></section>`;
 }
 function rBar(x,y0,y1,w,r){
 const h=Math.abs(y1-y0),q=Math.min(r,h,w/2),s=y1<y0?1:-1,f=v=>+v.toFixed(2);
@@ -9564,7 +9580,7 @@ const pm=buildPmYear(),pk=PM_ORDER.filter(k=>pm.tot[k]>0.004);
 if(pk.length)h+=rSec('pm','จ่ายด้วยวิธีไหน','รวม '+b0(pm.grand),`<div class="rp-2"><section class="ix-card pad" data-k="pc"><div class="ix-lbl">รายเดือน</div><div class="ix-t10">${rChart({al:'กราฟเงินออกรายเดือนแยกวิธีจ่าย',W:rCW(1),H:rCH(210,180),labels:lab,k:mk,hk:'pm',stack:1,bars:pk.map(k=>({c:RPM[k][1],d:mk.map(i=>pm.per[k][i])}))})}</div>${rLeg(pk.map(k=>[RPM[k][0],'box',RPM[k][1]]))}</section><section class="ix-card pad" data-k="ps"><div class="ix-lbl">สัดส่วนทั้งปี</div>${rShare(pk.map(k=>({n:RPM[k][0],v:pm.tot[k],c:RPM[k][1]})),pm.grand)}</section></div>
 ${finT({id:'pm',n:'เงินออกแยกวิธีจ่ายรายเดือน',h:'วิธีจ่าย',cols:y0,k:yk,t:1,g:[{r:pk.map(k=>({n:`<i class="dot" style="background:${RPM[k][1]}"></i>${RPM[k][0]}`,s:pc(pm.tot[k],pm.grand),v:[pm.tot[k]].concat(mk.map(i=>pm.per[k][i])),z:1})).concat({n:'รวม',b:1,v:[pm.grand].concat(mk.map(i=>pk.reduce((a,k)=>a+pm.per[k][i],0)))})}]})}${note('บัญชีรวมประกันสังคมและกองทุนฯ ส่วนแบ่งลงทุนแยกไว้ต่างหาก')}`);
 const fm=rows.some(r=>r.mi===S.rpM)?S.rpM:la.mi,M=rpMon(ymk(fm));
-h+=rSec('flow','กระแสเงินรายวัน',_rp.p?mName(CY,fm):'',(_rp.p?'':`<div class="rp-chw">${rChips(rows.map(r=>[r.mi,MS[r.mi]]),fm,'rpM','เลือกเดือน')}</div>`)+rTiles(M)+rFlow(M)+`<div class="rp-h3">กระทบยอด ${mName(CY,fm)}</div>`+rEq(M));
+h+=rSec('flow','กระแสเงินรายวัน',_rp.p?mName(CY,fm):'',(_rp.p?'':`<div class="rp-chw rp-mo">${rChips(rows.map(r=>[r.mi,MS[r.mi]]),fm,'rpM','เลือกเดือน')}</div>`)+rTiles(M)+rFlow(M)+`<div class="rp-h3">กระทบยอด ${mName(CY,fm)}</div>`+rEq(M));
 const fc=buildForecast(_fcN);
 if(fc&&fc.months.length){
 const Q=fc.months,z=Q[Q.length-1],hb=fc.hist.map(y=>closingOf(y).v),nh=hb.length,all=fc.hist.concat(Q.map(m=>m.ym)),pad=a=>Array(nh-1).fill(null).concat([fc.start],a),bw=Q.filter(m=>m.bB<fl),bn=Q.filter(m=>m.bN<fl),q=(nn,f,o)=>Object.assign({n:nn,v:Q.map(f)},o),nt=Q.filter(m=>m.notes.length);
@@ -9639,8 +9655,16 @@ const body=y?rYear():rMonth();
 const has=RPS[y?'y':'m'].filter(x=>body.includes(`id="rp-${x[0]}"`));
 return hd+`<nav class="rp-nav" aria-label="ไปยังหัวข้อ">${rChips(has,has.some(x=>x[0]===S.rpS)?S.rpS:'sum','rj','หัวข้อในรายงาน')}</nav><main class="rp">${body}<div class="rp-end"><button class="ix-cta" data-a="print">${ic('print',20)}<span>พิมพ์หรือบันทึก PDF</span></button></div></main>`;
 }};
-act.rpC=v=>{S.rpC=v||'';draw();};act.rpM=v=>{S.rpM=+v;draw();};act.rpT=v=>{S.rpT=v;draw();};
+act.rpC=v=>{S.rpC=v||'';draw();};act.rpT=v=>{S.rpT=v;draw();};
 act.rpO=v=>{S.rpO[v]=!S.rpO[v];if(RINC.every(s=>S.rpO[s[0]]))S.rpO[v]=false;draw();};
+act.rpM=v=>{
+const y=rpOff()+70,kids=()=>[...$('rp-flow').children].filter(e=>!e.classList.contains('rp-mo')&&!e.classList.contains('ix-sect')),key=e=>e.dataset.k||e.className;
+const a=kids().filter(e=>e.getBoundingClientRect().top<=y).pop(),k=a&&key(a),t=a&&a.getBoundingClientRect().top;
+S.rpM=+v;draw();
+const b=a&&kids().find(e=>key(e)===k);if(!b)return;
+const r=b.getBoundingClientRect(),d=r.bottom-r.top+t<y+60?r.top-y+10:r.top-t;
+if(Math.abs(d)>1)window.scrollBy(0,d);
+};
 let _rjT=0;
 const rSm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function rpMark(id){
@@ -9649,7 +9673,26 @@ n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.
 const b=n.querySelector('[aria-pressed=true]');if(b)n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:rSm()});
 }
 const _rcS=new WeakMap();
+function rpFit(){
+const n=document.querySelector('.rp-nav'),bk=document.querySelector('#ix-body .ix-back');if(!n||!bk)return;
+const cs=getComputedStyle(n),y=cs.position==='sticky'?parseFloat(cs.top)+n.offsetHeight-2:bk.offsetHeight-10;
+$('ix-body').style.setProperty('--rp-y',Math.round(y)+'px');
+const all=[...document.querySelectorAll('#ix-body .rp-tc')].map(c=>({h:c.querySelector('.rp-th>div'),g:c.querySelector('.rp-th colgroup'),b:c.querySelector('.rp-tw')}));
+all.forEach(x=>{x.w=[...x.b.querySelectorAll('thead th')].map(e=>+e.getBoundingClientRect().width.toFixed(2));});
+all.forEach(x=>{const k=x.w.join();if(x.g.dataset.w!==k){x.g.dataset.w=k;x.g.innerHTML=x.w.map(w=>`<col style="width:${w}px">`).join('');}});
+all.forEach(x=>{if(Math.abs(x.h.scrollLeft-x.b.scrollLeft)>.5)x.h.scrollLeft=x.b.scrollLeft;});
+}
+const _hx=new WeakMap();
+document.addEventListener('scroll',e=>{
+const a=e.target,c=a.closest&&a.closest('.rp-tc');if(!c)return;
+const h=c.querySelector('.rp-th>div'),t=c.querySelector('.rp-tw'),b=a===h?t:a===t?h:null;if(!b)return;
+const x=a.scrollLeft,w=_hx.get(a);_hx.delete(a);if(w!=null&&Math.abs(w-x)<1.5)return;
+const p=b.scrollLeft;if(Math.abs(p-x)<=.5)return;
+b.scrollLeft=x;if(b.scrollLeft!==p)_hx.set(b,b.scrollLeft);
+},{capture:true,passive:true});
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{if(document.body.classList.contains('ix-rp'))rpFit();});
 function rpAfter(){
+rpFit();
 document.querySelectorAll('#ix-body .rp-chips').forEach(c=>{
 const b=c.querySelector('[aria-pressed=true]'),v=b?b.dataset.a+b.dataset.v:'';if(!b||_rcS.get(c)===v)return;
 const first=!_rcS.has(c);_rcS.set(c,v);
