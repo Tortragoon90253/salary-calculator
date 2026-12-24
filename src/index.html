@@ -1016,6 +1016,7 @@ body.ix-lock{overflow:hidden}
 .ix-hero{padding:20px 20px 8px}
 .ix-hero .amt{display:flex;align-items:baseline;margin-top:2px;font-weight:700;letter-spacing:-1.2px;font-size:50px;line-height:58px}
 .ix-hero .amt.l{font-size:42px}
+.ix-hero .amt span{white-space:nowrap}
 .ix-hero .amt small{font-size:24px;letter-spacing:-.4px;color:var(--ix-sub);font-weight:700}
 .ix-stack{display:flex;gap:2px;height:12px;margin:18px 0 8px;border-radius:6px;overflow:hidden}
 #ios .ix-part{width:100%;min-height:44px;display:flex;align-items:center;gap:12px}
@@ -1025,6 +1026,17 @@ body.ix-lock{overflow:hidden}
 .ix-part .p{font-size:13px;color:var(--ix-sub);font-variant-numeric:tabular-nums}
 .ix-part .v{min-width:88px;text-align:right;font-variant-numeric:tabular-nums}
 .ix-part.b .n,.ix-part.b .v{font-weight:700}
+.ix-hero .ix-part .v{min-width:96px}.ix-where{margin-top:18px}.ix-where .ix-stack{margin-top:10px}
+.ix-part .e,.ix-carry .e{color:var(--ix-tint);font-weight:600}
+#ios .ix-carry{display:block;width:100%;padding:14px 20px 8px;border-radius:24px;text-align:left}
+.ix-carry .h,.ix-carry .r{display:flex;justify-content:space-between;gap:12px}
+.ix-carry .h{align-items:baseline;margin-bottom:4px}.ix-carry .e{font-size:14px;line-height:20px;white-space:nowrap}
+.ix-carry .r{padding:8px 0}
+.ix-carry .n{flex:1 1 0;min-width:0}
+.ix-carry small{display:block;font-size:13px;line-height:18px;color:var(--ix-sub)}
+.ix-carry .v{white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+.ix-carry .r.b{border-top:1px solid var(--ix-line);margin-top:4px;padding:10px 0 8px;font-size:17px;line-height:24px}
+.ix-carry .r.b>span{font-weight:700}
 .ix-pays{border-top:1px solid var(--ix-line);padding:14px 0 12px}
 .ix-pays .t>span{display:block}
 .ix-pays .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -1032,7 +1044,7 @@ body.ix-lock{overflow:hidden}
 .ix-pays .k{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--ix-sub)}
 .ix-pays b{display:block;margin-top:2px;font-size:17px;line-height:24px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .ix-pays button>.ix-s12{display:block}
-@media screen and (max-width:374px){.ix-pays .g{gap:6px}#ios .ix-pays button{padding:9px 4px 9px 9px}.ix-pays .k svg{display:none}.ix-pays b{font-size:15px;letter-spacing:-.5px}}
+@media screen and (max-width:374px){.ix-hero .amt{font-size:42px}.ix-hero .amt.l{font-size:34px}#ios .ix-io button{padding:9px 6px 9px 10px}.ix-io b{font-size:14px;letter-spacing:-.5px}#ios .ix-hero .ix-part{gap:8px;font-size:15px}.ix-hero .ix-part .p{display:none}.ix-pays .g{gap:6px}#ios .ix-pays button{padding:9px 4px 9px 9px}.ix-pays .k svg{display:none}.ix-pays b{font-size:14px;letter-spacing:-.5px}}
 .ix-due-h{padding:14px 20px 12px}
 .ix-due-h>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
 .ix-due-h b{font-size:20px;line-height:28px;font-weight:700}
@@ -1405,8 +1417,9 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   .ix-cols.r .ix-sect>*{white-space:nowrap}   /* หัวข้อสองฝั่งต้องสูงเท่ากัน การ์ดจึงเริ่มระดับเดียวกัน */
   .ix-hero .ix-grid2{margin:8px 0 0;gap:8px}
   .ix-pays{grid-column:1/-1;margin-top:18px;padding:14px 0 0}
-  #ios .ix-hero .ix-tile{background:var(--ix-bg);border-radius:16px;padding:12px 14px}
-  #ios .ix-hero .ix-tile b{font-size:19px;line-height:26px}
+  .ix-hero{align-items:start}.ix-where{margin-top:0}
+  #ios .ix-hero .ix-carry{background:var(--ix-bg);border-radius:16px;padding:12px 14px 6px;margin-top:8px;font-size:15px;line-height:21px}
+  .ix-hero .ix-carry .r{padding:6px 0}.ix-hero .ix-carry .r.b{padding:9px 0 8px}
   #ix-nav{left:0;right:auto;top:0;bottom:0;width:252px;max-width:none;margin:0;flex-direction:column;align-items:stretch;gap:4px;padding:26px 14px;background:rgba(255,255,255,.7);border-right:1px solid var(--ix-line);pointer-events:auto}
   /* nav ไม่มีกล่องของตัวเอง ปุ่มทุกปุ่มจึงเรียงในแถบซ้ายโดยตรง — "ลดหย่อน" กับ "สรุปปี" ลงไปอยู่ล่างสุดของแถบได้ */
   #ix-nav nav{display:contents}
@@ -1434,8 +1447,9 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 /* มือถือแนวนอน: หน้ารายเดือนแสดงตารางเต็มทุกช่อง */
 @media screen and (min-width:1100px){.ix-pays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:0 20px;align-items:center}.ix-pays .g{margin:0}
 #ios .ix-pays button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 14px}.ix-pays b{margin:0;grid-row:1/3;grid-column:2}.ix-pays .k{grid-column:1}.ix-pays button>.ix-s12{grid-column:1;padding-left:24px}}
-@media screen and (min-width:900px) and (max-width:1099px){.ix-hero{gap:0 20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ix-hero .amt{font-size:42px}.ix-hero .amt.l{font-size:35px}.ix-hero .ix-part .v{min-width:66px}.ix-due-n{display:none}
-#ios .ix-hero .ix-io button,#ios .ix-hero .ix-tile{padding-left:12px;padding-right:8px}#ios .ix-hero .ix-tile b{font-size:17px;letter-spacing:-.5px}.ix-cols.r .ix-tile.k{padding:14px 10px 14px 14px}.ix-cols.r .ix-tile.k b{font-size:20px;letter-spacing:-.6px}}
+@media screen and (min-width:900px) and (max-width:999px){.ix-hero .ix-part .p{display:none}#ios .ix-hero .ix-part{font-size:15px}}
+@media screen and (min-width:900px) and (max-width:1099px){.ix-hero{gap:0 20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.ix-hero .amt{font-size:42px}.ix-hero .amt.l{font-size:35px}#ios .ix-hero .ix-part{gap:8px}.ix-hero .ix-part .v{min-width:88px}.ix-due-n{display:none}
+#ios .ix-hero .ix-io button,#ios .ix-hero .ix-carry{padding-left:12px;padding-right:8px}.ix-hero .ix-io b{font-size:16px;letter-spacing:-.4px}.ix-cols.r .ix-tile.k{padding:14px 10px 14px 14px}.ix-cols.r .ix-tile.k b{font-size:20px;letter-spacing:-.6px}}
 @media screen and (orientation:landscape) and (max-height:500px){
   .ix-tblw{display:block}
   .ix-tblw~.ix-acc{display:none}
@@ -1463,8 +1477,8 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 :is(.ix-mets,.ix-quick) button::before{content:"";position:absolute;inset:0;border-radius:22px;background:var(--ix-fill)}
 .ix-tick::after,.ix-switch::after,.ix-swl::after,.ix-bars .w button::after,.ix-menu-bg::after,#ix-sheets .bg::after{display:none!important}
 /* ยุบแล้วเด้งคืน */
-#ios :is(.ix-pill,.ix-circ,.ix-cta,.ix-tile,.ix-chart,.ix-sel,#ix-plus,.ix-back>button,.ix-step button)[data-press],#ix-sheets :is(.ix-cta,.ix-ghost,.ix-x,.ix-calcb,.ok,.c,.ix-mgrid button,.ix-kp button)[data-press],#ios .ix-cal button[data-press]{transform:scale(.95);transition-duration:.12s}
-#ios :is(.ix-tile,.ix-chart,.ix-sel)[data-press],#ios .ix-cta[data-press],#ix-sheets .ix-cta[data-press]{transform:scale(.98)}
+#ios :is(.ix-pill,.ix-circ,.ix-cta,.ix-tile,.ix-carry,.ix-chart,.ix-sel,#ix-plus,.ix-back>button,.ix-step button)[data-press],#ix-sheets :is(.ix-cta,.ix-ghost,.ix-x,.ix-calcb,.ok,.c,.ix-mgrid button,.ix-kp button)[data-press],#ios .ix-cal button[data-press]{transform:scale(.95);transition-duration:.12s}
+#ios :is(.ix-tile,.ix-carry,.ix-chart,.ix-sel)[data-press],#ios .ix-cta[data-press],#ix-sheets .ix-cta[data-press]{transform:scale(.98)}
 .ix-seg button[data-press]{transform:scale(.94);transition-duration:.12s}
 #ix-tabs button[data-press]>*,:is(.ix-mets,.ix-quick) button[data-press]>span{transform:scale(.9);transition-duration:.12s}
 .ix-tick i{transition:transform .5s var(--ix-glide),background-color .28s ease,border-color .28s ease}
@@ -9756,7 +9770,7 @@ back:'<path d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2M20 12H10M16 8l4 4-4 4"/>'
 const ic=(n,s,w)=>`<svg aria-hidden="true" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const CHEV=`<span style="color:var(--ix-chev);flex:none">${ic('right',16,2.4)}</span>`;
 const PM_N={bank:'บัญชี',cash:'เงินสด',credit:'บัตรเครดิต'};
-const COL={fix:'#4B3FA8',plan:'#E8632B',inv:'#00A884',vari:'#F2A600',left:'#257DE0'};
+const COL={fix:'#4B3FA8',plan:'#E8632B',inv:'#00A884',vari:'#F2A600',left:'#257DE0',wk:'#73737E',wd:'#ABABB6'};
 /* หมวดของรายการ — หมวดเดียวกันใช้สีเดียวกันทุกหน้า และมีชื่อหรือไอคอนกำกับเสมอ ไม่ได้บอกด้วยสีอย่างเดียว
    n ชื่อเต็ม · s ชื่อสั้น · c สีหลัก · t พื้นอ่อน · d ตัวหนังสือและไอคอนบนพื้นอ่อน */
 const CAT={
@@ -10089,7 +10103,7 @@ SH.month=s=>{
   for(let i=0;i<12;i++){
     const ym=s.y+'-'+p2(i+1),t=compB(ym),cur=s.y===CY&&i===S.mi;
     const L=t?monthLedger(ym):null;
-    const sub=L?'เหลือ '+b0(L.finA):recHasData(DB[ym])?'มีบางรายการ':'ยังไม่มีข้อมูล';
+    const sub=L?'เหลือ '+b0(L.lft):recHasData(DB[ym])?'มีบางรายการ':'ยังไม่มีข้อมูล';
     g+=`<button data-a="pickM" data-v="${i}" aria-pressed="${cur}" class="${L?'':'e'}${s.y===cy&&i===cm?' now':''}">${MF[i]}<small>${sub}</small></button>`;
   }
   const nav=(d,l,i)=>{const y=s.y+d,off=y<r.lo||y>r.hi;return`<button class="ix-x" data-a="pickY" data-v="${d}" aria-label="${l}"${off?' disabled style="opacity:.35"':''}>${ic(i,18,2.4)}</button>`;};
@@ -10157,7 +10171,7 @@ function mainInc(l,L){
 <div style="margin-top:8px">${src.map(x=>`<button class="ix-inr" data-h="${x[3]}" data-a="${x[0]==='ค่า OT'?'tab':'toItems'}" data-v="${x[0]==='ค่า OT'?'ot':'in'}"><span><span class="n">${x[0]}${x[2]?` <span class="ix-s13">${x[2]}</span>`:''}</span><span class="p">${pc(x[1],t.totInc,0)}</span><span class="v">${b0(x[1])}</span></span><i><u style="width:${(x[1]/t.totInc*100).toFixed(1)}%"></u></i></button>`).join('')}</div>
 ${cut>0.004?li('หักก่อนถึงมือ','−'+bt(cut),'',cs):''}${L.sm.has&&Math.abs(L.sm.d)>=0.005?li(L.sm.d<0?'สลิปจริงขาดไป':'สลิปจริงเกินมา',(L.sm.d<0?'−':'+')+'฿'+f2(L.sm.d)):''}${li('รับจริง','<span class="ix-ok">'+bt(L.thS)+'</span>',' b')}</section>`;
 }
-/* เงินออกแยกตามวิธีจ่าย: บัญชี · เงินสด · บัตร — ใช้ยอดจ่ายจริงถ้ากรอกไว้ รวมสามช่อง = "เงินออกทั้งหมด" พอดี
+/* เงินออกแยกตามวิธีจ่าย: บัญชี · เงินสด · บัตร — ใช้ยอดจ่ายจริงถ้ากรอกไว้ รวมสามช่อง + งบวันหยุดและงบวันธรรมดา = "เงินออกทั้งหมด" พอดี
    แบ่งลงทุนไม่มีช่องวิธีจ่าย ถือว่าออกจากบัญชี · ไม่นับที่ถูกหักก่อนเงินถึงมือ และไม่นับที่จ่ายจากเงินเดิมในบัญชี */
 const PAYS=[['bank','บัญชี','bank'],['cash','เงินสด','cash'],['credit','บัตร','card']];
 function payRows(k){
@@ -10165,26 +10179,38 @@ function payRows(k){
   return it.d.filter(r=>catOf(r)!=='stat').concat(it.p,it.i).filter(r=>pm(r)===k).map(r=>({...r,amt:rAm(r)}));
 }
 const paySum=k=>payRows(k).reduce((t,r)=>t+r.amt,0);
-const payNote=()=>{const l=live(),inv=l.L.t.totInv,x=l.xa.n?l.xa.u:0;return[inv>0.004?'บัญชีรวมแบ่งลงทุน '+b0(inv):'',x>0.004?'ไม่นับที่จ่ายจากเงินเดิมในบัญชี '+b0(x):''].filter(Boolean);};
+const payNote=()=>{const l=live(),inv=l.L.t.totInv,x=l.xa.n?l.xa.u:0,b=l.L.bud;return[b>0.004?'ไม่รวมงบวันหยุดและงบวันธรรมดา '+b0(b):'',inv>0.004?'บัญชีรวมแบ่งลงทุน '+b0(inv):'',x>0.004?'ไม่นับที่จ่ายจากเงินเดิมในบัญชี '+b0(x):''].filter(Boolean);};
 function mainPays(){
   const v=PAYS.map(p=>paySum(p[0])),tot=v.reduce((a,b)=>a+b,0);if(!(tot>0.004))return'';
   return`<div class="ix-pays" role="group" aria-label="เงินออกแยกตามวิธีจ่าย"><div class="t"><span class="ix-lbl">เงินออกแยกตามวิธีจ่าย</span>${payNote().map(x=>`<span class="ix-s12">${x}</span>`).join('')}</div><div class="g">${PAYS.map((p,i)=>`<button data-a="pay" data-v="${p[0]}" data-h="pay:${p[0]}"><span class="k">${ic(p[2],18)}<span>${p[1]}</span></span><b>${b0(v[i])}</b><span class="ix-s12">${pc(v[i],tot,0)}</span></button>`).join('')}</div></div>`;
+}
+/* เงินในบัญชีตั้งแต่ต้นงวดถึงงวดหน้า เรียงตามลำดับที่บวกลบ: [ชื่อ, ข้อความยอด, คำอธิบาย, ชนิด] — ใช้ร่วมกันทั้งการ์ด แผ่นแก้ยอดยกมา และกล่องชี้เมาส์ */
+function carryRows(l){
+  const L=l.lv&&l.lv.L,dfr=L?L.ccD:0,due=l.lv?l.lv.ccIn:-l.net,cc=dfr-due,r=[['ยอดยกมาต้นงวด',bt(l.op.v),l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'ยกมาอัตโนมัติ':'ยังไม่มีข้อมูลงวดก่อน']];
+  if(L)r.push(['เหลือหลังหักงบงวดนี้',hSg(L.lft),'']);   /* เดือนที่มีรายการแต่ยังไม่ใส่เงินเดือนก็นับ ยอดจึงบวกลบกันได้ครบ */
+  if(dfr>0.004||due>0.004)r.push(['จังหวะบัตรเครดิต',Math.abs(cc)<0.005?bt(0):hSg(cc),[due>0.004?'จ่ายบิลของงวดก่อน −'+b0(due):'',dfr>0.004?'รูดงวดนี้ จ่ายงวดหน้า +'+b0(dfr):''].filter(Boolean).join('<br>')]);
+  if(l.xa.n)r.push(['จ่ายจากเงินในบัญชี',hMi(l.xa.u),'']);
+  r.push(['ยกไปงวดหน้า',bt(l.close),'',1]);
+  return r;
 }
 TB.main=()=>{
   const l=live(),L=l.L,st=saveTxt();
   const head=`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div><button class="ix-circ plain" data-a="mv" data-v="-1" aria-label="เดือนก่อนหน้า">${ic('left',22,2.2)}</button><button class="ix-circ plain" data-a="mv" data-v="1" aria-label="เดือนถัดไป">${ic('right',22,2.2)}</button></div><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">งวด ${dS(l.pay)} – ${dS(l.end)} · <span class="${st[1]?'w':''}">${esc(st[0])}</span></p></header>`;
   if(!L)return head+firstRun()+(dueList().n?mainDue():'');
   const t=L.t,av=L.av,th=L.thS;
-  const parts=[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix,'out','fix'],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan,'out','plan'],['แบ่งลงทุน',t.totInv,COL.inv,'inv','inv'],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari,'out','vari'],['คงเหลือใช้จริง',L.finA,COL.left,'','left']];
-  const fin=f2(L.finA).split('.');
+  const parts=[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix,'out','fix'],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan,'out','plan'],['แบ่งลงทุน',t.totInv,COL.inv,'inv','inv'],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari,'out','vari']];
+  /* งบวันหยุดและงบวันธรรมดานับเป็นเงินออกด้วย: รายรับหลังหัก − เงินออกทั้งหมด = เหลือหลังหักงบ ทุกบรรทัดในการ์ดจึงบวกลบกันได้พอดี */
+  const buds=[['งบวันหยุด',L.wkm,COL.wk],['งบวันธรรมดา',L.wdm,COL.wd]].filter(p=>p[1]>0.004),bar=[...parts,...buds,['เหลือหลังหักงบ',L.lft,COL.left]];
+  const fin=f2(L.lft).split('.');
   const wide=innerWidth>=900;   /* จอคอม: การ์ดยอดคงเหลือกว้างเต็มแถว ใต้นั้น รายรับ (ซ้าย) คู่กับ ต้องจ่าย (ขวา) หัวข้อตรงกัน */
-  const tiles=`<section class="ix-grid2 ix-t10" data-k="t2"><button class="ix-tile" data-a="sheet" data-v="budget"><span class="ix-s13">เหลือหลังหักงบ</span><b class="${L.lft<-0.004?'ix-red':''}">${bt(L.lft)}</b><span class="ix-s12">${L.wkm>0&&L.wdm>0?'งบวันหยุด '+b0(L.wkm)+'<br>งบวันธรรมดา '+b0(L.wdm):L.wkm>0?'กันงบวันหยุด '+b0(L.wkm):L.wdm>0?'กันงบวันธรรมดา '+b0(L.wdm):'ยังไม่ได้ตั้งงบวันหยุด'}</span></button>
-<button class="ix-tile" data-a="sheet" data-v="open"><span class="ix-s13">ยกไปงวดหน้า</span><b class="${l.close<cfgNum('floor')-0.004?'ix-red':''}">${b0(l.close)}</b><span class="ix-s12">${l.op.src==='none'?'ยังไม่มียอดยกมา':'ยกมา '+b0(l.op.v)}</span></button></section>`;
-  const hero=`<section class="ix-card ix-hero ix-t14" data-k="hero" aria-label="เงินคงเหลือใช้จริง"><div><div class="ix-lbl">เงินคงเหลือใช้จริง</div>
-<div class="amt${fin[0].length>7?' l':''}${L.finA<0?' ix-red':''}" data-h="left"><span>${L.finA<-0.004?'−':''}฿${fin[0]}</span><small>.${fin[1]}</small></div>
-<div class="ix-io"><button data-a="toItems" data-v="in"><span>รายรับ${L.sm.has?'ตามสลิป':'หลังหัก'}</span><b class="ix-ok">+${b0(th)}</b></button><button data-a="toItems" data-v="out"><span>เงินออกทั้งหมด</span><b>−${b0(th-L.finA)}</b></button></div>${wide?tiles:''}</div><div>
-<div class="ix-stack" role="img" aria-label="${parts.map(p=>p[0]+' '+pc(p[1],th,0)).join(', ')}">${parts.filter(p=>p[1]>0).map(p=>`<div style="flex:${Math.max(0,p[1]).toFixed(2)} 1 0;background:${p[2]}"></div>`).join('')}</div>
-${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+p[4]+'"':'div'} data-h="${i<4?'cat:'+p[4]:'left'}" class="ix-part${i===4?' b':''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],th,0)}</span><span class="v">${b0(p[1])}</span></${i<4?'button':'div'}>`).join('')}</div>${mainPays()}</section>`;
+  const pRow=(p,at,tag,c)=>`<${tag} ${at} class="ix-part${c||''}"><i style="background:${p[2]}"></i><span class="n">${p[0]}</span><span class="p">${pc(p[1],th,0)}</span><span class="v${p[1]<-0.004?' ix-red':''}">${bt(p[1])}</span></${tag}>`;
+  const low=l.close<cfgNum('floor')-0.004;
+  const carry=`<button class="ix-carry" data-a="sheet" data-v="open"><span class="h"><span class="ix-lbl">เงินในบัญชีถึงงวดหน้า</span><span class="e">แก้ยอดยกมา</span></span>${carryRows(l).map(r=>`<span class="r${r[3]?' b':''}"><span class="n">${r[0]}${r[2]?`<small>${r[2]}</small>`:''}</span><span class="v${r[3]&&low?' ix-red':''}">${r[1]}</span></span>`).join('')}</button>`;
+  const hero=`<section class="ix-card ix-hero ix-t14" data-k="hero" aria-label="เงินเหลือหลังหักงบ"><div><div class="ix-lbl">เงินเหลือหลังหักงบ</div>
+<div class="amt${fin[0].length+(L.lft<-0.004?1:0)>7?' l':''}${L.lft<-0.004?' ix-red':''}" data-h="left"><span>${L.lft<-0.004?'−':''}฿${fin[0]}</span><small>.${fin[1]}</small></div>
+<div class="ix-io"><button data-a="toItems" data-v="in"><span>รายรับ${L.sm.has?'ตามสลิป':'หลังหัก'}</span><b class="${th<-0.004?'ix-red':'ix-ok'}">${hSg(th)}</b></button><button data-a="toItems" data-v="out"><span>เงินออกทั้งหมด</span><b>${hMi(th-L.lft)}</b></button></div>${wide?carry:''}</div><div class="ix-where">
+<div class="ix-lbl">รายรับไปอยู่ที่ไหนบ้าง</div><div class="ix-stack" role="img" aria-label="${bar.map(p=>p[0]+' '+pc(p[1],th,0)).join(', ')}">${bar.filter(p=>p[1]>0).map(p=>`<div style="flex:${p[1].toFixed(2)} 1 0;background:${p[2]}"></div>`).join('')}</div>
+${parts.map(p=>pRow(p,`data-a="toItems" data-v="${p[3]}" data-c="${p[4]}" data-h="cat:${p[4]}"`,'button')).join('')}${buds.length?buds.map(p=>pRow(p,'data-a="sheet" data-v="budget"','button')).join(''):`<button data-a="sheet" data-v="budget" class="ix-part"><i style="background:${COL.wd}"></i><span class="n">งบใช้จ่าย</span><span class="v e">ตั้งงบ</span></button>`}${pRow(bar[bar.length-1],'data-h="left"','div',' b')}</div>${mainPays()}</section>${wide?'':`<section class="ix-card ix-t10" data-k="carry">${carry}</section>`}`;
   const f=flow();
   let chart='';
   if(f){
@@ -10202,7 +10228,7 @@ ${parts.map((p,i)=>`<${i<4?'button data-a="toItems" data-v="'+p[3]+'" data-c="'+
   const sd=L.sm.has?(Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ':'เกิน ')+'฿'+f2(L.sm.d)):'ยังไม่กรอก';
   const ck=sect('ตรวจสอบ')+`<section class="ix-card rows">${row('go','slip','เทียบกับสลิปจริง',sd,{c:L.sm.has&&L.sm.d<-0.004?'ix-warn':'',sub:scSub(l)})}${row('go','flow','ใช้เงินในบัญชีได้อีก',b0(l.spend),{c:l.spend<0?'ix-red':'',h:'spend'})}${row('go','tax','ภาษีหัก ณ ที่จ่าย',b0(t.taxDed))}${row('go','report:month','รายงานฉบับเต็มและพิมพ์','',{})}</section>`;
   const age=ageMonthTxt(CY,S.mi),bd=/เดือนเกิด/.test(age)?note(esc(noEmo(age))):'';
-  return head+bd+`<main>${hero}${wide?'':tiles}<div class="ix-cols r" data-k="r1"><div>${mainInc(l,L)}</div><div>${mainDue()}</div></div><div class="ix-cols r" data-k="r2">${chart?`<div>${chart}</div><div>${an}${ck}</div>`:`<div>${an}</div><div>${ck}</div>`}</div></main>`;
+  return head+bd+`<main>${hero}<div class="ix-cols r" data-k="r1"><div>${mainInc(l,L)}</div><div>${mainDue()}</div></div><div class="ix-cols r" data-k="r2">${chart?`<div>${chart}</div><div>${an}${ck}</div>`:`<div>${an}</div><div>${ck}</div>`}</div></main>`;
 };
 function mainDue(){
   const d=dueList(),c=ckTotals();
@@ -10261,7 +10287,7 @@ SH.open=s=>{
   const li=(n,x,c)=>`<div class="ix-line${c||''}"><span>${n}</span><span>${x}</span></div>`;
   return sheet('ยอดเงินในบัญชี',`<p class="ix-d">ยอดก่อนเงินเดือนงวดนี้เข้า ถ้าเว้นว่างไว้ แอปจะยกมาให้เอง</p>
 <div class="ix-t10">${qIn('obV','ยอดยกมาต้นงวด',src,v,f2(auto.v))}</div>
-<div class="ix-t6">${li('ยอดยกมาต้นงวด',bt(l.op.v))}${l.xa.n?li('จ่ายจากเงินในบัญชี','−'+bt(l.xa.u).replace('−','')):''}${l.L?li('เหลือหลังหักงบของงวดนี้',fmtSg(l.L.lft)):''}${l.lv&&(l.L.ccD||l.lv.ccIn)?li('จังหวะบัตรเครดิต',fmtSg(l.L.ccD-l.lv.ccIn)):''}${li('ยกไปงวดหน้า',bt(l.close),' b')}</div>
+<div class="ix-t6">${carryRows(l).map(r=>li(r[0]+(r[2]&&r[0]!=='ยอดยกมาต้นงวด'?`<span class="ix-s13" style="display:block">${r[2]}</span>`:''),r[1],r[3]?' b':'')).join('')}</div>
 ${slipHas(_ob)?`<div class="ix-t10"><button class="ix-ghost" data-a="obAuto">กลับไปใช้ยอดอัตโนมัติ ${b0(auto.v)}</button></div>`:''}
 <div class="ix-t10"><button class="ix-cta" data-a="obSave">เสร็จ</button></div>`,{k:'open'});
 };
@@ -11404,27 +11430,26 @@ HV['in']=()=>{
   return h+hR('รับจริง',bt(L.thS),'t b')+hGo('คลิกเพื่อดูรายการเงินเข้า');
 };
 function outParts(L){const t=L.t,a=L.av;return[['fix',t.fixDed+a.fix],['plan',t.totPlan+a.plan],['inv',t.totInv],['vari',t.varDed+a.vari]];}
+/* งบที่กันไว้ของงวด เป็นแถวในกล่องชี้เมาส์ */
+const budRows=(L,f)=>[['wk','งบวันหยุด',L.wkm,L.wkd,L.wkN],['wd','งบวันธรรมดา',L.wdm,L.wdd,L.wdN]].filter(x=>x[2]>0.004).map(x=>hR(`<b class="dot" style="background:${COL[x[0]]}"></b>${x[1]} <small>${b0(x[3])} × ${x[4]} วัน</small>`,f(x[2]),f===hMi?'s':'')).join('');
 HV.out=()=>{
   const L=live().L;if(!L)return'';const p=outParts(L);
-  return hH('เงินออกทั้งหมด')+p.map(x=>hR(hDot(x[0])+CAT[x[0]].n,bt(x[1]))).join('')+hR('รวม',bt(p.reduce((t,x)=>t+x[1],0)),'t b')+(L.av.n?hP(`ใช้ยอดจ่ายจริงของ ${L.av.n} รายการที่กรอกไว้ ที่เหลือใช้ยอดตามแผน`):hP('ใช้ยอดตามแผน เพราะยังไม่ได้กรอกยอดจ่ายจริง'))+hGo('คลิกเพื่อดูรายการเงินออก');
+  return hH('เงินออกทั้งหมด')+p.map(x=>hR(hDot(x[0])+CAT[x[0]].n,bt(x[1]))).join('')+budRows(L,bt)+hR('รวม',bt(L.thS-L.lft),'t b')+(L.av.n?hP(`ใช้ยอดจ่ายจริงของ ${L.av.n} รายการที่กรอกไว้ ที่เหลือใช้ยอดตามแผน`):hP('ใช้ยอดตามแผน เพราะยังไม่ได้กรอกยอดจ่ายจริง'))+hGo('คลิกเพื่อดูรายการเงินออก');
 };
 HV.pay=k=>{
   const p=PAYS.find(x=>x[0]===k);if(!p||!live().L)return'';const a=payRows(k),L=live().L;
-  return hH('จ่ายผ่าน'+(k==='credit'?'บัตรเครดิต':p[1]),`${a.length} รายการ`)+hList(a,'จัดการ')+(k==='bank'&&L.t.totInv>0.004?hR('ในนี้เป็นแบ่งลงทุน',bt(L.t.totInv),'s'):'')+(a.length?hR('เทียบกับเงินออกทั้งหมด',pc(paySum(k),L.thS-L.finA,0),'s'):'')+(k==='credit'&&a.length?hP('เงินออกจากบัญชีวันที่ครบกำหนดจ่ายบัตร ไม่ใช่วันที่รูด'):'')+hGo('คลิกเพื่อดูทุกรายการ');
+  return hH('จ่ายผ่าน'+(k==='credit'?'บัตรเครดิต':p[1]),`${a.length} รายการ`)+hList(a,'จัดการ')+(k==='bank'&&L.t.totInv>0.004?hR('ในนี้เป็นแบ่งลงทุน',bt(L.t.totInv),'s'):'')+(a.length?hR('เทียบกับรวมทั้งสามวิธี',pc(paySum(k),L.thS-L.finA,0),'s'):'')+(k==='credit'&&a.length?hP('เงินออกจากบัญชีวันที่ครบกำหนดจ่ายบัตร ไม่ใช่วันที่รูด'):'')+hGo('คลิกเพื่อดูทุกรายการ');
 };
 HV.left=()=>{
   const L=live().L;if(!L)return'';
-  return hH('เงินคงเหลือใช้จริง')+hR('รับจริง'+(L.sm.has?'ตามสลิป':'หลังหัก'),bt(L.thS))+outParts(L).filter(x=>Math.abs(x[1])>0.004).map(x=>hR(hDot(x[0])+CAT[x[0]].n,hMi(x[1]),'s')).join('')+hR('คงเหลือใช้จริง',bt(L.finA),'t b')+hP('ยังไม่หักงบวันหยุดและงบวันธรรมดา');
+  return hH('เงินเหลือหลังหักงบ')+hR('รับจริง'+(L.sm.has?'ตามสลิป':'หลังหัก'),bt(L.thS))+outParts(L).filter(x=>Math.abs(x[1])>0.004).map(x=>hR(hDot(x[0])+CAT[x[0]].n,hMi(x[1]),'s')).join('')+budRows(L,hMi)+hR('เหลือหลังหักงบ',bt(L.lft),'t b')+(L.bud>0?'':hP('ยังไม่ได้ตั้งงบวันหยุดและงบวันธรรมดา จึงยังไม่มีงบให้หัก'));
 };
 HV.budget=()=>{
   const l=live(),L=l.L;if(!L)return hH('งบใช้จ่าย')+hP('กันเงินกินใช้ของวันหยุดและวันธรรมดาไว้ล่วงหน้า')+hGo('คลิกเพื่อตั้งงบ');
   const none=!(L.bud>0);
-  return hH('เหลือหลังหักงบ')+hR('คงเหลือใช้จริง',bt(L.finA))+(L.wkm>0?hR(`งบวันหยุด <small>${b0(L.wkd)} × ${L.wkN} วัน</small>`,hMi(L.wkm),'s'):'')+(L.wdm>0?hR(`งบวันธรรมดา <small>${b0(L.wdd)} × ${L.wdN} วัน</small>`,hMi(L.wdm),'s'):'')+(none?hP('ยังไม่ได้ตั้งงบ ยอดนี้จึงเท่ากับคงเหลือใช้จริง'):hR('เหลือหลังหักงบ',bt(L.lft),'t b')+hP('นับวันตั้งแต่เงินเดือนออกจนถึงก่อนงวดหน้า วันหยุดคือเสาร์และอาทิตย์'))+hGo(none?'คลิกเพื่อตั้งงบ':'คลิกเพื่อแก้งบและเงินสำรอง');
+  return hH('งบวันหยุดและงบวันธรรมดา')+hR('เหลือก่อนหักงบ',bt(L.finA))+(L.wkm>0?hR(`งบวันหยุด <small>${b0(L.wkd)} × ${L.wkN} วัน</small>`,hMi(L.wkm),'s'):'')+(L.wdm>0?hR(`งบวันธรรมดา <small>${b0(L.wdd)} × ${L.wdN} วัน</small>`,hMi(L.wdm),'s'):'')+(none?hP('ยังไม่ได้ตั้งงบ ยอดเหลือหลังหักงบจึงเท่ากับยอดนี้'):hR('เหลือหลังหักงบ',bt(L.lft),'t b')+hP('นับวันตั้งแต่เงินเดือนออกจนถึงก่อนงวดหน้า วันหยุดคือเสาร์และอาทิตย์'))+hGo(none?'คลิกเพื่อตั้งงบ':'คลิกเพื่อแก้งบและเงินสำรอง');
 };
-HV.open=()=>{
-  const l=live(),cc=l.L&&l.lv?l.L.ccD-l.lv.ccIn:0;
-  return hH('ยกไปงวดหน้า')+hR(`ยอดยกมาต้นงวด <small>${l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ยังไม่มี'}</small>`,bt(l.op.v))+(l.L?hR('เหลือหลังหักงบของงวดนี้',hSg(l.L.lft)):'')+(l.xa.n?hR('จ่ายจากเงินในบัญชี',hMi(l.xa.u)):'')+(Math.abs(cc)>=0.005?hR('จังหวะบัตรเครดิต',hSg(cc)):'')+hR('ยกไปงวดหน้า',bt(l.close),'t b')+hP('ประมาณเงินในบัญชีก่อนเงินเดือนงวดหน้าเข้า')+hGo('คลิกเพื่อดูหรือแก้ยอดยกมา');
-};
+HV.open=()=>hH('ยกไปงวดหน้า')+carryRows(live()).map(r=>hR(r[0]+(r[2]?`<br><small>${r[2]}</small>`:''),r[1],r[3]?'t b':'')).join('')+hP('ประมาณเงินในบัญชีก่อนเงินเดือนงวดหน้าเข้า')+hGo('คลิกเพื่อดูหรือแก้ยอดยกมา');
 HV.flow=()=>{
   const f=flow();if(!f)return hH('กระแสเงิน')+hP('ใส่วันที่ในแต่ละรายการก่อน จึงจะเห็นยอดเงินรายวัน');
   const x=(n,i)=>hR(`${n} <small>${dS(f.dt(i))}</small>`,`<span class="${f.line[i]<-0.004?'ix-red':''}">${bt(f.line[i])}</span>`);
@@ -11878,7 +11903,7 @@ function rYearTrend(rows,w){
 function rMonth(){
   const m=rpMon(),l=m.l,L=m.L,t=L.t,av=L.av,it=items(),w=rWide();let h='';
   const age=noEmo(ageMonthTxt(CY,S.mi));
-  h+=rSec('sum','สรุปเดือนนี้',`งวด ${dS(l.pay)} – ${dS(l.end)}`,rHero({lbl:'เงินคงเหลือใช้จริง',big:L.finA,base:L.thS,sub:[age&&age!=='—'?esc(age):'',L.sm.has||av.n?`ตามแผนเหลือ ${bt(t.final)}`:''].filter(Boolean).join(' · '),pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริง'+(L.sm.has?'ตามสลิป':''),bt(L.thS),'ix-ok'],['เงินออกทั้งหมด',bt(L.thS-L.finA)],['เหลือหลังหักงบ',bt(L.lft),L.lft<-0.004?'ix-red':''],['ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan],['แบ่งลงทุน',t.totInv,COL.inv],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari],['คงเหลือใช้จริง',L.finA,COL.left,1]]}));
+  h+=rSec('sum','สรุปเดือนนี้',`งวด ${dS(l.pay)} – ${dS(l.end)}`,rHero({lbl:'เงินคงเหลือใช้จริง',big:L.finA,base:L.thS,sub:[age&&age!=='—'?esc(age):'',L.sm.has||av.n?`ตามแผนเหลือ ${bt(t.final)}`:''].filter(Boolean).join(' · '),pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริง'+(L.sm.has?'ตามสลิป':''),bt(L.thS),'ix-ok'],['เงินออกก่อนหักงบ',bt(L.thS-L.finA)],['เหลือหลังหักงบ',bt(L.lft),L.lft<-0.004?'ix-red':''],['ยอดยกไปงวดหน้า',bt(m.cl.v),m.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan],['แบ่งลงทุน',t.totInv,COL.inv],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari],['คงเหลือใช้จริง',L.finA,COL.left,1]]}));
   h+=rSec('kpi','ตัวชี้วัด','',rTiles(m));
   /* รายรับ */
   const o=getOTs(),q=otPay(l.rec.base,o.h15,o.h20,o.h30),dn=r=>`<i class="${r.dn?'d':''}" role="img" aria-label="${r.dn?'จัดการแล้ว':'ยังไม่จัดการ'}">${r.dn?ic('check',10,3.4):''}</i>`;
