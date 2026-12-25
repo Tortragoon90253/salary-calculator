@@ -3,13 +3,13 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com/firebasejs/9.22.1/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js https://accounts.google.com/gsi/client; connect-src 'self' https://firestore.googleapis.com https://www.googleapis.com/calendar/ https://oauth2.googleapis.com/revoke https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://www.google.com/images/cleardot.gif; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com/firebasejs/9.22.1/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js https://accounts.google.com/gsi/client; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com/v1/ https://securetoken.googleapis.com/v1/ https://www.googleapis.com/calendar/ https://oauth2.googleapis.com/revoke https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://www.google.com/images/cleardot.gif; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7">
 <title>คำนวณเงินเดือน + OT [GS]</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script>
-try{if(localStorage.getItem('sol_fb_cfg')||location.hash.indexOf('#fb=')===0)['app','firestore'].forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='script';l.fetchPriority='low';l.href='https://www.gstatic.com/firebasejs/9.22.1/firebase-'+f+'-compat.js';document.head.appendChild(l);});}catch(e){}
+try{var c=localStorage.getItem('sol_fb_cfg');if(c||location.hash.indexOf('#fb=')===0)['app','firestore'].concat(/"cid"/.test(c)?'auth':[]).forEach(function(f){var l=document.createElement('link');l.rel='preload';l.as='script';l.fetchPriority='low';l.href='https://www.gstatic.com/firebasejs/9.22.1/firebase-'+f+'-compat.js';document.head.appendChild(l);});}catch(e){}
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1225,7 +1225,13 @@ body.ix-lock{overflow:hidden}
 #ios .ix-field{width:120px;height:44px;border-radius:14px;background:var(--ix-fill)!important;padding:0 14px;text-align:right;font-weight:600}
 .ix-dock{position:sticky;bottom:0;z-index:20;padding:12px 16px calc(22px + env(safe-area-inset-bottom));margin-bottom:calc(-116px - env(safe-area-inset-bottom))}
 .ix-dock .ix-cta{box-shadow:0 6px 18px rgba(11,98,214,.3)}
+.ix-fa-r{width:100%;margin:6px 0 0;padding:12px 14px;border-radius:14px;background:var(--ix-fill);font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;-webkit-overflow-scrolling:touch;color:var(--ix-ink)}
+.ix-fa-m{font-size:20px;line-height:26px;font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.ix-fa-s.q{color:var(--ix-sub)}
+.ix-fa-s{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:15px;line-height:22px}.ix-fa-s svg{flex:none;margin-top:2px}.ix-fa-s>span{min-width:0;text-wrap:pretty}
+#ios .ix-fa-c{min-height:44px;margin-top:6px;padding:8px 18px;border-radius:22px;background:var(--ix-fill);color:var(--ix-tint);font-weight:600}
 #ios .ix-gc-er{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--ix-red);text-wrap:pretty}
+#ios .ix-gc-er+.ix-cta{margin-top:14px}
 #ios .ix-gc-a{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .ix-gc-ex{padding:4px 20px}.ix-gc-ex>div{min-height:44px;padding:6px 0;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px}
 .ix-gc-ex>div+div{border-top:1px solid var(--ix-line)}.ix-gc-ex i{flex:none;width:10px;height:10px;border-radius:5px}
@@ -1580,7 +1586,7 @@ body.ix-modal,body.ix-float{overflow:hidden}
 #fbModal .mbtn-clear{color:var(--ix-red)!important}
 .modal-box .mbtn-share{margin-top:8px}
 #ix-warn .conflict-banner{background:#FFF1D6;border:0;border-radius:20px;color:#6B3A00;padding:14px 16px;margin:0;font-size:15px;line-height:22px;gap:10px}
-#ix-warn [hidden]{display:none!important}#ix-warn .conflict-banner+.conflict-banner{margin-top:8px}#ix-full>span{flex:1 1 260px}
+#ix-warn [hidden]{display:none!important}#ix-warn .conflict-banner:not([hidden])~.conflict-banner{margin-top:8px}#ix-full>span,#ix-auth>span{flex:1 1 260px;overflow-wrap:anywhere}
 #ix-warn .conflict-banner button{min-height:44px;border-radius:22px;padding:8px 18px;background:var(--ix-tint);font-size:15px;font-weight:600}
 #ix-veil{display:none;position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:9400}
 body.ix-float #ix-veil{display:block}
@@ -1690,6 +1696,7 @@ body{overflow:visible!important}
     <div id="ix-warn">
       <div id="conflictBanner" class="conflict-banner" style="display:none"></div>
       <div id="ix-full" class="conflict-banner" role="alert" hidden></div>
+      <div id="ix-auth" class="conflict-banner" role="alert" hidden></div>
     </div>
     <div id="ix-body"><div class="ix-wait" role="status"><header class="ix-head"><i class="p"></i><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">กำลังเปิดแอป</p></header><div class="g" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
   </div>
@@ -2057,7 +2064,7 @@ service cloud.firestore {
     <input id="fbProjectId" class="gsin" type="text" placeholder="my-project-12345">
     <label class="modal-lbl modal-lbl-mt">Document ID (ชื่อชุดข้อมูล)</label>
     <input id="fbDocId" class="gsin" type="text" placeholder="default">
-    <div class="gs-hint">ทุกเครื่องต้องใส่ Project ID และ Document ID <strong>เหมือนกันทุกตัวอักษร</strong> ถึงจะเห็นข้อมูลชุดเดียวกัน ใครรู้สองค่านี้ก็เปิดข้อมูลได้ จึงควรตั้งชื่อที่เดายาก</div>
+    <div class="gs-hint">ทุกเครื่องต้องใส่ Project ID และ Document ID <strong>เหมือนกันทุกตัวอักษร</strong> ถึงจะเห็นข้อมูลชุดเดียวกัน ใครรู้สองค่านี้ก็เปิดข้อมูลได้ จึงควรตั้งชื่อที่เดายาก หรือตั้งให้เปิดได้เฉพาะบัญชี Google ของคุณ ที่หน้าเพิ่มเติม หัวข้อล็อกอินด้วย Google</div>
     <div id="fbStatus" class="gs-status-bar"></div>
     <div class="modal-btns">
       <button class="mbtn-fb" onclick="saveFbCfg()">🔥 บันทึก Config</button>
@@ -2633,33 +2640,33 @@ const FB_OFF={
 collection:()=>({doc:()=>({onSnapshot:()=>()=>{}})}),
 runTransaction:()=>Promise.reject(Object.assign(new Error('network'),{code:'unavailable'}))
 };
-const fbHasLib=()=>typeof firebase!=='undefined'&&!!firebase.firestore;
-let _fbLibP=null;
-function fbLib(){
-if(fbHasLib())return Promise.resolve();
-if(_fbLibP)return _fbLibP;
+const FB_LIB_AUTH='https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js';
+const fbHasLib=cid=>typeof firebase!=='undefined'&&!!firebase.firestore&&(!cid||!!firebase.auth);
+const _fbGet={};
+function fbLib(cid){
+if(fbHasLib(cid))return Promise.resolve();
+const no1=()=>Object.assign(new Error('network'),{code:'unavailable'});
 const one=src=>new Promise((ok,no)=>{
 const s=document.createElement('script');let t=0;
-const bad=()=>{clearTimeout(t);s.remove();no(Object.assign(new Error('network'),{code:'unavailable'}));};
+const bad=()=>{clearTimeout(t);s.remove();no(no1());};
 s.src=src;s.onload=()=>{clearTimeout(t);ok();};s.onerror=bad;t=setTimeout(bad,45000);
 document.head.appendChild(s);
 });
-const get=u=>one(u).catch(()=>one(u));
-_fbLibP=(async()=>{if(typeof firebase==='undefined')await get(FB_LIB[0]);await get(FB_LIB[1]);if(!fbHasLib())throw Object.assign(new Error('network'),{code:'unavailable'});})()
-.catch(e=>{_fbLibP=null;throw e;});
-return _fbLibP;
+const get=(u,has)=>has()?Promise.resolve():_fbGet[u]||(_fbGet[u]=one(u).catch(()=>one(u)).then(()=>{if(!has())throw no1();}).finally(()=>{delete _fbGet[u];}));
+return get(FB_LIB[0],()=>typeof firebase!=='undefined').then(()=>Promise.all([get(FB_LIB[1],()=>!!firebase.firestore),cid?get(FB_LIB_AUTH,()=>!!firebase.auth):null])).then(()=>{});
 }
 async function fbGo(){
 if(fbDb!==FB_OFF)return;
-await fbLib();
+await fbLib(faCid());
 if(fbDb===FB_OFF&&!fbInit(fbCfg))throw new Error('init');
 }
 function fbInit(cfg){
 if(!cfg||!cfg.apiKey||!cfg.projectId)return false;
-if(!fbHasLib()){fbDb=FB_OFF;fbDocId=cfg.docId||'default';return true;}
+if(!fbHasLib(cfg.cid)){fbDb=FB_OFF;fbDocId=cfg.docId||'default';return true;}
 try{
 const existing=firebase.apps.find(a=>a.name===FB_APP_NAME);
 if(existing){
+if(cfg.cid)faAttach(existing);
 fbDb=firebase.firestore(existing);
 fbDocId=cfg.docId||'default';
 return true;
@@ -2669,6 +2676,7 @@ apiKey:cfg.apiKey,
 authDomain:`${cfg.projectId}.firebaseapp.com`,
 projectId:cfg.projectId,
 },FB_APP_NAME);
+if(cfg.cid)faAttach(app);
 fbDb=firebase.firestore(app);
 try{fbDb.settings({experimentalAutoDetectLongPolling:true});}catch(e){console.warn('Firestore settings:',e);}
 fbDocId=cfg.docId||'default';
@@ -2679,8 +2687,65 @@ fbDb=null;
 return false;
 }
 }
+const GCID_RE=/^[\w-]+(?:\.[\w-]+)*\.apps\.googleusercontent\.com$/;
+const FA={app:null,a:null,known:false,u:null,rule:'',share:false,draw(){}};
+let _fbDeny=false,fbCidHint='',_fbCidIn='';
+const faCid=()=>(fbCfg&&fbCfg.cid)||'',faMail=()=>(FA.u&&FA.u.email)||'';
+function faAttach(app){
+if(FA.app===app)return FA.a;
+const a=firebase.auth(app);
+Object.assign(FA,{app,a,known:false,u:null,rule:''});
+try{
+const it=(app._delegate||app).container.getProvider('auth-internal').getImmediate(),g=it.getToken.bind(it);
+it.getToken=f=>g(f).catch(e=>{if(/user-disabled|user-token-expired|invalid-user-token|user-not-found/.test(String(e&&e.code)))a.signOut().catch(()=>{});throw new Error('network');});
+}catch(e){console.warn('auth token wrap',e);}
+a.onAuthStateChanged(u=>{
+if(FA.app!==app)return;
+const nw=!!u&&!(FA.u&&FA.u.uid===u.uid);
+FA.known=true;FA.u=u||null;if(nw||!u)FA.rule='';
+if(nw){faKick();setTimeout(()=>{if(!FA.rule)faRule();},4000);}
+FA.draw();
+});
+return a;
+}
+const faReset=()=>Object.assign(FA,{app:null,a:null,known:false,u:null,rule:'',share:false});
+function faKick(){clearTimeout(_fbRetryT);_fbRetryT=null;return fbResync(true);}
+async function faSign(cid,tok){
+await fbGo();await fbLib(cid);
+const app=firebase.apps.find(a=>a.name===FB_APP_NAME);
+if(!app||!fbCfg)throw Object.assign(new Error('network'),{code:'unavailable'});
+const r=await faAttach(app).signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,tok));
+FA.known=true;FA.u=r.user;FA.rule='';FA.share=true;
+if(fbCfg&&fbCfg.cid!==cid){fbCfg={...fbCfg,cid};lsSet(FB_CFG_KEY,JSON.stringify(fbCfg));}
+await faKick();
+}
+function faShare(){if(FA.share&&FA.u&&fbLoaded){FA.share=false;if(!_cfg.fbCid&&faCid())cfgPut({fbCid:faCid()});}}
+async function faRule(){
+const c=fbCfg,d=fbDocId;if(!c||!c.projectId)return'';
+let v='';
+try{
+const e=encodeURIComponent,r=await fetch(`https://firestore.googleapis.com/v1/projects/${e(c.projectId)}/databases/(default)/documents/salary_data/${e(d)}?mask.fieldPaths=lastSaved&key=${e(c.apiKey)}`,{cache:'no-store',credentials:'omit'});
+if(r.ok||r.status===404)v='open';
+else if(r.status===403){const j=await r.json().catch(()=>null);if(j&&j.error&&j.error.status==='PERMISSION_DENIED'&&(!j.error.details||/insufficient permissions/i.test(j.error.message)))v='closed';}
+}catch(e){}
+if(fbCfg===c||(fbCfg&&fbCfg.projectId===c.projectId&&fbDocId===d)){FA.rule=v;FA.draw();}
+return v;
+}
+const fbRuleTxt=u=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /salary_data/{id} {
+      allow get, create, update: if ${u?`request.auth != null
+        && ${u.email?`request.auth.token.email_verified == true
+        && request.auth.token.email == ${JSON.stringify(u.email)}`:`request.auth.uid == ${JSON.stringify(u.uid)}`}`:'true'};
+    }
+  }
+}`;
 function openFbCfg(){
 const cfg=fbCfg||{};
+const rl=document.querySelector('.fb-rules'),no=!FA.u&&!!(cfg.cid||(fbCfg&&_cfg.fbCid));
+rl.textContent=no?'ล็อกอินด้วย Google ในเครื่องนี้ก่อน\nแล้วกฎของบัญชีคุณจะขึ้นตรงนี้':fbRuleTxt(FA.u);
+document.querySelector('.fb-rules-cp').hidden=no;
 ge('fbApiKey').value=cfg.apiKey||'';
 ge('fbProjectId').value=cfg.projectId||'';
 ge('fbDocId').value=cfg.docId||'default';
@@ -2706,14 +2771,15 @@ if(!apiKey||!projectId){
 showFbStatus('กรุณากรอก API Key และ Project ID ให้ครบ','err');
 return;
 }
-if(!fbHasLib())showFbStatus('กำลังเตรียมการเชื่อมต่อ...','info');
-try{await fbLib();}catch(e){
+const cid=_fbCidIn||(fbCfg&&fbCfg.projectId===projectId&&fbCfg.apiKey===apiKey?faCid():'');_fbCidIn='';
+if(!fbHasLib(cid))showFbStatus('กำลังเตรียมการเชื่อมต่อ...','info');
+try{await fbLib(cid);}catch(e){
 showFbStatus('โหลดไลบรารี Firebase จากอินเทอร์เน็ตไม่สำเร็จ — ตรวจการเชื่อมต่อแล้วลองใหม่ (ข้อมูลยังถูกเก็บในเครื่องตามปกติ)','err');
 return;
 }
 const existing=firebase.apps.find(a=>a.name===FB_APP_NAME);
-if(existing){try{await existing.delete();}catch(e){}}
-const cfg={apiKey,projectId,docId};
+if(existing){faReset();try{await existing.delete();}catch(e){}}
+const cfg={apiKey,projectId,docId,...(cid?{cid}:{})};
 if(!fbInit(cfg)){
 showFbStatus('ไม่สามารถ init Firebase ได้ — ตรวจสอบ API Key และ Project ID','err');
 return;
@@ -2731,7 +2797,7 @@ fbStartListener();
 setTimeout(closeFbCfg,1200);
 }catch(e){
 showFbStatus('เชื่อมต่อไม่ได้: '+fbErrTxt(e),'err');
-setSyncSt('fb_error',fbErrTxt(e));
+fbFail(e);
 fbStartListener();fbRetrySoon();
 }finally{fbReady=true;}
 }
@@ -2740,6 +2806,8 @@ if(fbUnsubscribe){fbUnsubscribe();fbUnsubscribe=null;}
 fbPendPut({});fbPendSeq={};
 fbBase=null;fbBaseWrite();
 fbSyncedSet(false);
+if(FA.a)FA.a.signOut().catch(()=>{});
+faReset();_fbDeny=false;
 fbDb=null;fbCfg=null;fbDocId='default';fbLoaded=false;
 fbKnownMonths=new Set();pendingRemote=null;
 const cb=ge('conflictBanner');if(cb)cb.style.display='none';
@@ -2761,12 +2829,13 @@ if(!apiKey||!projectId){
 showFbStatus('กรุณากรอก API Key และ Project ID ก่อน','err');
 return;
 }
-const cfg={k:apiKey,p:projectId,d:docId};
+const cid=fbCfg&&fbCfg.projectId===projectId?faCid()||_cfg.fbCid||'':'';
+const cfg={k:apiKey,p:projectId,d:docId,...(cid?{c:cid}:{})};
 const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
 const url=location.href.split('#')[0]+'#fb='+encoded;
 if(navigator.clipboard&&navigator.clipboard.writeText){
 navigator.clipboard.writeText(url).then(()=>{
-showFbStatus('คัดลอก Link แล้ว เปิดในเครื่องของคุณเองเท่านั้น ใครได้ลิงก์นี้ไปจะเปิดดูและแก้ข้อมูลของคุณได้','ok');
+showFbStatus(cid&&FA.rule==='closed'?'คัดลอก Link แล้ว เครื่องใหม่ต้องล็อกอินด้วย '+(faMail()||'บัญชี Google ของคุณ')+' ก่อนจึงจะเห็นข้อมูล':'คัดลอก Link แล้ว เปิดในเครื่องของคุณเองเท่านั้น ใครได้ลิงก์นี้ไปจะเปิดดูและแก้ข้อมูลของคุณได้','ok');
 }).catch(()=>{prompt('คัดลอก URL นี้แล้วแชร์:',url);});
 }else{
 prompt('คัดลอก URL นี้แล้วแชร์:',url);
@@ -2899,7 +2968,7 @@ _fbRetryT=setTimeout(()=>{_fbRetryT=null;if(document.visibilityState!=='hidden')
 const FB_STOP={};
 function fbReadServer(ms){
 const ref=fbDb.collection('salary_data').doc(fbDocId);let snap=null,t;
-const job=fbDb.runTransaction(async tx=>{snap=await tx.get(ref);throw FB_STOP;}).catch(e=>{if(e!==FB_STOP)throw e;return snap;});
+const job=fbDb.runTransaction(async tx=>{snap=await tx.get(ref);throw FB_STOP;}).catch(e=>{if(e!==FB_STOP)throw e;_fbDeny=false;return snap;});
 return Promise.race([job,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms||20000);})]).finally(()=>clearTimeout(t));
 }
 async function fbLoad(){
@@ -2908,9 +2977,13 @@ const snap=await fbReadServer();
 if(!snap.exists)return null;
 return snap.data();
 }
+const fbErrPerm=e=>/(^|\/)permission-denied$/.test(String((e&&e.code)||''));
+function fbFail(e){_fbDeny=fbErrPerm(e);setSyncSt('fb_error',fbErrTxt(e));FA.draw();}
 function fbErrTxt(e){
 const c=String((e&&e.code)||'').replace(/^firestore\//,''),m=String((e&&e.message)||e||'');
-if(c==='permission-denied')return'Firestore ไม่อนุญาตให้อ่านหรือเขียน กฎ (Rules) อาจหมดอายุแล้ว';
+if(fbErrPerm(e))return FA.u?`บัญชี ${faMail()} เปิดข้อมูลชุดนี้ไม่ได้`
+:faCid()||_cfg.fbCid?'ต้องล็อกอินด้วย Google ก่อนจึงจะซิงค์ต่อได้'
+:'Firestore ไม่อนุญาตให้อ่านหรือเขียน กฎ (Rules) อาจหมดอายุแล้ว หรือต้องล็อกอินด้วย Google ก่อน';
 if(c==='unauthenticated'||/api key/i.test(m))return'API Key หรือ Project ID ไม่ถูกต้อง';
 if(c==='resource-exhausted')return'ใช้โควตาฟรีของ Firebase วันนี้ครบแล้ว';
 if(c==='not-found')return'ไม่พบฐานข้อมูล Firestore ในโปรเจกต์นี้';
@@ -2947,7 +3020,7 @@ taxSetFromRemote(result&&result.taxset,true);
 }
 function fbHandleSnap(snap,direct){
 if(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
-_fbSeen=Date.now();
+_fbSeen=Date.now();_fbDeny=false;
 if(!direct){_fbVer++;_fbStreamS=stableStr(snap.exists?snap.data():null);}
 if(!fbLoaded){fbFirstLoad(snap.exists?snap.data():null);return;}
 if(!snap.exists){fbKnownMonths=new Set();return;}
@@ -2963,7 +3036,7 @@ if(!fbDb||fbDb===FB_OFF)return;
 fbUnsubscribe=fbDb.collection('salary_data').doc(fbDocId).onSnapshot({includeMetadataChanges:true},sn=>fbHandleSnap(sn),err=>{
 console.warn('Firebase onSnapshot error:',err);
 fbUnsubscribe=null;
-setSyncSt('fb_error',fbErrTxt(err));
+fbFail(err);
 fbRetrySoon();
 });
 }
@@ -2978,7 +3051,7 @@ try{await lim(db.enableNetwork());}catch(e){}
 async function fbResync(force,reconnect){
 if(!fbDb||!fbReady)return;
 if(fbDb===FB_OFF){
-try{await fbGo();}catch(e){if(fbDb===FB_OFF){setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon();}return;}
+try{await fbGo();}catch(e){if(fbDb===FB_OFF){fbFail(e);fbRetrySoon();}return;}
 if(fbDb&&fbDb!==FB_OFF)return fbResync(true);
 return;
 }
@@ -3003,11 +3076,11 @@ const v=_fbVer;clearTimeout(_fbStT);
 _fbStT=setTimeout(()=>{if(fbDb===db&&v===_fbVer&&_fbStreamS!==now)fbReconnect();},4000);
 }
 }else _fbAgain=true;
-if(fbLoaded){taxPendFlush();fbRetryPending();}
+if(fbLoaded){faShare();taxPendFlush();fbRetryPending();}
 if(_syncSt==='fb_error'&&!_fbBusy&&!fbHasPending())setSyncSt('fb_ok');
 }catch(e){
 console.warn('Firebase resync failed:',e);
-if(mine()){setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon(/permission|exhausted|not-found/.test(e.code||'')?60000:e.message==='timeout'?2000:0);}
+if(mine()){fbFail(e);fbRetrySoon(/permission|exhausted|not-found/.test(e.code||'')?60000:e.message==='timeout'?2000:0);}
 }finally{
 if(run===_fbRun){
 _fbResyncing=false;
@@ -3115,7 +3188,7 @@ const savedTs=await fbSaveMonth(ymk(CT));
 setSyncSt('fb_ok');
 setBadge(savedTs||ts,'fb');
 }catch(e){
-setSyncSt('fb_error',fbErrTxt(e));
+fbFail(e);
 console.warn('Firebase save failed:',e);
 fbRetrySoon();
 }
@@ -3129,10 +3202,11 @@ const h=location.hash;if(!h.startsWith('#fb='))return;
 try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}
 try{
 const o=JSON.parse(decodeURIComponent(escape(atob(h.slice(4))))),c={apiKey:o.k,projectId:o.p,docId:o.d||'default'};
-const ok=(v,re)=>typeof v==='string'&&re.test(v);
+const ok=(v,re)=>typeof v==='string'&&re.test(v),cid=ok(o.c,GCID_RE)?o.c:'';
 if(!ok(c.apiKey,/^[\w-]{1,200}$/)||!ok(c.projectId,/^[\w.:-]{1,100}$/)||!ok(c.docId,/^[^\/\x00-\x1f]{1,200}$/)||/^\.{1,2}$/.test(c.docId)){fbOfferBad=true;return;}
 let cur=null;try{cur=JSON.parse(localStorage.getItem(FB_CFG_KEY)||'null');}catch(e){}
-if(cur&&cur.apiKey===c.apiKey&&cur.projectId===c.projectId&&(cur.docId||'default')===c.docId)return;
+if(cur&&cur.apiKey===c.apiKey&&cur.projectId===c.projectId&&(cur.docId||'default')===c.docId){fbCidHint=cid;return;}
+if(cid)c.cid=cid;
 fbOffer={cfg:c,cur:cur&&cur.projectId?cur:null};
 }catch(e){fbOfferBad=true;}
 }
@@ -3152,7 +3226,7 @@ fbFirstLoad(result);
 fbStartListener();
 return !!(result&&result.data);
 }catch(e){
-setSyncSt('fb_error',fbErrTxt(e));
+fbFail(e);
 console.warn('Firebase restore failed:',e);
 fbStartListener();fbRetrySoon();
 if(fbDb===FB_OFF)fbGo().then(()=>fbResync(true)).catch(()=>{});
@@ -5609,7 +5683,7 @@ toast(`⭐ จำงบวันหยุด ${_wkbDef?'฿'+_wkbDef+'/วัน
 function resetWkbToDefault(){setWkb(_wkbDef);}
 const CFG_KEY='sol_cfg';
 const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:''};
-const CFG_GC={gcId:/^[\w-]+(?:\.[\w-]+)*\.apps\.googleusercontent\.com$/,gcCal:/^[^\s\/]{3,300}$/,gcHide:/^1$/};
+const CFG_GC={fbCid:GCID_RE,gcId:GCID_RE,gcCal:/^[^\s\/]{3,300}$/,gcHide:/^1$/};
 const cfgPick=o=>{const r={...CFG_DEF};if(isPlainObj(o)){Object.keys(CFG_DEF).forEach(k=>{if(o[k]!=null)r[k]=String(o[k]);});Object.keys(CFG_GC).forEach(k=>{if(CFG_GC[k].test(String(o[k]||'')))r[k]=String(o[k]);});}return r;};
 let _cfg={...CFG_DEF};
 let _cfgLs0=null;
@@ -6585,7 +6659,7 @@ if(fbDb){
 setSyncSt('fb_saving');
 fbDeleteMonth(ym)
 .then(ts=>{setSyncSt('fb_ok');setBadge(ts||null,'fb');})
-.catch(e=>{setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon();});
+.catch(e=>{fbFail(e);fbRetrySoon();});
 }
 }
 const SKT='sol_v5_taxset';
@@ -6644,7 +6718,7 @@ _txBase[y]=stableStr(out);
 if(_txBase[y]!==stableStr(TAXSET[y])){TAXSET[y]=out;lsSet(SKT,JSON.stringify(TAXSET));cfgRefresh();}
 taxPendSet(y,false);fbSkipCheck();
 }
-}catch(e){console.warn('tax settings sync failed',y,e);setSyncSt('fb_error',fbErrTxt(e));fbRetrySoon();}
+}catch(e){console.warn('tax settings sync failed',y,e);fbFail(e);fbRetrySoon();}
 finally{if(!--_txFly[y])delete _txFly[y];}
 }
 function taxPendFlush(){
@@ -6848,7 +6922,7 @@ const tmp={},tmpTax={};let tmpCfg=null;
 for(let li=si;li<lines.length;li++){
 const c=parseCSV(lines[li]);if(c.length<6)continue;
 const[type,yr,m,key,name,val,extra,extra2,extra3,extra4,extra5,extra6,extra7,extra8,extra9]=c;
-if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg=cfgPick(_cfg.gcId?{...o,gcId:_cfg.gcId,gcCal:_cfg.gcCal,gcHide:_cfg.gcHide}:o);}catch(e){}continue;}
+if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg=cfgPick({...o,...(_cfg.gcId?{gcId:_cfg.gcId,gcCal:_cfg.gcCal,gcHide:_cfg.gcHide}:{}),...(_cfg.fbCid?{fbCid:_cfg.fbCid}:{})});}catch(e){}continue;}
 if(type.toUpperCase()==='TAX'){
 try{const o=JSON.parse(val);if(/^\d{4}$/.test(yr)&&o&&typeof o==='object'&&!Array.isArray(o))tmpTax[yr]=taxNorm(o);}catch(e){}
 continue;
@@ -7764,6 +7838,10 @@ window.addEventListener('pageshow',e=>{if(e.persisted)fbResync(true,true);});
 ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{_fbActAt=Date.now();fbTick();},{capture:true,passive:true}));
 setInterval(()=>fbTick(true),15000);
 window.addEventListener('storage',e=>{
+if(e.key===FB_CFG_KEY&&fbCfg&&!fbCfg.cid&&e.newValue)try{
+const c=JSON.parse(e.newValue);
+if(c.cid&&c.apiKey===fbCfg.apiKey&&c.projectId===fbCfg.projectId){fbCfg={...fbCfg,cid:c.cid};fbLib(c.cid).then(()=>{const a=firebase.apps.find(x=>x.name===FB_APP_NAME);if(a&&fbCfg)faAttach(a);}).catch(()=>{});}
+}catch(x){}
 if(e.key===SK||e.key===SKP)dbSync();
 if(e.key===SKT){taxSetLoadLocal();cfgRefresh();}
 if(e.key===SKP||e.key===SKTP)fbSkipCheck();
@@ -8169,6 +8247,7 @@ function saveTxt(){
 const el=$('savSt'),c=el?el.className:'';
 if(_dbFail)return[fbDb?'เก็บสำเนาในเครื่องนี้ไม่ได้':'ยังไม่ได้บันทึก พื้นที่ในเครื่องเต็ม',1];
 if(/blocked/.test(c))return['ยังไม่ได้บันทึก '+noEmo(el.textContent).replace(/^ยังไม่ได้บันทึก/,''),1];
+if(_fbDeny&&fbDb)return['ยังไม่ซิงค์',1];
 if(typeof fbDb!=='undefined'&&fbDb&&/^(fb_pend|fb_err|err|offline)/.test(String(_syncSt||'')))return[noEmo($('syncSt')&&$('syncSt').textContent),1];
 if(/dirty/.test(c))return['รอบันทึก',0];
 if(/saving/.test(c))return['กำลังบันทึก',0];
@@ -8199,7 +8278,8 @@ patch($('ix-tabs'),THUMB+TABS.map(t=>`<button data-a="tab" data-v="${t[0]}"${S.t
 drawSheet();
 const cb=$('conflictBanner'),on=!!(cb&&cb.style.display!=='none'&&cb.innerHTML);
 const fu=$('ix-full');fu.hidden=!_dbFail;if(_dbFail)patch(fu,fullHtml());
-$('ix-warn').classList.toggle('on',on||_dbFail);
+const fa=$('ix-auth'),fh=faBan();fa.hidden=!fh;if(fh)patch(fa,fh);
+$('ix-warn').classList.toggle('on',on||_dbFail||!!fh);
 thumbs();tipSync();fitBars();if(top&&top.p==='report')rpAfter();else if(document.querySelector('#ix-body .rp-tc'))rpFit();
 }
 const THUMB='<i class="ix-thumb" data-keep aria-hidden="true"></i>';
@@ -9262,7 +9342,7 @@ const g=(t,rows,n)=>sect(t)+`<section class="ix-card clip">${rows.join('')}</sec
 return`<header class="ix-head"><div class="ix-bar"><h1 class="ix-h1" style="margin:0 4px;flex:1 1 0">เพิ่มเติม</h1>${calcTop()}</div><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
 ${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip')])}
 ${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',BIRTH_DT?esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')):'ยังไม่ตั้ง','sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
-${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('cal',MC.B,'Google Calendar',gcTxt(),'go','gcal'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
+${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('shield',MC.G,'ล็อกอินด้วย Google',faTxt(),'go','fbAuth'),mi('cal',MC.B,'Google Calendar',gcTxt(),'go','gcal'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
 ${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+CY,'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
 };
 act.calc=()=>{closeSheet();toggleCalc();};
@@ -9276,10 +9356,11 @@ return sheet('ลิงก์นี้ขอเชื่อมต่อ Firebase
 act.fbLinkNo=()=>{const c=fbOffer&&fbOffer.cur;fbOffer=null;closeSheet();say(c?'ไม่ได้เชื่อมต่อ ใช้ Firebase เดิมต่อ':'ไม่ได้เชื่อมต่อ');};
 act.fbLinkGo=async()=>{
 const c=fbOffer&&fbOffer.cfg;fbOffer=null;closeSheet();if(!c)return;
-openFbCfg();$('fbApiKey').value=c.apiKey;$('fbProjectId').value=c.projectId;$('fbDocId').value=c.docId;
+openFbCfg();_fbCidIn=c.cid||'';$('fbApiKey').value=c.apiKey;$('fbProjectId').value=c.projectId;$('fbDocId').value=c.docId;
 showFbStatus('กำลังเตรียมการเชื่อมต่อ...','info');
 while(!fbReady)await new Promise(z=>setTimeout(z,100));
-saveFbCfg();
+await saveFbCfg();
+if(c.cid&&fbCfg&&fbCfg.cid===c.cid&&!FA.u){closeFbCfg();push('fbAuth');}
 };
 act.exp=()=>{doExport();};
 act.imp=()=>openSheet('imp');
@@ -9507,6 +9588,113 @@ ${sect('ตั้งค่าใน Google ครั้งเดียว')}<sec
 <li><b>วาง Client ID แล้วเชื่อมต่อ</b><span>ใช้เฉพาะ Client ID ไม่ต้องใช้ Client secret และอย่านำมาใส่ในแอป ถ้า Google เตือนว่าแอปยังไม่ผ่านการตรวจสอบ กด Continue ได้ เพราะเป็นแอปที่คุณตั้งเอง</span><input class="ix-gc-i" data-i="gcId" value="${esc(S.gcId||'')}" placeholder="xxxx.apps.googleusercontent.com" aria-label="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false"></li></ol>
 <div style="padding:0 20px 20px">${gcErr()}<button class="ix-cta" data-a="gcGo"${GC.busy?' disabled':''}>${GC.busy?'กำลังเชื่อมต่อ':'เชื่อมต่อ'}</button></div></section>
 ${pre}${what}</main>`;
+}};
+const FAU={busy:false,err:'',em:'',chk:false,tm:0,n:0};
+const faUsed=()=>!!(faCid()||_cfg.fbCid||fbCidHint),faCidAny=()=>faCid()||_cfg.fbCid||fbCidHint||_cfg.gcId||'';
+const faOn=()=>!!(fbCfg&&fbCfg.apiKey),faOpen=()=>S.stack.length>0&&S.stack[S.stack.length-1].p==='fbAuth';
+const faTxt=()=>!faOn()?'ยังไม่ได้ใช้':FA.u?(_fbDeny?'บัญชีนี้เปิดไม่ได้':FA.rule==='open'?'ยังเหลือวางกฎ':'ล็อกอินแล้ว'):faCid()&&!FA.known?'กำลังตรวจ':faUsed()?'ยังไม่ล็อกอิน':'ยังไม่ตั้ง';
+function faBan(){
+if(!faOn()||faOpen()||FAU.busy||(!FA.u&&faCid()&&!FA.known))return'';
+const go=t=>`<button data-a="go" data-v="fbAuth">${t}</button>`;
+if(_fbDeny)return FA.u?`<span><b>บัญชี ${esc(faMail())} เปิดข้อมูลชุดนี้ไม่ได้</b> ที่แก้ไว้ยังอยู่ในเครื่องนี้</span>${go('ตรวจการล็อกอิน')}`
+:`<span><b>${faUsed()?'ต้องล็อกอินก่อนจึงจะซิงค์ต่อได้':'Firebase ไม่ให้เปิดข้อมูล'}</b> ${faUsed()?'':'ถ้าตั้งให้ล็อกอินไว้ ให้ล็อกอินเครื่องนี้ก่อน '}ที่แก้ไว้ยังอยู่ในเครื่องนี้</span>${go('ล็อกอิน')}`;
+return!FA.u&&_cfg.fbCid&&!faCid()?`<span><b>ข้อมูลชุดนี้เปิดใช้การล็อกอินแล้ว</b> ล็อกอินเครื่องนี้ด้วย จะได้ไม่หยุดซิงค์</span>${go('ล็อกอิน')}`:'';
+}
+FA.draw=()=>later();
+const faAsk=(id,sw)=>new Promise((ok,no)=>{
+const h=faMail()||GC.st.mail;
+gcG().initTokenClient({client_id:id,scope:'openid email profile',include_granted_scopes:false,prompt:sw?'select_account':'',...(!sw&&h?{login_hint:h}:{}),
+callback:r=>!r||r.error||!r.access_token?no({k:r&&r.error==='access_denied'?'deny':'oauth',m:(r&&r.error)||''}):ok(r.access_token),
+error_callback:e=>no({k:(e&&e.type)||'oauth'})}).requestAccessToken();
+});
+const FA_ERR={
+id:GC_ERR.id,lib:GC_ERR.lib,popup_failed_to_open:GC_ERR.popup_failed_to_open,deny:GC_ERR.deny,
+popup_closed:'หน้าต่างของ Google ถูกปิดก่อนล็อกอินเสร็จ กดอีกครั้ง ถ้าในนั้นขึ้นว่า origin_mismatch หรือ invalid_client ให้ตรวจ Client ID',
+prov:'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase เปิดหน้า Authentication เลือก Google เปิดสวิตช์ Enable แล้วกด Save จากนั้นลองใหม่',
+aud:'Firebase ไม่รับ Client ID นี้ เพราะสร้างไว้คนละโปรเจกต์ เปิดหน้า Authentication เลือก Google แล้ววาง Client ID นี้ในช่อง client IDs from external projects กด Save แล้วลองใหม่',
+key:'API Key นี้ใช้ล็อกอินไม่ได้ เปิดหน้า Credentials ใน Google Cloud แล้วตรวจว่าคีย์นี้ไม่ได้จำกัดเว็บไซต์ และอนุญาต Identity Toolkit API กับ Token Service API',
+off:'บัญชีนี้ถูกปิดไว้ในหน้า Authentication ของ Firebase',many:'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่',
+net:'ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง',cred:'Firebase ไม่รับบัญชีนี้ กดอีกครั้ง',oauth:GC_ERR.oauth,other:'ล็อกอินไม่สำเร็จ'};
+function faWhy(e){
+if(e&&e.k)return e.k;
+const c=String((e&&e.code)||'').replace(/^auth\//,''),m=String((e&&e.message)||'');
+if(/^(operation-not-allowed|configuration-not-found|admin-restricted-operation)$/.test(c)||/has-not-been-used|service-disabled/.test(c))return'prov';
+if(/audience/i.test(m))return'aud';
+if(/api-key|api_key|requests-(to|from)/.test(c))return'key';
+if(c==='user-disabled')return'off';
+if(c==='too-many-requests'||/quota/.test(c))return'many';
+if(c==='unavailable'||/network|timeout/i.test(c+m))return'net';
+return/credential|token/.test(c)?'cred':'other';
+}
+const faErr=()=>!FAU.err?'':`<p class="ix-gc-er" role="alert">${FA_ERR[FAU.err]||FA_ERR.other}${FAU.em&&/^(oauth|cred|other)$/.test(FAU.err)?' ('+esc(FAU.em)+')':''}</p>${FAU.err==='aud'?`<button class="ix-gc-o" data-a="faCc" aria-label="คัดลอก Client ID"><span>${esc(faCidAny())}</span>${ic('copy',18)}</button>`:''}${/^(aud|prov)$/.test(FAU.err)?faLn('authentication/providers','เปิดหน้า Authentication'):''}`;
+const faLn=(p,t)=>`<a class="ix-gc-l" href="https://console.firebase.google.com/project/${encodeURIComponent(fbCfg.projectId)}/${p}" target="_blank" rel="noopener">${t}</a>`;
+act.faGo=v=>{
+if(FAU.busy||!faOn())return;
+const typed=String(S.faId||'').trim(),id=faCidAny()||typed;
+if(!GCID_RE.test(id)){FAU.err='id';draw();return;}
+FAU.err='';FAU.em='';FAU.busy=true;
+const ask=gcG()?faAsk(id,v==='sw'):gcLib().then(()=>faAsk(id,v==='sw'));draw();
+ask.then(t=>faSign(id,t)).then(()=>{S.faId='';window.scrollTo(0,0);FAU.n=0;FAU.busy=false;return faCheck();})
+.catch(e=>{FAU.err=faWhy(e);FAU.em=String((e&&(e.m||e.code||e.message))||'');if(!(e&&e.k))console.warn('firebase sign-in',e);})
+.finally(()=>{FAU.busy=false;draw();});
+};
+inp.faId=v=>{S.faId=v;if(FAU.err==='id')FAU.err='';};
+async function faCheck(man){
+clearTimeout(FAU.tm);
+if(!FA.u||!faOn()||FAU.chk)return;
+FAU.chk=man?'man':'auto';if(man||!FA.rule)later();
+const was=FA.rule,r=await faRule();FAU.chk=false;
+if(r==='closed'&&was==='open'){faKick();say('ปิดแล้ว เปิดข้อมูลได้เฉพาะบัญชีที่กำหนด');}
+else if(man)say(r==='open'?'ยังเปิดได้โดยไม่ล็อกอิน ถ้าเพิ่งกด Publish ให้รอสักครู่':r==='closed'?'ปิดแล้ว':'ตรวจไม่ได้ ลองใหม่อีกครั้ง',r==='closed'?undefined:{err:1});
+if(r!=='closed'&&faOpen()&&!document.hidden&&FAU.n++<40)FAU.tm=setTimeout(faCheck,8000);
+later();
+}
+act.faChk=()=>{FAU.n=0;faCheck(1);};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&faOpen()){FAU.n=0;faCheck();}});
+const faCopy=(t,m)=>{const no=()=>prompt('คัดลอกข้อความนี้:',t);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say(m)).catch(no);else no();};
+act.faRc=()=>faCopy(fbRuleTxt(FA.u),'คัดลอกกฎแล้ว');
+act.faCc=()=>faCopy(faCidAny(),'คัดลอก Client ID แล้ว');
+SH.faOut=()=>{
+const n=Object.keys(fbPendGet()).length,op=FA.rule==='open';
+return actionSheet('ออกจากระบบเครื่องนี้',(op?'':'เครื่องนี้จะหยุดซิงค์จนกว่าจะล็อกอินใหม่ ')+'ข้อมูลที่อยู่ในเครื่องนี้แล้วยังเปิดดูได้'+(n?` มี ${n} เดือนที่ยังไม่ขึ้น cloud และจะค้างไว้จนกว่าจะล็อกอิน`:''),
+[['ออกจากระบบ','faOut','',1],...(op?[['ออกและเลิกใช้การล็อกอินทุกเครื่อง','faOut','off',1]]:[])]);
+};
+act.faOut=v=>{
+S.sheet=null;clearTimeout(FAU.tm);if(!FA.a)return draw();
+const off=v==='off'&&FA.rule==='open';
+FA.a.signOut().then(()=>{
+FA.u=null;FA.rule='';FAU.err='';
+if(off){fbCidHint='';if(fbCfg){fbCfg={...fbCfg};delete fbCfg.cid;lsSet(FB_CFG_KEY,JSON.stringify(fbCfg));}cfgPut({fbCid:''});}
+faKick();draw();say(off?'เลิกใช้การล็อกอินแล้ว':'ออกจากระบบแล้ว');
+}).catch(()=>say('ออกจากระบบไม่สำเร็จ ลองใหม่อีกครั้ง',{err:1}));
+draw();
+};
+PG.fbAuth={t:'ล็อกอินด้วย Google',enter(){if(!FAU.busy)FAU.err='';FAU.n=0;if(!faOn())return;gcLib().catch(()=>{});fbLib(1).catch(()=>{});faCheck();},leave(){clearTimeout(FAU.tm);},h(){
+const hd=backHead('ล็อกอินด้วย Google'),n=faOn()?Object.keys(fbPendGet()).length:0,wait=n?`<p class="ix-s14" style="margin-top:8px">มี ${n} เดือนที่แก้ไว้และยังไม่ขึ้น cloud แอปจะส่งให้หลังล็อกอิน</p>`:'';
+const cta=(t,v,c)=>`<button class="${c||'ix-cta'}" data-a="faGo"${v?` data-v="${v}"`:''}${FAU.busy?' disabled':''}>${FAU.busy&&!c?'กำลังล็อกอิน':t}</button>`,ask=note('แอปขอแค่ชื่อกับอีเมล ล็อกอินครั้งเดียวต่อเครื่อง ปิดแอปแล้วเปิดใหม่ไม่ต้องล็อกอินอีก');
+if(!faOn())return hd+`<main><section class="ix-card pad ix-t6"><p style="margin:0">ใช้กับข้อมูลที่ซิงค์ผ่าน Firebase เครื่องนี้ยังไม่ได้เชื่อมต่อ</p><button class="ix-cta ix-t14" data-a="fb">ตั้งค่า Firebase</button></section></main>`;
+const st=(c,i,t)=>`<div class="ix-fa-s ${c}" role="status">${ic(i,18,2.2)}<span>${t}</span></div>`,rule=`<pre class="ix-fa-r" tabindex="0" aria-label="กฎของ Firebase">${esc(fbRuleTxt(FA.u))}</pre><button class="ix-fa-c" data-a="faRc">คัดลอกกฎ</button>`;
+if(FA.u){
+const m=faMail(),r=FA.rule,deny=_fbDeny;
+const top=`<section class="ix-card pad ix-t6" data-k="fas"><div class="ix-lbl">เครื่องนี้ล็อกอินด้วย</div><div class="ix-fa-m">${esc(m)}</div>${
+deny?st('ix-red','x','บัญชีนี้เปิดข้อมูลชุดนี้ไม่ได้ ที่แก้ไว้ยังอยู่ในเครื่องนี้'):r==='closed'?st('ix-ok','shield','ปิดแล้ว คนที่ไม่ได้ล็อกอินเปิดข้อมูลไม่ได้'):r==='open'?st('ix-warn','key','ยังไม่เสร็จ คนที่รู้ Project ID กับ Document ID ยังเปิดข้อมูลได้'):st('q','clock',FAU.chk?'กำลังตรวจกฎใน Firebase':'ตรวจกฎใน Firebase ไม่ได้')}${faErr()}
+${deny?cta('ใช้บัญชีอื่น','sw').replace('ix-cta','ix-cta ix-t14'):!r&&!FAU.chk?'<button class="ix-ghost ix-t6" data-a="faChk">ตรวจอีกครั้ง</button>':''}</section>`;
+const step=deny?sect('ถ้าบัญชีนี้ถูกต้องแล้ว')+`<section class="ix-card pad"><b>วางกฎของบัญชีนี้ใน Firebase</b><p class="ix-s14" style="margin:4px 0 0">เปิดหน้า Rules ลบของเดิมทั้งหมด วางกฎนี้ แล้วกด Publish บัญชีอื่นที่เคยเปิดได้จะเปิดไม่ได้</p>${rule}<div>${faLn('firestore/rules','เปิดหน้า Rules')}</div></section>`
+:r==='open'?sect('เหลืออีก 2 ขั้น')+`<section class="ix-card"><ol class="ix-gc-st"><li><b>ล็อกอินเครื่องอื่นให้ครบ</b><span>เปิดแอปในเครื่องนั้น ไปที่หน้าเพิ่มเติม กดล็อกอินด้วย Google แล้วใช้บัญชีเดียวกันนี้ เครื่องที่ยังไม่ล็อกอินจะหยุดซิงค์หลังทำขั้นถัดไป แต่ข้อมูลในเครื่องไม่หาย</span></li>
+<li><b>เปลี่ยนกฎใน Firebase</b><span>เปิดหน้า Rules ลบของเดิมทั้งหมด วางกฎนี้ แล้วกด Publish</span>${rule}${faLn('firestore/rules','เปิดหน้า Rules')}</li></ol>
+<div style="padding:0 20px 20px"><p class="ix-s14" style="margin:0 0 10px">กลับมาหน้านี้แล้วแอปจะตรวจให้เอง กฎใหม่อาจใช้เวลาสักครู่กว่าจะมีผล</p><button class="ix-cta" data-a="faChk"${FAU.chk==='man'?' disabled':''}>${FAU.chk==='man'?'กำลังตรวจ':'ตรวจว่าปิดแล้วหรือยัง'}</button></div></section>`
+:r==='closed'?note('เครื่องใหม่ต้องล็อกอินด้วยบัญชีนี้ก่อนจึงจะเห็นข้อมูล ข้อมูลที่เก็บไว้ในแต่ละเครื่องยังเปิดดูได้โดยไม่ต้องล็อกอิน จึงควรตั้งรหัสล็อกหน้าจอไว้ด้วย'):'';
+return hd+`<main>${top}${step}<section class="ix-t14">${deny?'':cta('ใช้บัญชีอื่น','sw','ix-ghost')}<button class="ix-ghost red" data-a="sheet" data-v="faOut"${FAU.busy?' disabled':''}>ออกจากระบบเครื่องนี้</button></section></main>`;
+}
+if(faCid()&&!FA.known&&!FAU.busy)return hd+`<main><section class="ix-card pad ix-t6"><p style="margin:0" role="status">กำลังตรวจการล็อกอินของเครื่องนี้</p></section></main>`;
+if(faUsed())return hd+`<main><section class="ix-card pad ix-t6" data-k="fan"><div class="ix-lbl">เครื่องนี้ยังไม่ได้ล็อกอิน</div><p style="margin:6px 0 0">ข้อมูลชุดนี้เปิดใช้การล็อกอินแล้ว ใช้บัญชี Google เดียวกับเครื่องที่ตั้งไว้</p>${wait}${faErr()}<div class="ix-t14">${cta('ล็อกอินด้วย Google')}</div>${cta('เลือกบัญชีอื่น','sw','ix-ghost ix-t6')}</section>${ask}</main>`;
+const own=!!faCidAny(),q=gcProj(),o=/^https?:/.test(location.origin)?location.origin:'https://tortragoon90253.github.io';
+return hd+`<main><section class="ix-card pad ix-t6"><div class="ix-lbl">ให้เปิดข้อมูลได้เฉพาะบัญชีของคุณ</div><p style="margin:6px 0 0">${_fbDeny?'Firebase ชุดนี้ไม่ให้เปิดข้อมูล ถ้าเคยตั้งให้ล็อกอินไว้ ข้ามข้อ 1 แล้วล็อกอินได้เลย':'ตอนนี้ใครรู้ Project ID กับ Document ID ก็เปิดข้อมูลได้ ตั้งแล้วจะเปิดได้เฉพาะบัญชี Google ของคุณ'}</p>${wait}</section>
+${sect('ตั้งค่าครั้งเดียว')}<section class="ix-card"><ol class="ix-gc-st">
+<li><b>เปิดการล็อกอินใน Firebase</b><span>ถ้ามีปุ่ม Get started ให้กดก่อน จากนั้นเลือก Google เปิดสวิตช์ Enable เลือกอีเมลของคุณในช่อง Support email แล้วกด Save</span>${faLn('authentication/providers','เปิดหน้า Authentication')}</li>
+${own?'':`<li><b>วาง Client ID</b><span>กด Create client เลือก Web application แล้วใส่ที่อยู่นี้ในช่อง Authorized JavaScript origins ใช้เฉพาะ Client ID ไม่ต้องใช้ Client secret</span><button class="ix-gc-o" data-a="gcCopy" aria-label="คัดลอกที่อยู่เว็บ ${esc(o)}"><span>${esc(o)}</span>${ic('copy',18)}</button><a class="ix-gc-l" href="https://console.cloud.google.com/auth/clients${q}" target="_blank" rel="noopener">เปิดหน้า Clients</a><input class="ix-gc-i" data-i="faId" value="${esc(S.faId||'')}" placeholder="xxxx.apps.googleusercontent.com" aria-label="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false"></li>`}
+<li><b>ล็อกอินเครื่องนี้</b><span>${own?'ใช้ Client ID เดียวกับ Google Calendar ไม่ต้องกรอกอะไรเพิ่ม ':''}ล็อกอินแล้วแอปจะพาทำขั้นที่เหลือต่อ ระหว่างนี้ทุกเครื่องยังซิงค์ตามปกติ</span></li></ol>
+<div style="padding:0 20px 20px">${faErr()}${cta('ล็อกอินด้วย Google')}</div></section>${ask}</main>`;
 }};
 function curve(p){
 const n=p.length;if(n<2)return n?`M${p[0][0]} ${p[0][1]}`:'';
@@ -9833,6 +10021,10 @@ scAll:()=>hH('ตรงทั้งหมด')+hP('ทำเครื่อง�
 scCopy:()=>hH('คัดลอกสรุป')+hP('ยอดในสลิปกับยอดที่แอปคิดของทุกบรรทัดที่ตรวจ พร้อมฐานเงินเดือนและ OT ของเดือนนั้น'),
 calc:()=>hH('เครื่องคิดเลข')+hP('พิมพ์ตัวเลขจากแป้นพิมพ์ได้เลย ไม่ต้องกดปุ่มบนจอ'),
 fb:()=>hH('ซิงค์ Firebase',esc(syncTxt()))+hP('เก็บข้อมูลไว้บนคลาวด์ของคุณเอง แล้วทุกเครื่องที่ตั้งค่าเหมือนกันจะเห็นข้อมูลชุดเดียวกัน')+hGo('คลิกเพื่อดูสถานะและตั้งค่า'),
+fbAuth:()=>hH('ล็อกอินด้วย Google',esc(faTxt()))+hP('ให้เปิดข้อมูลใน Firebase ได้เฉพาะบัญชี Google ของคุณ คนที่รู้แค่ Project ID กับ Document ID จะเปิดไม่ได้'),
+faGo:()=>hH('ล็อกอินด้วย Google')+hP('เปิดหน้าต่างของ Google ให้เลือกบัญชี แอปขอแค่ชื่อกับอีเมล ล็อกอินครั้งเดียวต่อเครื่อง'),
+faRc:()=>hH('คัดลอกกฎ')+hP('นำไปวางแทนของเดิมทั้งหมดในหน้า Rules ของ Firebase'),
+faChk:()=>hH('ตรวจอีกครั้ง')+hP('ลองเปิดข้อมูลแบบไม่ล็อกอิน ถ้าเปิดไม่ได้แปลว่าปิดแล้ว'),
 gcal:()=>hH('Google Calendar',esc(gcTxt()))+hP('ส่งรายรับรายจ่ายของแต่ละวันไปปฏิทินใน Google ให้เอง ทางเดียวจากแอปไปปฏิทิน'),
 gcHide:()=>hH('ซ่อนยอดเงิน')+hP('ส่งแต่ชื่อรายการ ไม่ส่งตัวเลข เหมาะถ้าแชร์ปฏิทินหรือเปิดให้คนอื่นเห็นจอ'),
 gcGo:()=>gcOn()?hH('ซิงค์ตอนนี้')+hP('เพิ่ม แก้ และลบรายการในปฏิทินให้ตรงกับแอป'):hH('เชื่อมต่อ')+hP('เปิดหน้าต่างของ Google ให้เลือกบัญชีและอนุญาต'),
@@ -10360,7 +10552,7 @@ window.addEventListener('blur',off);
 })();
 let _day=dtToday();setInterval(()=>{const d=dtToday();if(d!==_day){_day=d;later();}},20000);
 if(location.protocol==='https:'&&'serviceWorker'in navigator)window.addEventListener('load',()=>setTimeout(()=>{
-navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(fbCfg&&r.active)r.active.postMessage({keep:FB_LIB});}).catch(()=>{});
+navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(fbCfg&&r.active)r.active.postMessage({keep:faCid()?[...FB_LIB,FB_LIB_AUTH]:FB_LIB});}).catch(()=>{});
 },1500));
 window.addEventListener('pageshow',later);document.addEventListener('visibilitychange',()=>{if(!document.hidden)later();});
 let _rw=innerWidth,_rl=rLand();window.addEventListener('resize',()=>{thumbs(true);fitBars();hideTip();if((innerWidth>=900)!==(_rw>=900)||rLand()!==_rl)later();_rw=innerWidth;_rl=rLand();});
