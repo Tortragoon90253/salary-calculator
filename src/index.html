@@ -1312,6 +1312,22 @@ body.ix-lock{overflow:hidden}
 .ix-dock .ix-cta{box-shadow:0 6px 18px rgba(11,98,214,.3)}
 
 /* ── เพิ่มเติม ── */
+/* Google Calendar */
+#ios .ix-gc-er{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--ix-red);text-wrap:pretty}
+#ios .ix-gc-a{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ix-gc-ex{padding:4px 20px}.ix-gc-ex>div{min-height:44px;padding:6px 0;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px}
+.ix-gc-ex>div+div{border-top:1px solid var(--ix-line)}.ix-gc-ex i{flex:none;width:10px;height:10px;border-radius:5px}
+.ix-gc-ex .d{flex:none;width:88px;color:var(--ix-sub);font-size:14px}.ix-gc-ex .n{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.ix-gc-st{list-style:none;margin:0;padding:4px 20px 16px;counter-reset:gc}
+.ix-gc-st li{counter-increment:gc;position:relative;padding:14px 0 14px 40px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:22px}
+.ix-gc-st li+li{border-top:1px solid var(--ix-line)}
+.ix-gc-st li::before{content:counter(gc);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:13px;background:var(--ix-tint);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ix-gc-st li>span{font-size:14px;line-height:20px;color:var(--ix-sub);text-wrap:pretty}
+#ios .ix-gc-l{min-height:44px;display:inline-flex;align-items:center;color:var(--ix-tint);font-weight:600;text-decoration:none}
+#ios .ix-gc-o{max-width:100%;min-height:44px;margin-top:4px;padding:8px 14px;border-radius:14px;background:var(--ix-fill);display:flex;align-items:center;gap:10px;font-size:14px;text-align:left}
+.ix-gc-o span{min-width:0;overflow-wrap:anywhere}.ix-gc-o svg{flex:none;color:var(--ix-tint)}
+#ios .ix-gc-i{width:100%;height:48px;margin-top:6px;border-radius:14px;background:var(--ix-fill)!important;padding:0 14px;font-size:16px}
+#ios .ix-cta:disabled,#ios .ix-ghost:disabled{opacity:.55}
 #ios .ix-mi{width:100%;padding:0 16px;display:flex;align-items:center;gap:14px;text-align:left}
 .ix-mi>i{flex:none;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff}
 .ix-mi>span{flex:1 1 0;min-width:0;min-height:54px;padding:7px 0;display:flex;align-items:center;gap:8px}
@@ -6809,7 +6825,9 @@ function resetWkbToDefault(){setWkb(_wkbDef);}
 const CFG_KEY='sol_cfg';
 const CFG_DEF={floor:'',wdb:'',ccCut:'',ccDue:''};
 /* หยิบเฉพาะคีย์ที่รู้จัก — คีย์อื่นที่ติดมากับเรคคอร์ด/ไฟล์ (เช่น obOff ของเวอร์ชันก่อน) ไม่ถูกเขียนต่อขึ้น cloud */
-const cfgPick=o=>{const r={...CFG_DEF};if(isPlainObj(o))Object.keys(CFG_DEF).forEach(k=>{if(o[k]!=null)r[k]=String(o[k]);});return r;};
+/* Google Calendar: gcId = Client ID · gcCal = รหัสปฏิทินที่แอปสร้าง · gcHide = '1' ไม่ส่งยอดเงิน — มีคีย์เฉพาะตอนที่ใช้ เรคคอร์ดของคนที่ไม่ได้เชื่อมจึงเหมือนเดิม */
+const CFG_GC={gcId:/^[\w-]+(?:\.[\w-]+)*\.apps\.googleusercontent\.com$/,gcCal:/^[^\s\/]{3,300}$/,gcHide:/^1$/};
+const cfgPick=o=>{const r={...CFG_DEF};if(isPlainObj(o)){Object.keys(CFG_DEF).forEach(k=>{if(o[k]!=null)r[k]=String(o[k]);});Object.keys(CFG_GC).forEach(k=>{if(CFG_GC[k].test(String(o[k]||'')))r[k]=String(o[k]);});}return r;};
 let _cfg={...CFG_DEF};
 let _cfgLs0=null;
 try{_cfgLs0=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');if(isPlainObj(_cfgLs0))_cfg=cfgPick(_cfgLs0);}catch(e){}
@@ -6823,13 +6841,17 @@ function adoptCfg(){
 function cfgClean(k,v){
   v=String(v??'').trim().replace(/,/g,'');
   if(k==='ccCut'||k==='ccDue'){const n=parseInt(v,10);return(n>=1&&n<=31)?String(n):'';}
+  if(CFG_GC[k])return CFG_GC[k].test(v)?v:'';
   if(v==='')return'';
   const n=parseFloat(v);return(isFinite(n)&&n>0)?String(+n.toFixed(2)):'';
 }
-async function setCfg(k,v){
-  const val=cfgClean(k,v);
-  if(_cfg[k]===val){cfgRefresh();return;}
-  _cfg={..._cfg,[k]:val};
+const setCfg=(k,v)=>cfgPut({[k]:v});
+/* ตั้งหลายค่าพร้อมกัน = เขียนทุกเดือนรอบเดียว */
+async function cfgPut(o){
+  const nx={..._cfg};Object.keys(o).forEach(k=>{nx[k]=cfgClean(k,o[k]);});
+  const val=cfgPick(nx);
+  if(stableStr(val)===stableStr(_cfg)){cfgRefresh();return;}
+  _cfg=val;
   lsSet(CFG_KEY,JSON.stringify(_cfg));
   const months=Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&DB[m]);
   months.forEach(m=>{DB[m].cfg={..._cfg};});
@@ -8411,7 +8433,7 @@ function doImport(input){
       for(let li=si;li<lines.length;li++){
         const c=parseCSV(lines[li]);if(c.length<6)continue;
         const[type,yr,m,key,name,val,extra,extra2,extra3,extra4,extra5,extra6,extra7,extra8,extra9]=c;
-        if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg=cfgPick(o);}catch(e){}continue;}
+        if(type.toUpperCase()==='CFG'){try{const o=JSON.parse(val);if(isPlainObj(o))tmpCfg=cfgPick(_cfg.gcId?{...o,gcId:_cfg.gcId,gcCal:_cfg.gcCal,gcHide:_cfg.gcHide}:o);}catch(e){}continue;}   /* เชื่อม Google Calendar อยู่แล้ว ไฟล์สำรองเก่าไม่ทำให้หลุด */
         if(type.toUpperCase()==='TAX'){
           try{const o=JSON.parse(val);if(/^\d{4}$/.test(yr)&&o&&typeof o==='object'&&!Array.isArray(o))tmpTax[yr]=taxNorm(o);}catch(e){}
           continue;
@@ -11191,7 +11213,7 @@ TB.more=()=>{
   return`<header class="ix-head"><div class="ix-bar"><h1 class="ix-h1" style="margin:0 4px;flex:1 1 0">เพิ่มเติม</h1>${calcTop()}</div><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
 ${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip')])}
 ${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')),'sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
-${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
+${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('cal',MC.B,'Google Calendar',gcTxt(),'go','gcal'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
 ${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+CY,'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
 };
 act.calc=()=>{closeSheet();toggleCalc();};
@@ -11211,6 +11233,241 @@ act.bdSave=()=>{const v=S.sheet.v;S.sheet=null;if(v&&isDt(v)&&v!==BIRTH_DT){setB
 const oldAi=()=>['sol_ai_cfg','sol_ai_chats'].filter(k=>lsGetSafe(k)!=null);
 SH.oldAi=()=>actionSheet('ลบแชตและคีย์ของผู้ช่วย AI เดิม','แอปไม่มีผู้ช่วย AI แล้ว แต่คีย์และบทสนทนาเก่ายังค้างอยู่ในเครื่องนี้ ลบแล้วกู้คืนไม่ได้ ข้อมูลเงินเดือนไม่ถูกแตะ',[['ลบออกจากเครื่องนี้','oldAiDel',null,1]]);
 act.oldAiDel=()=>{oldAi().forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});S.sheet=null;draw();say('ลบแล้ว');};
+/* ══════════ Google Calendar ══════════ — ส่งรายรับรายจ่ายที่มีวันที่ไปเป็นกิจกรรมทั้งวัน ทางเดียวจากแอปไปปฏิทิน
+   · รายการและยอดมาจาก buildFlowEvents() ตัวเดียวกับกราฟกระแสเงิน: จ่ายจริงใช้ยอดและวันที่จ่ายจริง บัตรเครดิตรวมเป็นบิลเดียวในวันจ่ายบัตร
+   · ปฏิทินในกูเกิลคือความจริง: ทุกครั้งอ่านกิจกรรมที่มีอยู่ก่อน แล้วเพิ่ม แก้ ลบเฉพาะที่ต่าง กิจกรรมที่ผู้ใช้เพิ่มเองในปฏิทินนั้น (ไม่มี sc) ไม่แตะ
+   · สิทธิ์ calendar.app.created เข้าถึงได้แค่ปฏิทินที่แอปสร้าง · ตั๋ว (token) อยู่ได้ราว 1 ชั่วโมงและขอใหม่ได้เฉพาะตอนผู้ใช้กด
+   · ค่าตั้ง gcId gcCal gcHide อยู่ใน _cfg จึงซิงค์ไปทุกเครื่อง ส่วนผลซิงค์ล่าสุดจำเฉพาะเครื่องนี้ */
+const GC_SCOPE='https://www.googleapis.com/auth/calendar.app.created',GC_API='https://www.googleapis.com/calendar/v3',GC_ST='sol_gc_st',GC_TK='sol_gc_tok',GC_OLD='sol_gc_old';
+const GC={busy:false,done:0,total:0,err:'',em:'',guard:0,tok:null,st:{},lib:null,tm:0,again:false};
+try{const o=JSON.parse(localStorage.getItem(GC_ST)||'{}');if(isPlainObj(o))GC.st=o;}catch(e){}
+try{const o=JSON.parse(sessionStorage.getItem(GC_TK)||'null');if(o&&o.x>Date.now())GC.tok=o;}catch(e){}
+const gcOn=()=>!!(_cfg.gcId&&_cfg.gcCal),gcTok=()=>GC.tok&&GC.tok.id===_cfg.gcId&&GC.tok.x>Date.now()+60000?GC.tok.v:'';
+const lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
+const gcTokSet=t=>{GC.tok=t;try{if(t)sessionStorage.setItem(GC_TK,JSON.stringify(t));else sessionStorage.removeItem(GC_TK);}catch(e){}};
+const gcFrom=()=>today().slice(0,4)+'-01-01';
+/* แฮชสั้น (FNV-1a 32 บิต) · gcHx = 32 ตัว ใช้เป็นรหัสกิจกรรม (กูเกิลรับเฉพาะ a–v กับ 0–9) รหัสเดิมทุกเครื่อง จึงส่งพร้อมกันสองเครื่องก็ไม่ซ้ำ */
+const gcH=(s,n)=>{let h=(0x811c9dc5^(n||0))>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,'0');};
+const gcHx=s=>[1,2,3,4].map(n=>gcH(n+s,n*0x9e3779b1)).join('');
+const GC_COL={inc:'10',stat:'8',fix:'3',plan:'6',vari:'5',inv:'7',acct:'4',cc:'9'};
+
+/* กิจกรรมทั้งหมดที่ควรมีในปฏิทิน ตั้งแต่ต้นปีนี้เป็นต้นไป · skip = รายการที่ส่งไม่ได้เพราะไม่มีวันที่ (หรือวันที่หลุดงวดไปไกล กติกาเดียวกับกราฟ) */
+function gcWant(){
+  const from=gcFrom(),y=+from.slice(0,4),hide=_cfg.gcHide==='1',ev=[],used={},cc={};let skip=0;
+  const am=v=>perT(sat(v)),nmOf=n=>{n=String(n||'').trim();n=n.replace(/\s+/g,' ');return!n||n==='(ไม่ระบุชื่อ)'?'รายการไม่มีชื่อ':n;};
+  const add=(k,d,c,t,v,x)=>{
+    if(d<from)return;
+    used[k]=(used[k]||0)+1;if(used[k]>1)k+='#'+used[k];
+    const o={k,d,c,t:hide?t:t+' '+am(v),x:(hide?x.filter(l=>typeof l==='string'):x.map(l=>typeof l==='string'?l:l[0]+' '+l[1])).concat('ส่งมาจากแอปเงินเดือน แก้รายการได้ที่แอป').join('\n').replace(/</g,'‹').replace(/>/g,'›')};
+    o.h=gcH([o.t,o.d,o.x,o.c].join('\u0001'));ev.push(o);
+  };
+  ledBatch(()=>Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&m>=(y-1)+'-08'&&recCounts(DB[m])).sort().forEach(ym=>{
+    const c=flowCtxFromRec(ym);if(!c)return;
+    const rec=DB[ym],{dated,undated,pay}=buildFlowEvents(c),sp=slipPartsFromCtx(c),mid=dSer(payDate(ym)),far=d=>Math.abs(dSer(d)-mid)>45,mine=ym>=(y-1)+'-12';
+    const miss=()=>{if(mine)skip++;},bon=e=>e.id===BONUS_ID||e.id===BONUS_TAX_ID,ln=(l,sg)=>l.map(e=>[nmOf(e.n),sg+bt(e.v)]);
+    /* เงินเดือนเข้าวันเดียวเป็นก้อนเดียวหลังหัก เท่ากับที่เข้าบัญชีจริง · กรอกยอดตามสลิปไว้ใช้ยอดนั้น */
+    if(c.base&&far(pay))miss();
+    else if(c.base){
+      const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal;
+      add(ym+':sal',pay,'inc','เงินเดือนเข้า',v,['งวด'+mName(+ym.slice(0,4),+ym.slice(5)-1)].concat(ln(sp.salIn,''),ln(sp.salDed,'−'),s&&Math.abs(v-sp.sal)>=0.005?[['ยอดตามสลิปต่างจากที่แอปคิด',(v<sp.sal?'−':'+')+bt(Math.abs(v-sp.sal))]]:[]));
+    }
+    const b=dated.find(e=>e.id===BONUS_ID);
+    if(b&&!far(b.dt)){const s=slipHas(rec.slipB),v=s?nf(rec.slipB):sp.bon;add(ym+':bon',b.dt,'inc','โบนัสเข้า',v,[['โบนัส',bt(sp.bonus)]].concat(sp.btax>0?[['ภาษีโบนัส','−'+bt(sp.btax)]]:[]));}
+    const each=e=>{
+      const st=!!STAT_KIND[e.kind],inc=e.dir==='in';
+      if(bon(e)||(c.base&&(inc||st)&&e.dt===pay))return;
+      const v=e.va!=null?e.va:e.v,credit=!inc&&e.pm==='credit'&&ccOn();
+      const d=e.va!=null&&isDt(e.da)?e.da:isDt(e.dt)?e.dt:credit?pay:'';
+      if(!d||far(d)){miss();return;}
+      if(Math.abs(v)<0.005)return;
+      const n=nmOf(e.kind==='acct'?String(e.n).replace(/^🏦 /,''):e.n);
+      if(credit){const q=ccDueOf(d);(cc[q]=cc[q]||[]).push([n+' รูด '+dS(d),bt(v),v]);return;}
+      if(inc){add(`${ym}:in:${e.id||gcH(n)}`,d,'inc','เงินเข้า '+n,v,['งวด'+mName(+ym.slice(0,4),+ym.slice(5)-1)]);return;}
+      const r=e.kind==='d'?(c.dArr||[]).find(x=>x&&x.id===e.id):null,k=st?'stat':e.kind==='d'?(r&&dedCt(r)==='var'?'vari':'fix'):e.kind;
+      add(`${ym}:${e.kind}:${e.id||gcH(n)}`,d,k,(k==='inv'?(e.dn?'ลงทุนแล้ว ':'ลงทุน '):k==='stat'?'หัก ':e.dn?'จ่ายแล้ว ':'จ่าย ')+n,v,
+        [CAT[k].n+(k==='inv'||k==='stat'||k==='acct'?'':' จ่ายด้วย'+(PM_N[e.pm]||'บัญชี'))].concat(e.va!=null&&Math.abs(e.va-e.v)>=0.005?[['แผน',bt(e.v)]]:[]));
+    };
+    dated.forEach(each);undated.forEach(each);
+    (c.xArr||[]).forEach(x=>{const v=nf(x&&x.v);if(!hasMoney(x,v))return;const va=actHas(x)?nf(x.va):null;each({dt:x.dt,dir:'out',kind:'acct',n:x.n,v,pm:'bank',dn:!!x.dn,id:x.id||'',va,da:va!=null&&isDt(x.da)?x.da:''});});
+  }));
+  Object.keys(cc).forEach(d=>add('cc:'+d,d,'cc','จ่ายบัตรเครดิต',cc[d].reduce((t,x)=>t+x[2],0),cc[d].map(x=>hide?x[0]:[x[0],x[1]])));
+  return{ev:ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),skip};
+}
+/* จำนวนที่ยังต่างจากที่เครื่องนี้ส่งครั้งล่าสุด */
+function gcPend(w){
+  const m=isPlainObj(GC.st.m)&&GC.st.cal===_cfg.gcCal?GC.st.m:{},from=gcFrom(),k=new Set();let n=0;
+  w.ev.forEach(e=>{k.add(e.k);if(m[e.k]!==e.d+e.h)n++;});
+  Object.keys(m).forEach(x=>{if(!k.has(x)&&m[x].slice(0,10)>=from)n++;});return n;
+}
+const gcWantC=()=>CTX.gc||(CTX.gc=gcWant());
+const gcSeen=()=>!!GC.st.t&&GC.st.cal===_cfg.gcCal,gcStop=()=>/^(guard|gone)$/.test(GC.err);
+const gcTxt=()=>{if(!gcOn())return'ยังไม่เชื่อมต่อ';if(GC.busy)return'กำลังซิงค์';if(gcStop())return'รอตรวจสอบ';if(!gcSeen())return'รอซิงค์';const n=gcPend(gcWantC());return n?`รอซิงค์ ${n} รายการ`:'ตรงกันแล้ว';};
+
+/* ── เรียกกูเกิล ── */
+const gcWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function gcApi(method,path,body){
+  for(let i=0;;i++){
+    let r;
+    try{r=await fetch(GC_API+path,{method,headers:{Authorization:'Bearer '+(GC.tok?GC.tok.v:''),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});}
+    catch(e){if(i<2){await gcWait(800*(i+1));continue;}throw{k:'net'};}
+    if(r.ok)return r.status===204?null:r.json().catch(()=>null);
+    let j=null;try{j=(await r.json()).error;}catch(e){}
+    const why=String((j&&j.errors&&j.errors[0]&&j.errors[0].reason)||''),msg=String((j&&j.message)||'');
+    if(r.status===401){gcTokSet(null);throw{k:'auth'};}
+    /* ส่งเร็วเกินไป (403/429) หรือกูเกิลสะดุด (5xx) → เว้นนานขึ้นทีละเท่าแล้วลองใหม่ */
+    if(r.status===429||r.status>=500||(r.status===403&&/rateLimit/i.test(why))){if(i<5){await gcWait(500*2**i+Math.random()*500);continue;}throw{k:'rate'};}
+    if(r.status===403&&(/accessNotConfigured/.test(why)||/has not been used|is disabled/i.test(msg)))throw{k:'api'};
+    if(r.status===403&&/insufficient/i.test(why+msg))throw{k:'scope'};
+    throw{k:'http',s:r.status,m:msg||why};
+  }
+}
+const gcCalP=id=>'/calendars/'+encodeURIComponent(id);
+async function gcList(cal){
+  const out=[];let pt='';
+  do{
+    const r=await gcApi('GET',`${gcCalP(cal)}/events?maxResults=2500&singleEvents=true&showDeleted=false&timeMin=${encodeURIComponent(gcFrom()+'T00:00:00+07:00')}${pt?'&pageToken='+encodeURIComponent(pt):''}`).catch(e=>{throw e.k==='http'&&(e.s===404||e.s===410)?{k:'gone'}:e;});
+    ((r&&r.items)||[]).forEach(e=>{const p=(e.extendedProperties&&e.extendedProperties.private)||{},d=(e.start&&(e.start.date||String(e.start.dateTime||'').slice(0,10)))||'';if(p.sc==='1'&&p.k&&d>=gcFrom()&&e.status!=='cancelled')out.push({id:e.id,k:p.k,h:p.h,d,t:e.summary||''});});
+    pt=(r&&r.nextPageToken)||'';
+  }while(pt);
+  return out;
+}
+const gcBody=e=>({summary:e.t,description:e.x,start:{date:e.d},end:{date:serDt(dSer(e.d)+1)},colorId:GC_COL[e.c],transparency:'transparent',extendedProperties:{private:{sc:'1',k:e.k,h:e.h}}});
+/* ต่างกันตรงไหน: เพิ่ม · แก้ (รวมที่ผู้ใช้ไปย้ายวันหรือแก้ชื่อในปฏิทิน) · ลบ (รวมกิจกรรมซ้ำ) */
+function gcDiff(ev,have){
+  const m={},ops=[];have.forEach(x=>{const y=m[x.k];if(!y)m[x.k]=x;else if(x.id==='sc'+gcHx(x.k)){ops.push({o:'del',x:y});m[x.k]=x;}else ops.push({o:'del',x});});
+  ev.forEach(e=>{const x=m[e.k];if(!x)ops.push({o:'add',e});else{delete m[e.k];if(x.h!==e.h||x.d!==e.d||x.t!==e.t)ops.push({o:'set',e,x});}});
+  Object.keys(m).forEach(k=>ops.push({o:'del',x:m[k]}));return ops;
+}
+async function gcAdd(p,e){
+  const id='sc'+gcHx(e.k),b=gcBody(e);
+  try{return await gcApi('POST',p,{...b,id});}
+  catch(r){
+    if(r.k!=='http'||r.s!==409)throw r;
+    /* รหัสนี้เคยใช้แล้ว: อีกเครื่องเพิ่งส่ง หรือเคยลบทิ้ง → เขียนทับให้กลับมา ถ้ากูเกิลไม่ยอมค่อยสร้างใหม่ด้วยรหัสของกูเกิลเอง */
+    try{return await gcApi('PUT',p+'/'+id,{...b,status:'confirmed'});}catch(q){if(q.k!=='http')throw q;return gcApi('POST',p,b);}
+  }
+}
+async function gcDo(p,o){
+  if(o.o==='add')return gcAdd(p,o.e);
+  const u=p+'/'+encodeURIComponent(o.x.id),lost=r=>r.k==='http'&&(r.s===404||r.s===410);
+  if(o.o==='del')return gcApi('DELETE',u).catch(r=>{if(!lost(r))throw r;});
+  return gcApi('PATCH',u,gcBody(o.e)).catch(r=>{if(lost(r))return gcAdd(p,o.e);throw r;});
+}
+/* o.auto = ส่งเองหลังแก้รายการ (เงียบ) · o.force = ผู้ใช้ยืนยันให้ลบหลายรายการแล้ว · o.fresh = สร้างปฏิทินใหม่ */
+async function gcRun(id,o){
+  o=o||{};if(GC.busy){GC.again=true;return;}
+  GC.busy=true;GC.err='';GC.em='';GC.guard=0;GC.done=0;GC.total=0;draw();
+  try{
+    if(!fbReady)throw{k:'wait'};   /* ข้อมูลจาก Firebase ยังมาไม่ครบ ส่งตอนนี้จะได้ของเก่า */
+    if(formDirty&&CT!==12)await saveM('auto');
+    let cal=_cfg.gcCal;
+    /* เคยเลิกเชื่อมต่อแบบเก็บปฏิทินไว้ → ใช้ปฏิทินเดิมต่อ ไม่สร้างซ้ำ (สิทธิ์นี้ขอรายชื่อปฏิทินจากกูเกิลไม่ได้ จึงต้องจำรหัสไว้เอง) */
+    if(!cal){let q=null;try{q=JSON.parse(localStorage.getItem(GC_OLD)||'null');}catch(e){}
+      if(q&&q.id===id&&q.cal){try{await gcApi('GET',gcCalP(q.cal));cal=q.cal;cfgPut({gcId:id,gcCal:cal});}catch(e){if(e.k!=='http')throw e;}lsDel(GC_OLD);}}
+    if(!cal||o.fresh){
+      const c=await gcApi('POST','/calendars',{summary:'เงินเดือน',description:'รายรับและรายจ่ายจากแอปเงินเดือน',timeZone:'Asia/Bangkok'});
+      if(!c||!c.id)throw{k:'http',s:0,m:'ไม่ได้รหัสปฏิทิน'};
+      cal=c.id;GC.st={mail:c.dataOwner||''};cfgPut({gcId:id,gcCal:cal});window.scrollTo(0,0);
+    }
+    const w=gcWant(),have=await gcList(cal),ops=gcDiff(w.ev,have),del=ops.filter(x=>x.o==='del').length,p=gcCalP(cal)+'/events';
+    /* ข้อมูลในเครื่องหายหรือยังโหลดไม่ครบจะกลายเป็น "ลบเกือบหมด" — ถามก่อนเสมอ */
+    if(!o.force&&del>=10&&del>have.length*0.3){GC.guard=del;throw{k:'guard'};}
+    GC.total=ops.length;let i=0,bad=0,why='',stop=null,mail='';const skipK=new Set();
+    const work=async()=>{while(i<ops.length&&!stop){const x=ops[i++];try{const r=await gcDo(p,x);if(r&&r.creator&&r.creator.email)mail=r.creator.email;}catch(e){if(e.k!=='http'){stop=e;return;}bad++;why=e.m||String(e.s);if(x.e)skipK.add(x.e.k);}GC.done++;later();}};
+    await Promise.all([work(),work(),work()]);
+    if(stop)throw stop;
+    const m={};w.ev.forEach(e=>{if(!skipK.has(e.k))m[e.k]=e.d+e.h;});
+    GC.st={t:Date.now(),cal,n:w.ev.length-skipK.size,m,mail:mail||GC.st.mail||''};lsSet(GC_ST,JSON.stringify(GC.st));
+    if(bad)throw{k:'part',n:bad,m:why};
+    if(!o.auto)say(ops.length?`ส่งไป Google Calendar แล้ว ${ops.length} รายการ`:'Google Calendar ตรงกับแอปอยู่แล้ว');
+  }catch(e){
+    if(!e||!e.k)console.error('gcal',e);
+    GC.err=(e&&e.k)||'other';GC.em=e&&e.k==='part'?`${e.n} รายการ ${e.m}`:String((e&&(e.m||e.message))||'');
+  }finally{GC.busy=false;draw();if(GC.again){GC.again=false;gcSoon();}}
+}
+/* แก้รายการแล้วส่งให้เองถ้าตั๋วยังไม่หมดอายุ — รอให้หยุดแก้ก่อน และสุ่มเวลาเล็กน้อยกันสองเครื่องส่งพร้อมกัน */
+function gcSoon(){
+  if(!gcOn()||!gcTok())return;
+  clearTimeout(GC.tm);GC.tm=setTimeout(()=>{if(gcOn()&&gcTok()&&fbReady&&!gcStop()&&gcPend(gcWant()))gcRun(_cfg.gcId,{auto:1});},6000+Math.random()*3000);
+}
+{const f=window.dbSave;window.dbSave=function(){const r=f.apply(this,arguments);gcSoon();return r;};}
+setTimeout(gcSoon,3000);   /* เปิดหน้าใหม่ขณะที่สิทธิ์ยังไม่หมดอายุ */
+
+/* ── ขอสิทธิ์ ── หน้าต่างของกูเกิลเปิดได้เฉพาะตอนผู้ใช้กด ตัวช่วยจึงต้องโหลดไว้ก่อนตั้งแต่เปิดหน้า */
+const gcG=()=>window.google&&google.accounts&&google.accounts.oauth2;
+function gcLib(){
+  if(gcG())return Promise.resolve();
+  return GC.lib||(GC.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>gcG()?ok():no({k:'lib'});s.onerror=()=>{GC.lib=null;s.remove();no({k:'lib'});};document.head.appendChild(s);}));
+}
+const gcAsk=id=>new Promise((ok,no)=>{
+  gcG().initTokenClient({client_id:id,scope:GC_SCOPE,prompt:'',...(GC.st.mail?{login_hint:GC.st.mail}:{}),
+    callback:r=>{
+      if(!r||r.error||!r.access_token)return no({k:r&&r.error==='access_denied'?'deny':'oauth',m:(r&&r.error)||''});
+      if(!gcG().hasGrantedAllScopes(r,GC_SCOPE))return no({k:'scope'});
+      gcTokSet({v:r.access_token,x:Date.now()+(+r.expires_in||3600)*1000,id});ok();
+    },error_callback:e=>no({k:(e&&e.type)||'oauth'})}).requestAccessToken();
+});
+/* then() ทำงานต่อเมื่อมีสิทธิ์แล้ว · ตัวช่วยพร้อมอยู่แล้วต้องเรียก gcAsk ทันทีในจังหวะที่กด ไม่งั้นเบราว์เซอร์กันหน้าต่าง */
+function gcAuth(id,then){
+  if(GC.tok&&GC.tok.id===id&&GC.tok.x>Date.now()+60000)return then();
+  GC.err='';GC.em='';
+  (gcG()?gcAsk(id):gcLib().then(()=>gcAsk(id))).then(then).catch(e=>{GC.err=(e&&e.k)||'oauth';GC.em=(e&&e.m)||'';draw();});
+}
+act.gcGo=v=>{
+  if(GC.busy)return;
+  const id=_cfg.gcId||String(S.gcId||'').trim();
+  if(!CFG_GC.gcId.test(id)){GC.err='id';draw();return;}
+  gcAuth(id,()=>gcRun(id,v==='force'?{force:1}:v==='fresh'?{fresh:1}:null));
+};
+inp.gcId=v=>{S.gcId=v;if(GC.err==='id')GC.err='';};
+act.gcHide=()=>{cfgPut({gcHide:_cfg.gcHide==='1'?'':'1'});draw();};
+act.gcCopy=()=>{const t=location.origin,ok=()=>say('คัดลอกที่อยู่เว็บแล้ว');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>prompt('คัดลอกที่อยู่นี้:',t));else prompt('คัดลอกที่อยู่นี้:',t);};
+SH.gcOff=()=>actionSheet('เลิกเชื่อมต่อ Google Calendar','มีผลกับทุกเครื่องที่ใช้ข้อมูลชุดนี้ ข้อมูลในแอปอยู่ครบ',[['เลิกเชื่อมต่อ เก็บปฏิทินไว้','gcOff','keep'],['เลิกเชื่อมต่อและลบปฏิทินใน Google','gcOff','del',1]]);
+act.gcOff=v=>{
+  if(GC.busy)return;S.sheet=null;
+  const cal=_cfg.gcCal,id=_cfg.gcId,end=()=>{if(v!=='del')lsSet(GC_OLD,JSON.stringify({id,cal}));const t=GC.tok&&GC.tok.v;if(t&&gcG())try{gcG().revoke(t,()=>{});}catch(e){}clearTimeout(GC.tm);gcTokSet(null);GC.st={};lsDel(GC_ST);GC.err='';S.gcId='';cfgPut({gcId:'',gcCal:'',gcHide:''});draw();say(v==='del'?'ลบปฏิทินและเลิกเชื่อมต่อแล้ว':'เลิกเชื่อมต่อแล้ว ปฏิทินเดิมยังอยู่ใน Google');};
+  if(v!=='del'){end();return;}
+  gcAuth(id,()=>{GC.busy=true;draw();gcApi('DELETE',gcCalP(cal)).catch(r=>{if(!(r.k==='http'&&(r.s===404||r.s===410)))throw r;}).then(()=>{GC.busy=false;end();}).catch(e=>{GC.busy=false;GC.err=(e&&e.k)||'other';GC.em=(e&&e.m)||'';draw();});});
+  draw();
+};
+const GC_ERR={
+  id:'Client ID ไม่ถูกรูปแบบ ต้องลงท้ายด้วย .apps.googleusercontent.com',
+  lib:'โหลดหน้าขอสิทธิ์ของ Google ไม่ได้ ตรวจอินเทอร์เน็ตหรือตัวบล็อกโฆษณา แล้วลองใหม่',
+  popup_closed:'หน้าต่างของ Google ถูกปิดก่อนอนุญาต ถ้าในนั้นขึ้นว่า origin_mismatch ให้ตรวจที่อยู่เว็บในข้อ 3 ถ้าขึ้นว่า invalid_client ให้ตรวจ Client ID ค่าที่เพิ่งแก้อาจต้องรอ 5 นาทีถึงหลายชั่วโมง',closed:'หน้าต่างของ Google ถูกปิดก่อนอนุญาต กดซิงค์อีกครั้ง',
+  popup_failed_to_open:'เบราว์เซอร์กันหน้าต่างของ Google ไว้ กดอีกครั้ง หรืออนุญาตป๊อปอัปของเว็บนี้',
+  deny:'ยังไม่ได้รับอนุญาตจาก Google กดอีกครั้งแล้วกดอนุญาต ถ้าขึ้นว่า access_denied ให้ตรวจว่าใส่อีเมลของคุณใน Test users แล้ว',
+  scope:'ยังไม่ได้ติ๊กอนุญาตปฏิทินในหน้าต่างของ Google กดอีกครั้งแล้วติ๊กช่องนั้น',
+  api:'โปรเจกต์นี้ยังไม่ได้เปิดใช้ Google Calendar API เปิดใช้แล้วรอสักครู่ก่อนลองใหม่',
+  auth:'สิทธิ์จาก Google หมดอายุแล้ว กดซิงค์อีกครั้ง',net:'ต่ออินเทอร์เน็ตไม่ได้ ส่วนที่ยังไม่ได้ส่งจะส่งต่อเมื่อกดซิงค์อีกครั้ง',
+  rate:'Google ให้ส่งช้าลง รอสักครู่แล้วกดซิงค์อีกครั้ง แอปจะส่งต่อจากเดิม',wait:'กำลังโหลดข้อมูลจาก Firebase รอสักครู่แล้วกดซิงค์อีกครั้ง',
+  gone:'ไม่พบปฏิทินเดิมใน Google อาจถูกลบไป หรือเลือกคนละบัญชี',part:'ส่งไม่สำเร็จ',oauth:'Google ตอบกลับผิดปกติ',http:'Google ตอบกลับผิดปกติ',other:'ซิงค์ไม่สำเร็จ'};
+const gcErr=()=>!GC.err||GC.err==='guard'?'':`<p class="ix-gc-er" role="alert">${GC_ERR[GC.err==='popup_closed'&&gcOn()?'closed':GC.err]||GC_ERR.other}${GC.em&&/^(part|oauth|http|other)$/.test(GC.err)?' ('+esc(GC.em)+')':''}</p>`;
+const gcProj=()=>fbCfg&&fbCfg.projectId?'?project='+encodeURIComponent(fbCfg.projectId):'';   /* ลิงก์ไปโปรเจกต์เดียวกับ Firebase */
+PG.gcal={t:'Google Calendar',enter(){if(!GC.busy&&!gcStop())GC.err='';gcLib().catch(()=>{});},h(){
+  const w=gcWantC(),on=gcOn(),td=today(),soon=w.ev.filter(e=>e.d>=td),ex=(soon.length?soon:w.ev.slice(-5)).slice(0,5),hd=backHead('Google Calendar');
+  const dot={inc:CAT.inc.c,stat:CAT.stat.c,fix:CAT.fix.c,plan:CAT.plan.c,vari:CAT.vari.c,inv:CAT.inv.c,acct:CAT.acct.c,cc:'#3F51B5'};
+  const pre=ex.length?sect('ตัวอย่างในปฏิทิน',`<span>${w.ev.length} รายการ</span>`)+`<section class="ix-card ix-gc-ex">${ex.map(e=>`<div><i style="background:${dot[e.c]}"></i><span class="d">${dL(e.d)}</span><span class="n">${esc(e.t)}</span></div>`).join('')}</section>`:'';
+  const what=note(`ส่งรายการที่มีวันที่ ตั้งแต่ 1 ม.ค. ${td.slice(0,4)} เป็นต้นไป เงินเดือนส่งเป็นยอดหลังหัก ${ccOn()?'รายการบัตรเครดิตรวมเป็นบิลเดียวในวันจ่ายบัตร ':''}ไม่ส่งงบวันหยุดและงบวันธรรมดา${w.skip?` มี ${w.skip} รายการที่ยังไม่ใส่วันที่หรือวันที่ห่างจากงวดมาก จึงไม่ถูกส่ง`:''}`)+note('ชื่อรายการและยอดเงินจะอยู่ใน Google Calendar ของคุณ ถ้าแชร์ปฏิทินนี้ให้ใคร คนนั้นจะเห็นด้วย');
+  if(on){
+    const n=gcPend(w),s=gcSeen()?new Date(GC.st.t):null,ds=s?`${s.getFullYear()}-${p2(s.getMonth()+1)}-${p2(s.getDate())}`:'';
+    return hd+`<main><section class="ix-card pad ix-t6" data-k="gcs"><div class="ix-lbl">ปฏิทิน "เงินเดือน" ใน Google</div><div class="ix-big" role="status">${GC.busy?(GC.total?`กำลังส่ง ${GC.done}/${GC.total}`:'กำลังตรวจ'):GC.err==='guard'?`จะลบ ${GC.guard} รายการ`:GC.err==='gone'?'ไม่พบปฏิทิน':!s?'พร้อมซิงค์':n?`รอซิงค์ ${n} รายการ`:'ตรงกันแล้ว'}</div>
+<div class="ix-s14">${s?`ซิงค์ล่าสุด ${ds===td?'วันนี้':dL(ds)} ${p2(s.getHours())}:${p2(s.getMinutes())} น.`:'เครื่องนี้ยังไม่เคยซิงค์'}</div>${gcErr()}
+${GC.err==='guard'&&!GC.busy?`<p class="ix-gc-er">รายการเหล่านี้อยู่ในปฏิทินแต่ไม่มีในแอปแล้ว ถ้าไม่ได้ตั้งใจลบ ให้ตรวจข้อมูลในแอปก่อน</p><button class="ix-cta red ix-t14" data-a="gcGo" data-v="force">ลบและซิงค์ต่อ</button>`:GC.err==='gone'?`<button class="ix-cta ix-t14" data-a="gcGo" data-v="fresh">สร้างปฏิทินใหม่</button><button class="ix-ghost ix-t6" data-a="gcGo">ลองบัญชีเดิมอีกครั้ง</button>`:`<button class="ix-cta ix-t14" data-a="gcGo"${GC.busy?' disabled':''}>ซิงค์ตอนนี้</button>`}
+<a class="ix-ghost ix-gc-a ix-t6" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">เปิด Google Calendar</a></section>
+${note('หลังกดซิงค์ แอปส่งรายการที่แก้ให้เองราว 1 ชั่วโมงขณะเปิดแอปอยู่ จากนั้นต้องกดซิงค์เองอีกครั้ง แก้รายการที่แอปส่งไปในปฏิทินจะไม่เปลี่ยนในแอป และจะกลับเป็นตามแอปเมื่อซิงค์')}
+<section class="ix-card ix-t14" style="padding:0 20px">${swRow(_cfg.gcHide==='1','gcHide',null,'ซ่อนยอดเงิน','ส่งแต่ชื่อรายการ ไม่ส่งตัวเลข')}</section>
+${pre}${what}<button class="ix-ghost red ix-t14" data-a="sheet" data-v="gcOff"${GC.busy?' disabled':''}>เลิกเชื่อมต่อ</button></main>`;
+  }
+  const q=gcProj(),C='https://console.cloud.google.com',go=(u,t)=>`<a class="ix-gc-l" href="${C+u+q}" target="_blank" rel="noopener">${t}</a>`,o=/^https?:/.test(location.origin)?location.origin:'https://tortragoon90253.github.io';
+  return hd+`<main><section class="ix-card pad ix-t6"><div class="ix-lbl">ส่งรายรับรายจ่ายไปปฏิทิน</div><p style="margin:6px 0 0">แอปสร้างปฏิทินใหม่ชื่อ "เงินเดือน" ใน Google แล้วใส่รายรับรายจ่ายของแต่ละวันให้ ปฏิทินอื่นของคุณแอปเข้าไม่ถึง</p></section>
+${sect('ตั้งค่าใน Google ครั้งเดียว')}<section class="ix-card"><ol class="ix-gc-st">
+<li><b>เปิดใช้ Google Calendar API</b><span>กดปุ่ม Enable</span>${go('/apis/library/calendar-json.googleapis.com','เปิดหน้า Calendar API')}</li>
+<li><b>ตั้งหน้าขออนุญาต</b><span>กด Get started ใส่ชื่อแอปกับอีเมลของคุณ เลือก External แล้วกดต่อจนจบ จากนั้นไปเมนู Audience กด Add users ใต้ Test users แล้วใส่อีเมลของคุณ</span>${go('/auth/overview','เปิดหน้าขออนุญาต')}</li>
+<li><b>สร้าง Client ID</b><span>กด Create client เลือก Web application แล้วใส่ที่อยู่นี้ในช่อง Authorized JavaScript origins</span><button class="ix-gc-o" data-a="gcCopy" aria-label="คัดลอกที่อยู่เว็บ ${esc(o)}"><span>${esc(o)}</span>${ic('copy',18)}</button>${go('/auth/clients','เปิดหน้า Clients')}</li>
+<li><b>วาง Client ID แล้วเชื่อมต่อ</b><span>ใช้เฉพาะ Client ID ไม่ต้องใช้ Client secret และอย่านำมาใส่ในแอป ถ้า Google เตือนว่าแอปยังไม่ผ่านการตรวจสอบ กด Continue ได้ เพราะเป็นแอปที่คุณตั้งเอง</span><input class="ix-gc-i" data-i="gcId" value="${esc(S.gcId||'')}" placeholder="xxxx.apps.googleusercontent.com" aria-label="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false"></li></ol>
+<div style="padding:0 20px 20px">${gcErr()}<button class="ix-cta" data-a="gcGo"${GC.busy?' disabled':''}>${GC.busy?'กำลังเชื่อมต่อ':'เชื่อมต่อ'}</button></div></section>
+${pre}${what}</main>`;
+}};
 /* ══════════ กราฟกระแสเงิน ══════════
    เส้นโค้งผ่านยอดปิดของทุกวันพอดี และไม่โค้งเกินค่าจริง (monotone cubic)
    ชี้เมาส์ = กล่องรายละเอียดของวันนั้นตามเมาส์ · จอสัมผัส = ลากนิ้ว รายละเอียดอยู่ใต้กราฟ */
@@ -11578,6 +11835,9 @@ const TXT={
   scCopy:()=>hH('คัดลอกสรุป')+hP('ยอดในสลิปกับยอดที่แอปคิดของทุกบรรทัดที่ตรวจ พร้อมฐานเงินเดือนและ OT ของเดือนนั้น'),
   calc:()=>hH('เครื่องคิดเลข')+hP('พิมพ์ตัวเลขจากแป้นพิมพ์ได้เลย ไม่ต้องกดปุ่มบนจอ'),
   fb:()=>hH('ซิงค์ Firebase',esc(syncTxt()))+hP('เก็บข้อมูลไว้บนคลาวด์ของคุณเอง แล้วทุกเครื่องที่ตั้งค่าเหมือนกันจะเห็นข้อมูลชุดเดียวกัน')+hGo('คลิกเพื่อดูสถานะและตั้งค่า'),
+  gcal:()=>hH('Google Calendar',esc(gcTxt()))+hP('ส่งรายรับรายจ่ายของแต่ละวันไปปฏิทินใน Google ให้เอง ทางเดียวจากแอปไปปฏิทิน'),
+  gcHide:()=>hH('ซ่อนยอดเงิน')+hP('ส่งแต่ชื่อรายการ ไม่ส่งตัวเลข เหมาะถ้าแชร์ปฏิทินหรือเปิดให้คนอื่นเห็นจอ'),
+  gcGo:()=>gcOn()?hH('ซิงค์ตอนนี้')+hP('เพิ่ม แก้ และลบรายการในปฏิทินให้ตรงกับแอป'):hH('เชื่อมต่อ')+hP('เปิดหน้าต่างของ Google ให้เลือกบัญชีและอนุญาต'),
   copyYear:()=>hH('ลอกรายการจากปีก่อน')+hP('ยกรายการประจำของปีก่อนมาใส่ปีนี้ เลือกปีต้นทางและดูตัวอย่างได้ก่อนยืนยัน'),
   exp:()=>hH('ส่งออก CSV')+hP('บันทึกข้อมูลทุกเดือนเป็นไฟล์สำรอง เก็บไว้ก่อนแก้เรื่องใหญ่ๆ'),
   imp:()=>hH('นำเข้า CSV')+hP('แทนที่ข้อมูลในแอปด้วยไฟล์สำรอง ถามยืนยันก่อนเสมอ'),
