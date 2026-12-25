@@ -9419,10 +9419,10 @@ ledBatch(()=>Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&m>=(y-1)+'-08'&&
 const c=flowCtxFromRec(ym);if(!c)return;
 const rec=DB[ym],{dated,undated,pay}=buildFlowEvents(c),sp=slipPartsFromCtx(c),mid=dSer(payDate(ym)),far=d=>Math.abs(dSer(d)-mid)>45,mine=ym>=(y-1)+'-12';
 const miss=()=>{if(mine)skip++;},bon=e=>e.id===BONUS_ID||e.id===BONUS_TAX_ID,ln=(l,sg)=>l.map(e=>[nmOf(e.n),sg+bt(e.v)]);
-const al=e=>e.kind==='a'&&!bon(e),whole=!!c.base&&!far(pay),sumV=l=>l.reduce((t,e)=>t+e.v,0);
+const al=e=>e.kind==='a'&&!bon(e),whole=!!c.base&&!far(pay)&&pay>=from,sumV=l=>l.reduce((t,e)=>t+e.v,0);
 if(c.base&&far(pay))miss();
 else if(c.base){
-const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal,ex=sp.othIn.filter(al),exV=sumV(ex),aV=sumV(sp.salIn.filter(al))+exV;
+const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal,ex=whole?sp.othIn.filter(al):[],exV=sumV(ex),aV=sumV(sp.salIn.filter(al))+exV;
 ex.forEach(e=>mg.add(`${ym}:in:${e.id||gcH(nmOf(e.n))}`));
 add(ym+':sal',pay,'inc','เงินเดือนเข้า',v+exV,['งวด'+mName(+ym.slice(0,4),+ym.slice(5)-1)].concat(hide?['มี '+sp.salIn.concat(ex).map(e=>nmOf(e.n)).join(', ')]:[],
 ln(sp.salIn,''),ex.map(e=>[nmOf(e.n)+' วันที่ '+dS(e.dt),bt(e.v)]),sp.salDed.length?[['รวมก่อนหัก',bt(sumV(sp.salIn)+exV)]]:[],ln(sp.salDed,'−'),
