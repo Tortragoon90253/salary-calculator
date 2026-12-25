@@ -1329,7 +1329,7 @@ body.ix-lock{overflow:hidden}
 #ios #ix-nav nav button{flex:1 1 0;min-width:0;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:600;color:#3C3C44;white-space:nowrap}
 #ios #ix-nav nav button[aria-current=page]{color:#0A55BA;font-weight:700}
 #ios #ix-plus{flex:none;width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center;background:var(--ix-tint);color:#fff;box-shadow:0 6px 18px rgba(11,98,214,.32)}
-#ix-plus span{display:none}
+#ix-plus span,#ios #ix-calc{display:none}
 body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:none}
 
 /* ── แผ่นเลื่อนขึ้น (sheet) ── */
@@ -1429,6 +1429,8 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   #ios #ix-nav nav button{flex:none;height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 16px;border-radius:16px;font-size:16px;line-height:22px}
   #ios #ix-plus{width:auto;height:50px;border-radius:25px;gap:8px;font-weight:700;order:2;margin-top:10px}
   #ix-plus span{display:block}
+  #ios #ix-calc{display:flex;flex:none;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:23px;background:var(--ix-fill);color:var(--ix-ink);font-size:16px;font-weight:600;order:2;margin-top:6px}
+  #ios .ix-ctop{display:none}
   body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:flex}
   .ix-dock{margin-bottom:-60px}
   .ix-menu{right:calc(50% - 344px)}
@@ -1477,7 +1479,7 @@ body.ix-sub #ix-toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 :is(.ix-mets,.ix-quick) button::before{content:"";position:absolute;inset:0;border-radius:22px;background:var(--ix-fill)}
 .ix-tick::after,.ix-switch::after,.ix-swl::after,.ix-bars .w button::after,.ix-menu-bg::after,#ix-sheets .bg::after{display:none!important}
 /* ยุบแล้วเด้งคืน */
-#ios :is(.ix-pill,.ix-circ,.ix-cta,.ix-tile,.ix-carry,.ix-chart,.ix-sel,#ix-plus,.ix-back>button,.ix-step button)[data-press],#ix-sheets :is(.ix-cta,.ix-ghost,.ix-x,.ix-calcb,.ok,.c,.ix-mgrid button,.ix-kp button)[data-press],#ios .ix-cal button[data-press]{transform:scale(.95);transition-duration:.12s}
+#ios :is(.ix-pill,.ix-circ,.ix-cta,.ix-tile,.ix-carry,.ix-chart,.ix-sel,#ix-plus,#ix-calc,.ix-back>button,.ix-step button)[data-press],#ix-sheets :is(.ix-cta,.ix-ghost,.ix-x,.ix-calcb,.ok,.c,.ix-mgrid button,.ix-kp button)[data-press],#ios .ix-cal button[data-press]{transform:scale(.95);transition-duration:.12s}
 #ios :is(.ix-tile,.ix-carry,.ix-chart,.ix-sel)[data-press],#ios .ix-cta[data-press],#ix-sheets .ix-cta[data-press]{transform:scale(.98)}
 .ix-seg button[data-press]{transform:scale(.94);transition-duration:.12s}
 #ix-tabs button[data-press]>*,:is(.ix-mets,.ix-quick) button[data-press]>span{transform:scale(.9);transition-duration:.12s}
@@ -1720,6 +1722,22 @@ body.ix-float #ix-veil{display:block}
 .modal-overlay{align-items:center!important;padding:30px!important}
 #calc-panel{left:auto!important;right:30px!important;width:360px!important}
 }
+/* จอเตี้ย (มือถือแนวนอน): แผงเต็มขนาดสูงกว่าจอจนกดปิดไม่ได้ — กว้างพอให้แป้นอยู่ซ้าย ตัวเลขอยู่ขวา ปุ่มสูงตามจอ */
+@media screen and (max-height:560px){
+.ck-btn{height:44px;height:clamp(40px,(100dvh - 88px - env(safe-area-inset-bottom))/5,58px)}
+}
+@media screen and (max-height:560px) and (min-width:560px){
+#calc-panel{max-width:640px;width:calc(100% - 20px)!important;display:grid;grid-template:auto 1fr/minmax(0,1.25fr) minmax(0,1fr);column-gap:16px;padding:14px}
+.calc-keys{grid-area:1/1/3/2}
+.calc-brand{grid-area:1/2;flex-wrap:wrap;padding:0}
+.calc-brand .calc-x{order:1}.calc-brand .calc-mem-row{order:2;flex:1 0 100%}
+.calc-display{grid-area:2/2;align-self:end;padding:8px 6px}
+}
+@media screen and (max-height:560px) and (max-width:559px){
+.ck-btn{height:40px;height:clamp(40px,(100dvh - 246px - env(safe-area-inset-bottom))/5,58px)}
+#calc-panel{padding-bottom:14px}.calc-keys{gap:6px}
+.calc-brand{padding-top:12px}.calc-brand-name{font-size:18px}.calc-display{padding:4px 8px 8px}.calc-main{min-height:48px}
+}
 @media (prefers-reduced-motion:reduce){.modal-box,#calc-panel,.modal-box button,#calc-panel button{animation:none!important;transition:none!important}}
 /* ── พิมพ์ ── รายงานทั้งปีเป็น A4 แนวนอน รายเดือนเป็นแนวตั้ง (กฎ @page อยู่กับสไตล์เดิม)
    #ix-print ว่าง = เบราว์เซอร์เก่ามากที่ไม่บอกก่อนพิมพ์ → ใช้หน้าสรุปเดิมแทน */
@@ -1793,7 +1811,7 @@ body{overflow:visible!important}
     </div>
     <div id="ix-body"><div class="ix-wait" role="status"><header class="ix-head"><i class="p"></i><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">กำลังเปิดแอป</p></header><div class="g" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
   </div>
-  <div id="ix-nav"><nav id="ix-tabs" class="ix-glass" aria-label="เมนูหลัก"><button data-a="tab" data-v="main" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="2.5"></rect><rect x="13" y="3" width="8" height="6" rx="2.5"></rect><rect x="3" y="16" width="8" height="5" rx="2"></rect><rect x="13" y="12" width="8" height="9" rx="2.5"></rect></svg><span>ภาพรวม</span></button><button data-a="tab" data-v="items"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"></path><circle cx="4.5" cy="6" r="1.4"></circle><circle cx="4.5" cy="12" r="1.4"></circle><circle cx="4.5" cy="18" r="1.4"></circle></svg><span>รายการ</span></button><button data-a="tab" data-v="ot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg><span>OT</span></button><button data-a="tab" data-v="more"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg><span>เพิ่มเติม</span></button><button data-a="tab" data-v="ded"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"></path><circle cx="7.5" cy="7.5" r="2.3"></circle><circle cx="16.500" cy="16.500" r="2.3"></circle></svg><span>ลดหย่อน</span></button><button data-a="tab" data-v="year"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>สรุปปี</span></button></nav><button id="ix-plus" data-a="add" aria-label="เพิ่มรายการใหม่"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่มรายการ</span></button></div>
+  <div id="ix-nav"><nav id="ix-tabs" class="ix-glass" aria-label="เมนูหลัก"><button data-a="tab" data-v="main" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="2.5"></rect><rect x="13" y="3" width="8" height="6" rx="2.5"></rect><rect x="3" y="16" width="8" height="5" rx="2"></rect><rect x="13" y="12" width="8" height="9" rx="2.5"></rect></svg><span>ภาพรวม</span></button><button data-a="tab" data-v="items"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"></path><circle cx="4.5" cy="6" r="1.4"></circle><circle cx="4.5" cy="12" r="1.4"></circle><circle cx="4.5" cy="18" r="1.4"></circle></svg><span>รายการ</span></button><button data-a="tab" data-v="ot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg><span>OT</span></button><button data-a="tab" data-v="more"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg><span>เพิ่มเติม</span></button><button data-a="tab" data-v="ded"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6"></path><circle cx="7.5" cy="7.5" r="2.3"></circle><circle cx="16.500" cy="16.500" r="2.3"></circle></svg><span>ลดหย่อน</span></button><button data-a="tab" data-v="year"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>สรุปปี</span></button></nav><button id="ix-plus" data-a="add" aria-label="เพิ่มรายการใหม่"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่มรายการ</span></button><button id="ix-calc" data-a="calc"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.500 12h.01M8.5 16.500h.01M12 16.500h.01M15.500 16.500h.01"/></svg><span>เครื่องคิดเลข</span></button></div>
 </div>
 <div id="ix-sheets"></div>
 <div id="ix-tipbox" class="ix-dt" aria-hidden="true"></div>
@@ -9960,7 +9978,9 @@ const swRow=(on,a,v,t,sub)=>`<button class="ix-swl" role="switch" data-a="${a}"$
 const tickBtn=(r,a)=>`<button class="ix-tick" data-a="${a||'tick'}" data-v="${r.k}:${esc(r.id)}" aria-pressed="${!!r.dn}" aria-label="${r.dn?'ยกเลิกติ๊ก ':'ติ๊กว่าจัดการแล้ว '}${esc(r.n||'รายการไม่มีชื่อ')}"><i>${ic('check',17,2.8)}</i></button>`;
 const nm=r=>isBlank(r.n)?'<span class="ix-sub" style="color:var(--ix-sub)">ยังไม่ตั้งชื่อ</span>':esc(r.n);
 const monthPill=()=>`<button class="ix-pill ix-glass" data-a="pick" aria-label="เลือกเดือน ตอนนี้ ${mName(CY,S.mi)}"><span>${mName(CY,S.mi)}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span></button>`;
-const monthHead=(t,right)=>`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div>${right||''}</div><h1 class="ix-h1">${t}</h1></header>`;
+/* เครื่องคิดเลข: มือถืออยู่ขวาสุดของแถวบนทุกหน้าหลัก · จอกว้างมีปุ่มในแถบซ้ายแล้ว (#ix-calc) จึงซ่อนปุ่มนี้ */
+const calcTop=()=>`<button class="ix-circ ix-glass ix-ctop" data-a="calc" aria-label="เครื่องคิดเลข">${ic('calc',21)}</button>`;
+const monthHead=(t,right)=>`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div>${right||''}${calcTop()}</div><h1 class="ix-h1">${t}</h1></header>`;
 const TABS=[['main','home','ภาพรวม'],['items','list','รายการ'],['ot','clock','OT'],['more','more','เพิ่มเติม'],['ded','pct','ลดหย่อน'],['year','chart','สรุปปี']];
 const backHead=(t,right)=>{const b=S.stack.length>1?PG[S.stack[S.stack.length-2].p].t:TABS.find(x=>x[0]===S.tab)[2];return`<header class="ix-back"><button class="ix-glass" data-a="back">${ic('left',20,2.4)}<span>${b}</span></button><h1>${t}</h1><div style="justify-self:end">${right||''}</div></header>`;};
 /* สถานะการบันทึก/ซิงค์ — อ่านจากป้ายของระบบเดิม */
@@ -10190,7 +10210,7 @@ function carryRows(l){
 }
 TB.main=()=>{
   const l=live(),L=l.L,st=saveTxt();
-  const head=`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div><button class="ix-circ plain" data-a="mv" data-v="-1" aria-label="เดือนก่อนหน้า">${ic('left',22,2.2)}</button><button class="ix-circ plain" data-a="mv" data-v="1" aria-label="เดือนถัดไป">${ic('right',22,2.2)}</button></div><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">งวด ${dS(l.pay)} – ${dS(l.end)} · <span class="${st[1]?'w':''}">${esc(st[0])}</span></p></header>`;
+  const head=`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div><button class="ix-circ plain" data-a="mv" data-v="-1" aria-label="เดือนก่อนหน้า">${ic('left',22,2.2)}</button><button class="ix-circ plain" data-a="mv" data-v="1" aria-label="เดือนถัดไป">${ic('right',22,2.2)}</button>${calcTop()}</div><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">งวด ${dS(l.pay)} – ${dS(l.end)} · <span class="${st[1]?'w':''}">${esc(st[0])}</span></p></header>`;
   if(!L)return head+firstRun()+(dueList().n?mainDue():'');
   const t=L.t,av=L.av,th=L.thS;
   const parts=[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix,'out','fix'],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan,'out','plan'],['แบ่งลงทุน',t.totInv,COL.inv,'inv','inv'],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari,'out','vari']];
@@ -10731,7 +10751,7 @@ function yearOpts(){
 }
 TB.year=()=>{
   const rows=yrRows(),n=rows.length,age=ageYearTxt(CY);
-  const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div>${circ('print','รายงานฉบับเต็มและพิมพ์','go','report:year')}</div><h1 class="ix-h1">สรุปปี</h1><p class="ix-lead">มีข้อมูล ${n} จาก 12 เดือน${age&&age!=='—'?' · '+esc(noEmo(age)):''}</p></header>`;
+  const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div>${circ('print','รายงานฉบับเต็มและพิมพ์','go','report:year')}${calcTop()}</div><h1 class="ix-h1">สรุปปี</h1><p class="ix-lead">มีข้อมูล ${n} จาก 12 เดือน${age&&age!=='—'?' · '+esc(noEmo(age)):''}</p></header>`;
   const sg=`<div class="ix-t14" style="margin-left:16px;margin-right:16px">${seg([['ov','ภาพรวม'],['mo','รายเดือน'],['fc','คาดการณ์'],['tax','ภาษี']],S.yseg,'yseg','มุมมองสรุปปี')}</div>`;
   if(!n)return head+`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('chart',32)}</div><h2>ปี ${CY} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน หรือลอกรายการจากปีก่อนมาทั้งปี</p><button class="ix-cta" data-a="tab" data-v="main">ไปหน้าเดือน</button><button class="ix-ghost ix-t6" data-a="copyYear">ลอกรายการจากปีก่อน</button></section>`;
   return head+`<main>${sg}${({ov:yrOv,mo:yrMo,fc:yrFc,tax:yrTax})[S.yseg](rows,n)}</main>`;
@@ -11130,7 +11150,7 @@ function taxList(P){
 }
 TB.ded=()=>{
   const l=live(),o=taxSetFor(CY),per=personalDeduct(CY),P=taxYear(CY,l.ym,l.rec),T=l.L?coTax(l.ym,l.rec):null,nk=nf(o.kids),fit=taxFit(CY,l.ym,l.rec),N=P?P.filter(p=>p.has&&(p.tax!=null||p.btax!=null)).length:0;
-  const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div></div><h1 class="ix-h1">ลดหย่อน</h1><p class="ix-lead">${taxRange(CY)}</p></header>`;
+  const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div>${calcTop()}</div><h1 class="ix-h1">ลดหย่อน</h1><p class="ix-lead">${taxRange(CY)}</p></header>`;
   const sws=(f,n,amt)=>`<div class="ix-swrow" style="min-height:58px"><span>${n} <span class="ix-s13">${amt}</span></span>${sw(o[f],'txSw',n,f)}</div>`;
   const stp=(f,n,sub,v,mx)=>`<div class="ix-swrow" style="min-height:64px"><span style="flex:1 1 0;min-width:0">${n}<span class="ix-s13" style="display:block">${sub}</span></span><span class="ix-cnt"><button data-a="txN" data-v="${f}:-1" aria-label="ลด ${n}"${v<=0?' disabled':''}>${ic('minus',18,2.4)}</button><b>${v}</b><button data-a="txN" data-v="${f}:1" aria-label="เพิ่ม ${n}"${v>=mx?' disabled':''}>${ic('plus',18,2.4)}</button></span></div>`;
   const fld=(i,f,n,sub)=>`<div class="ix-swrow" style="min-height:58px"><label for="ix-${i}">${n} <span class="ix-s13 ix-nw">${sub}</span></label><input class="ix-field" id="ix-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${nf(o[f])?money(o[f]):''}" placeholder="฿0"></div>`;
@@ -11168,8 +11188,8 @@ function syncTxt(){
 TB.more=()=>{
   const l=live(),L=l.L,wk=nf(_wkb),wd=cfgNum('wdb'),fl=cfgNum('floor'),sd=!L||!L.sm.has?'':Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ฿':'เกิน ฿')+f2(L.sm.d),bd=$('bdg');
   const g=(t,rows,n)=>sect(t)+`<section class="ix-card clip">${rows.join('')}</section>`+note(n);
-  return`<header class="ix-head"><h1 class="ix-h1" style="margin-top:8px">เพิ่มเติม</h1><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
-${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip'),mi('calc',MC.K,'เครื่องคิดเลข','','calc')])}
+  return`<header class="ix-head"><div class="ix-bar"><h1 class="ix-h1" style="margin:0 4px;flex:1 1 0">เพิ่มเติม</h1>${calcTop()}</div><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
+${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip')])}
 ${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')),'sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
 ${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
 ${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+CY,'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
