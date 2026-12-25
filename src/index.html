@@ -2,6 +2,10 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
+<!-- ที่อยู่ทั้งหมดที่แอปโหลดของหรือส่งข้อมูลไปได้ นอกจากนี้เบราว์เซอร์กันไว้ให้ เพิ่มบริการใหม่เมื่อไรต้องเพิ่มที่นี่ด้วย
+     แอปใช้สคริปต์ในหน้าและ onclick จึงต้องมี 'unsafe-inline' · กฎนี้จำกัดปลายทาง ไม่ได้แทน esc() ตอนวาดข้อความ
+     cleardot.gif = ไลบรารี Firestore ใช้เช็กว่าเน็ตหลุดหรือไม่ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com/firebasejs/9.22.1/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js https://accounts.google.com/gsi/client; connect-src 'self' https://firestore.googleapis.com https://www.googleapis.com/calendar/ https://oauth2.googleapis.com/revoke https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://www.google.com/images/cleardot.gif; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F2F2F7">
 <title>คำนวณเงินเดือน + OT [GS]</title>
@@ -1360,7 +1364,9 @@ body.ix-sub #ix-nav,body.ix-kb #ix-nav{display:none}
 .ix-sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .ix-sh h2{font-size:21px;line-height:29px}
 #ix-sheets .ix-x{flex:none;width:44px;height:44px;border-radius:22px;background:var(--ix-fill);display:flex;align-items:center;justify-content:center}
+#ix-sheets .ix-fbl{margin:14px 0 0;padding:2px 16px;background:var(--ix-bg,#F2F2F7);border-radius:16px;font-size:15px}.ix-fbl .ix-line>span:first-child{flex:none}.ix-fbl .ix-line>span:last-child{white-space:normal;overflow-wrap:anywhere;text-align:right}
 #ix-sheets .ix-d{margin:4px 0 0;font-size:15px;color:var(--ix-sub);text-wrap:pretty}
+#ix-sheets .ix-fbl+.ix-d{margin-top:14px}#ix-sheets [data-k=s-fbLink]:focus{outline:0}
 .ix-top{position:sticky;top:0;z-index:3;padding:8px 16px 8px;background:linear-gradient(to bottom,var(--ix-bg) 84%,rgba(242,242,247,0))}
 .ix-top>div:last-child{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:6px}
 #ix-sheets .ix-top h1{font-size:17px;line-height:24px}
@@ -2586,14 +2592,16 @@ let _salDayOld='';   /* วันเงินเดือนออกที่�
    ถ้าไม่ถือว่าอยู่วันเงินเดือนออก การเทียบสลิปจะนับว่าเงินเดือนยังไม่ถูกหักภาษี/ประกันสังคม/กองทุนฯ
    → ยอดคำนวณสูงเกินจริงเท่ายอดหักทั้งก้อน แล้ว "ขาด" ปลอมนี้ไหลไปถึงเงินใช้จริงและยอดยกไปทุกเดือนถัดไป */
 const payrollDt=(dt,ym,baseDt)=>{const d0=payDate(ym),sd=salDay(ym,baseDt);return(dt===d0&&sd!==d0)?sd:dt;};
-/* ── อายุผู้ใช้ ── แก้วันเกิดได้ที่ เพิ่มเติม › วันเกิดและอายุ (จำไว้ในเครื่องนี้) */
-let BIRTH_DT='1991-09-07';
+/* ── อายุผู้ใช้ ── ตั้งวันเกิดที่ เพิ่มเติม › วันเกิดและอายุ (จำไว้ในเครื่องนี้)
+   ว่าง = ยังไม่ตั้ง ไม่แสดงอายุ · โค้ดนี้เปิดเป็นสาธารณะ ห้ามใส่วันเกิดจริงเป็นค่าเริ่มต้น */
+let BIRTH_DT='';
 try{const b=localStorage.getItem('sol_birth');if(/^\d{4}-\d{2}-\d{2}$/.test(b||''))BIRTH_DT=b;}catch(e){}
-const birthTxt=()=>{const[y,m,d]=BIRTH_DT.split('-').map(Number);return`${d} ${MF[m-1]} ${y}`;};
+const birthTxt=()=>{if(!BIRTH_DT)return'ยังไม่ตั้ง';const[y,m,d]=BIRTH_DT.split('-').map(Number);return`${d} ${MF[m-1]} ${y}`;};
 let BIRTH_TXT=birthTxt();
 function setBirth(dt){BIRTH_DT=dt;BIRTH_TXT=birthTxt();lsSet('sol_birth',dt);}
 /* อายุเต็ม ณ วันที่ dt ('YYYY-MM-DD') → {y,m} ปี/เดือน (null ถ้าก่อนวันเกิด) */
 function ageOn(dt){
+  if(!BIRTH_DT)return null;
   const[by,bm,bd]=BIRTH_DT.split('-').map(Number);
   const[y,m,d]=String(dt||'').split('-').map(Number);
   if(!y||!m||!d)return null;
@@ -2623,11 +2631,11 @@ function ageYearTxt(y){
 function updAge(){
   const el=ge('ageBdg');
   if(el){
-    el.textContent=CT===12?`${ageYearTxt(CY)} (ทั้งปี ${CY})`:ageMonthTxt(CY,CT);
+    el.textContent=CT===12&&BIRTH_DT?`${ageYearTxt(CY)} (ทั้งปี ${CY})`:ageMonthTxt(CY,CT);
     el.title=`วันเกิด ${BIRTH_TXT}`;
   }
   const sa=ge('sAge');
-  if(sa)sa.textContent=`${ageYearTxt(CY)} — วันเกิด ${BIRTH_TXT}`;
+  if(sa)sa.textContent=BIRTH_DT?`${ageYearTxt(CY)} — วันเกิด ${BIRTH_TXT}`:'';
 }
 
 /* ระยะห่างเป็นจำนวนเดือน a → b */
@@ -3149,7 +3157,7 @@ function copyFbShareLink(){
   const url=location.href.split('#')[0]+'#fb='+encoded;
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(()=>{
-      showFbStatus('คัดลอก Link แล้ว! แชร์ให้อุปกรณ์อื่นเปิด URL นี้ได้เลย','ok');
+      showFbStatus('คัดลอก Link แล้ว เปิดในเครื่องของคุณเองเท่านั้น ใครได้ลิงก์นี้ไปจะเปิดดูและแก้ข้อมูลของคุณได้','ok');
     }).catch(()=>{prompt('คัดลอก URL นี้แล้วแชร์:',url);});
   }else{
     prompt('คัดลอก URL นี้แล้วแชร์:',url);
@@ -3595,24 +3603,27 @@ async function persist(){
   setSyncSt('local');
 }
 
+/* ── ลิงก์แชร์การเชื่อมต่อ (#fb=…) ──
+   ลิงก์มาจากใครก็ได้ เดิมแอปย้ายไปใช้ Firebase ในลิงก์ทันที เปิดลิงก์ของคนอื่นแล้วข้อมูลเงินเดือนจะถูกส่งไปที่ของเขา
+   ตอนนี้อ่านไว้ใน fbOffer เฉยๆ ใช้การเชื่อมต่อเดิมต่อไป แล้วให้หน้าจอถามก่อน (SH.fbLink)
+   ลิงก์ที่ตรงกับการเชื่อมต่อเดิมไม่ต้องถาม — บางเครื่องเก็บลิงก์นี้เป็นบุ๊กมาร์ก */
+let fbOffer=null,fbOfferBad=false;
+function fbLinkRead(){
+  const h=location.hash;if(!h.startsWith('#fb='))return;
+  try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}
+  try{
+    const o=JSON.parse(decodeURIComponent(escape(atob(h.slice(4))))),c={apiKey:o.k,projectId:o.p,docId:o.d||'default'};
+    const ok=(v,re)=>typeof v==='string'&&re.test(v);
+    if(!ok(c.apiKey,/^[\w-]{1,200}$/)||!ok(c.projectId,/^[\w.:-]{1,100}$/)||!ok(c.docId,/^[^\/\x00-\x1f]{1,200}$/)||/^\.{1,2}$/.test(c.docId)){fbOfferBad=true;return;}
+    let cur=null;try{cur=JSON.parse(localStorage.getItem(FB_CFG_KEY)||'null');}catch(e){}
+    if(cur&&cur.apiKey===c.apiKey&&cur.projectId===c.projectId&&(cur.docId||'default')===c.docId)return;
+    fbOffer={cfg:c,cur:cur&&cur.projectId?cur:null};
+  }catch(e){fbOfferBad=true;}
+}
+fbLinkRead();
+
 async function restore(){
   try{fbKeyMigrate(JSON.parse(localStorage.getItem(FB_CFG_KEY)||'null'));}catch(e){}
-  /* ตรวจ URL hash สำหรับ Firebase config ที่แชร์มา */
-  try{
-    const hash=location.hash;
-    if(hash.startsWith('#fb=')){
-      const encoded=hash.slice(4);
-      const parsed=JSON.parse(decodeURIComponent(escape(atob(encoded))));
-      if(parsed.k&&parsed.p){
-        const cfg={apiKey:parsed.k,projectId:parsed.p,docId:parsed.d||'default'};
-        fbCfg=cfg;
-        fbInit(cfg);fbBase=fbBaseRead();
-        lsSet(FB_CFG_KEY,JSON.stringify(cfg));
-        history.replaceState(null,'',location.href.split('#')[0]);
-        toast('🔗 โหลด Firebase Config จาก Link สำเร็จ!','ts');
-      }
-    }
-  }catch(e){console.warn('URL hash FB config error:',e);}
 
   /* โหลด Firebase config จาก localStorage ก่อน */
   try{
@@ -11212,12 +11223,28 @@ TB.more=()=>{
   const g=(t,rows,n)=>sect(t)+`<section class="ix-card clip">${rows.join('')}</section>`+note(n);
   return`<header class="ix-head"><div class="ix-bar"><h1 class="ix-h1" style="margin:0 4px;flex:1 1 0">เพิ่มเติม</h1>${calcTop()}</div><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
 ${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip')])}
-${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')),'sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
+${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',BIRTH_DT?esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')):'ยังไม่ตั้ง','sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
 ${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('cal',MC.B,'Google Calendar',gcTxt(),'go','gcal'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
 ${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+CY,'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
 };
 act.calc=()=>{closeSheet();toggleCalc();};
 act.fb=()=>openFbCfg();
+/* เปิดแอปจากลิงก์แชร์ของ Firebase ชุดอื่น — ถามก่อนเสมอ (ดู fbLinkRead)
+   เครื่องที่มีข้อมูลหรือเชื่อมต่ออยู่แล้ว ปุ่มหลักคือ "ไม่เชื่อมต่อ" เพราะกดผิดแล้วข้อมูลไปถึงคนอื่น */
+SH.fbLink=()=>{
+  if(!fbOffer)return'';
+  const c=fbOffer.cfg,cur=fbOffer.cur,risk=!!cur||Object.keys(DB).some(m=>recHasData(DB[m])),r=(n,v)=>`<div class="ix-line"><span>${n}</span><span>${esc(v)}</span></div>`;
+  const yes=(k,t)=>`<button class="${k}" data-a="fbLinkGo">${t}</button>`,no=(k)=>`<button class="${k}" data-a="fbLinkNo">ไม่เชื่อมต่อ</button>`;
+  return sheet('ลิงก์นี้ขอเชื่อมต่อ Firebase',`<p class="ix-d">ถ้าเชื่อมต่อ ข้อมูลเงินเดือนในแอปจะไปเก็บที่ Firebase ชุดนี้ และเจ้าของชุดนี้เปิดดูได้</p><div class="ix-card ix-fbl">${r('Project ID',c.projectId)}${r('Document ID',c.docId)}${cur?r('ที่ใช้อยู่ตอนนี้',cur.projectId):''}</div><p class="ix-d"><b>เชื่อมต่อเฉพาะลิงก์ที่คุณคัดลอกจากแอปของคุณเอง</b> ถ้าคนอื่นส่งมา ให้กดไม่เชื่อมต่อ</p><div class="ix-t14">${risk?no('ix-cta')+yes('ix-ghost ix-t6','เป็นลิงก์ของฉัน เชื่อมต่อ'):yes('ix-cta','เป็นลิงก์ของฉัน เชื่อมต่อ')+no('ix-ghost ix-t6')}</div>`,{k:'fbLink'});
+};
+act.fbLinkNo=()=>{const c=fbOffer&&fbOffer.cur;fbOffer=null;closeSheet();say(c?'ไม่ได้เชื่อมต่อ ใช้ Firebase เดิมต่อ':'ไม่ได้เชื่อมต่อ');};
+act.fbLinkGo=async()=>{
+  const c=fbOffer&&fbOffer.cfg;fbOffer=null;closeSheet();if(!c)return;
+  openFbCfg();$('fbApiKey').value=c.apiKey;$('fbProjectId').value=c.projectId;$('fbDocId').value=c.docId;
+  showFbStatus('กำลังเตรียมการเชื่อมต่อ...','info');
+  while(!fbReady)await new Promise(z=>setTimeout(z,100));   /* รอการโหลดจากชุดเดิมให้จบก่อน ไม่งั้นข้อมูลสองชุดปนกัน */
+  saveFbCfg();
+};
 act.exp=()=>{doExport();};
 act.imp=()=>openSheet('imp');
 act.impGo=()=>{S.sheet=null;draw();$('fIn').click();};
@@ -11226,7 +11253,7 @@ act.rep=v=>{S.sheet=null;draw();push('report',v);};
 SH.imp=()=>actionSheet('นำเข้า CSV','ข้อมูลในแอปจะถูกแทนที่ด้วยข้อมูลในไฟล์สำรอง ถ้ายังไม่แน่ใจ ให้ส่งออก CSV เก็บไว้ก่อน',[['เลือกไฟล์','impGo'],['ส่งออกข้อมูลปัจจุบันก่อน','impExp']]);
 act.impExp=()=>{S.sheet=null;draw();doExport();};
 SH.rep=()=>actionSheet('รายงานฉบับเต็ม','เปิดดูหรือพิมพ์เป็น PDF',[['เดือน'+MF[S.mi]+' '+CY,'rep','month'],['ทั้งปี '+CY,'rep','year']]);
-SH.bd=s=>{const v=s.v||BIRTH_DT;return sheet('วันเกิดและอายุ',`<p class="ix-d">ใช้แสดงอายุในหน้าสรุปแต่ละเดือนและปี เก็บไว้ในเครื่องนี้เท่านั้น</p><div class="ix-q ix-t10"><span>วันเกิด</span><span class="ix-dtp">${dL(v)}<input type="date" data-i="bdV" value="${esc(v)}" max="${dtToday()}" aria-label="วันเกิด"></span></div><p class="ix-d">${mName(CY,S.mi)} ${esc(noEmo(ageMonthTxt(CY,S.mi)))}</p><div class="ix-t14"><button class="ix-cta" data-a="bdSave">เสร็จ</button></div>`,{k:'bd'});};
+SH.bd=s=>{const v=s.v||BIRTH_DT;return sheet('วันเกิดและอายุ',`<p class="ix-d">ใช้แสดงอายุในหน้าสรุปแต่ละเดือนและปี เก็บไว้ในเครื่องนี้เท่านั้น</p><div class="ix-q ix-t10"><span>วันเกิด</span><span class="ix-dtp">${v?dL(v):'เลือกวันที่'}<input type="date" data-i="bdV" value="${esc(v)}" max="${dtToday()}" aria-label="วันเกิด"></span></div>${BIRTH_DT?`<p class="ix-d">${mName(CY,S.mi)} ${esc(noEmo(ageMonthTxt(CY,S.mi)))}</p>`:''}<div class="ix-t14"><button class="ix-cta" data-a="bdSave">เสร็จ</button></div>`,{k:'bd'});};
 inp.bdV=v=>{S.sheet.v=v;};
 act.bdSave=()=>{const v=S.sheet.v;S.sheet=null;if(v&&isDt(v)&&v!==BIRTH_DT){setBirth(v);updAge();say('บันทึกแล้ว');}draw();};
 /* ผู้ช่วย AI ถูกถอดออกแล้ว — ถ้าเครื่องนี้ยังมีคีย์/บทสนทนาที่เคยบันทึกไว้ ให้ผู้ใช้เป็นคนสั่งลบเอง */
@@ -12449,7 +12476,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{thumbs(tr
 S.mi=CT>=0&&CT<12?CT:new Date().getMonth();
 try{if(history.state&&history.state.ix)history.replaceState(null,'');}catch(e){}
 $('ix-tabs').textContent='';$('ix-body').textContent='';   /* เอาหน้ารอโหลดออก */
+if(fbOffer)S.sheet={k:'fbLink'};
 draw();
+if(fbOfferBad)say('ลิงก์เชื่อมต่อ Firebase ไม่ถูกต้อง ไม่มีอะไรถูกเปลี่ยน',{err:1});
 })();
 </script>
 </body>
