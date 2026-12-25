@@ -2284,7 +2284,7 @@ return rec;
 const isDt=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 function ymFull(ym){
 const[y,m]=String(ym||'').split('-').map(Number);
-return (y&&m&&m>=1&&m<=12)?`${MF[m-1]} ${y} (พ.ศ. ${y+543})`:'';
+return (y&&m&&m>=1&&m<=12)?`${MF[m-1]} ${y}`:'';
 }
 function payDate(ym){
 const[y,m]=String(ym||'').split('-').map(Number);
@@ -2296,7 +2296,7 @@ let _salDayOld='';
 const payrollDt=(dt,ym,baseDt)=>{const d0=payDate(ym),sd=salDay(ym,baseDt);return(dt===d0&&sd!==d0)?sd:dt;};
 let BIRTH_DT='1991-09-07';
 try{const b=localStorage.getItem('sol_birth');if(/^\d{4}-\d{2}-\d{2}$/.test(b||''))BIRTH_DT=b;}catch(e){}
-const birthTxt=()=>{const[y,m,d]=BIRTH_DT.split('-').map(Number);return`${d} ${MF[m-1]} ${y+543}`;};
+const birthTxt=()=>{const[y,m,d]=BIRTH_DT.split('-').map(Number);return`${d} ${MF[m-1]} ${y}`;};
 let BIRTH_TXT=birthTxt();
 function setBirth(dt){BIRTH_DT=dt;BIRTH_TXT=birthTxt();lsSet('sol_birth',dt);}
 function ageOn(dt){
@@ -4105,7 +4105,7 @@ const{lo,hi}=yearRange();
 if(_ySelRange===`${lo}-${hi}`&&sel.value===String(CY))return;
 _ySelRange=`${lo}-${hi}`;
 let html='';
-for(let y=lo;y<=hi;y++)html+=`<option value="${y}"${y===CY?' selected':''}>${y} (พ.ศ. ${y+543})</option>`;
+for(let y=lo;y<=hi;y++)html+=`<option value="${y}"${y===CY?' selected':''}>${y}</option>`;
 sel.innerHTML=html;
 sel.value=String(CY);
 }
@@ -5239,13 +5239,13 @@ if(CT!==12&&formDirty)saveM();
 const sel=ge('cpySrcYr');sel.innerHTML='';
 const yrs=yearsWithData().filter(y=>y!==CY);
 yrs.forEach(y=>{
-const o=document.createElement('option');o.value=y;o.textContent=`${y} (พ.ศ. ${y+543})`;sel.appendChild(o);
+const o=document.createElement('option');o.value=y;o.textContent=`${y}`;sel.appendChild(o);
 });
 if(yrs.length){
 let best=yrs[0];yrs.forEach(y=>{if(Math.abs(y-CY)<Math.abs(best-CY))best=y;});
 sel.value=String(best);
 }
-ge('cpyDstYr').textContent=`${CY} (พ.ศ. ${CY+543})`;
+ge('cpyDstYr').textContent=`${CY}`;
 renderCopyPreview();
 cpyStep(1);
 ge('copyYearModal').classList.add('open');
@@ -5326,7 +5326,7 @@ if(fbDb&&!fbReady){toast('⏳ กำลังโหลดจาก cloud — ร
 if(pendingRemote){toast('⚠️ กรุณาตัดสินใจเรื่องข้อมูลที่ขัดแย้งก่อน');return;}
 if(CT!==12&&formDirty)saveM();
 const ms=yearMonthsStored(CY);
-ge('clrHead').innerHTML=`ล้างข้อมูลปี ${CY} (พ.ศ. ${CY+543})`;
+ge('clrHead').innerHTML=`ล้างข้อมูลปี ${CY}`;
 const mlist=arr=>`<div style="font-size:.78rem;color:#4a5568;margin-top:3px">${arr.map(mi=>MS[mi]).join(' · ')}</div>`;
 const btn=ge('clrConfirm');
 if(!ms.length){
@@ -5425,7 +5425,7 @@ const fcf=takeHome-totPlan-fixDed-totInv;
 const finalCash=fcf-varDed;
 const pv=gv('fPrd');
 const[_py,_pm]=pv?pv.split('-').map(Number):[0,0];
-const pt=(_py&&_pm>=1&&_pm<=12)?`${MF[_pm-1]} ${_py+543}`:'—';
+const pt=(_py&&_pm>=1&&_pm<=12)?`${MF[_pm-1]} ${_py}`:'—';
 ge('resPer').textContent='ประจำเดือน '+pt+(_py?' · '+ageMonthTxt(_py,_pm-1):'');
 ge('rTH').textContent=fmt(takeHome);
 ge('rTH2').textContent=fmt(takeHome);
@@ -7603,7 +7603,7 @@ function renderSum(){updAge();}
 function sumAll(){const k=_ledC;if(!k)_ledC={};try{renderSumBody();}finally{_ledC=k;}}
 function renderSumBody(){
 if(typeof Chart==='undefined'&&!_chartFail)loadChartLib().then(ok=>{if(ok&&CT===12)sumAll();});
-ge('sTitle').textContent=`สรุปรายได้ปี ${CY} (พ.ศ. ${CY+543})`;ge('sYr').textContent=CY;updAge();
+ge('sTitle').textContent=`สรุปรายได้ปี ${CY}`;ge('sYr').textContent=CY;updAge();
 const T={base:0,ot:0,a:0,bon:0,o:0,inc:0,sso:0,pvd:0,tax:0,th:0,sd:0,thS:0,oth:0,plan:0,inv:0,act:0,fin:0,wk:0,lft:0,xa:0};
 let nSd=0,nAct=0,nXa=0,obFirst=null,clLast=null,obFirstM='',clLastM='';
 const floorV=cfgNum('floor');
@@ -7982,15 +7982,12 @@ const pc=(a,b,d)=>b>0?(a/b*100).toFixed(d==null?1:d)+'%':'—';
 const ovC=d=>d>0.004?'ix-over':d<-0.004?'ix-under':'',ovT=(d,t)=>ovC(d)?`<span class="${ovC(d)}">${t}</span>`:t,ovSg=d=>ovT(d,(d<0?'−':'+')+'฿'+f2(d));
 const avTx=v=>[['fix','คงที่'],['vari','ผันแปร'],['plan','ผ่อน']].filter(x=>Math.abs(v[x[0]])>=0.005).map(x=>x[1]+' <span class="ix-nw">'+ovT(v[x[0]],(v[x[0]]>0?'+':'')+b0(v[x[0]]))+'</span>').join(' · ');
 const dS=dt=>{if(!isDt(dt))return'';const p=dt.split('-').map(Number);return p[2]+' '+MS[p[1]-1];};
-const dL=dt=>{if(!isDt(dt))return'';const p=dt.split('-').map(Number);return p[2]+' '+MS[p[1]-1]+' '+(p[0]+543);};
-const mName=(y,mi)=>MF[mi]+' '+(y+543);
+const dL=dt=>{if(!isDt(dt))return'';const p=dt.split('-').map(Number);return p[2]+' '+MS[p[1]-1]+' '+p[0];};
+const mName=(y,mi)=>MF[mi]+' '+y;
 const toNum=t=>{const v=parseFloat(String(t==null?'':t).replace(/[^0-9.\-−]/g,'').replace('−','-'));return isFinite(v)?v:0;};
 const isBlank=t=>String(t==null?'':t).trim()==='';
 const EMO=/(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]|\uFE0F|\uFE0E|\u200D|\u20E3|➕|➖|▼|▲|◀|▶)+\s?/gu;
 const noEmo=s=>String(s==null?'':s).replace(EMO,'').replace(/^[✓✕\s·]+/,'').replace(/\s{2,}/g,' ').trim();
-const MRE=MS.concat(MF).map(x=>x.replace(/\./g,'\\.')).join('|');
-const ERA=new RegExp(`"[^"]*"|“[^”]*”|(20\\d\\d)( )?\\(พ\\.ศ\\. (25\\d\\d)\\)|(${MRE}|ปี|ทั้งปี)( ?)(20\\d\\d)(?!\\d)|(?:(→|➜|–|-)\\s+)(20\\d\\d)(?![\\d-])`,'g');
-const era=t=>/20\d\d/.test(t)?t.replace(ERA,(m,y,sp,be,mo,s1,y2,ar,y3)=>be||(mo?mo+' '+(+y2+543):ar?ar+' '+(+y3+543):m)):t;
 const today=()=>dtToday();
 const dayGap=dt=>dSer(dt)-dSer(today());
 const relD=dt=>{const g=dayGap(dt);return g===0?'วันนี้':g===1?'พรุ่งนี้':g===-1?'เมื่อวาน':'';};
@@ -8257,7 +8254,7 @@ g+=`<button data-a="pickM" data-v="${i}" aria-pressed="${cur}" class="${L?'':'e'
 }
 const nav=(d,l,i)=>{const y=s.y+d,off=y<r.lo||y>r.hi;return`<button class="ix-x" data-a="pickY" data-v="${d}" aria-label="${l}"${off?' disabled style="opacity:.35"':''}>${ic(i,18,2.4)}</button>`;};
 return sheet('เลือกเดือน',`<div class="ix-mgrid">${g}</div>${s.y!==cy||S.mi!==cm||CY!==cy?`<div style="margin-top:10px"><button class="ix-ghost" data-a="pickNow">ไปเดือนปัจจุบัน</button></div>`:''}`,
-{k:'month',head:`<span style="display:flex;align-items:center;gap:10px">${nav(-1,'ปีก่อน','left')}<span>ปี ${s.y+543}</span>${nav(1,'ปีถัดไป','right')}</span>`});
+{k:'month',head:`<span style="display:flex;align-items:center;gap:10px">${nav(-1,'ปีก่อน','left')}<span>ปี ${s.y}</span>${nav(1,'ปีถัดไป','right')}</span>`});
 };
 act.pickNow=()=>{const n=new Date();S.sheet=null;goMonth(n.getFullYear(),n.getMonth());window.scrollTo(0,0);};
 let _tT=0,_undo=null;
@@ -8423,7 +8420,7 @@ return sheet('ยอดเงินในบัญชี',`<p class="ix-d">ย�
 ${slipHas(_ob)?`<div class="ix-t10"><button class="ix-ghost" data-a="obAuto">กลับไปใช้ยอดอัตโนมัติ ${b0(auto.v)}</button></div>`:''}
 <div class="ix-t10"><button class="ix-cta" data-a="obSave">เสร็จ</button></div>`,{k:'open'});
 };
-const ymTh=ym=>{if(!ym)return'';const p=ym.split('-').map(Number);return MS[p[1]-1]+' '+(p[0]+543);};
+const ymTh=ym=>{if(!ym)return'';const p=ym.split('-').map(Number);return MS[p[1]-1]+' '+p[0];};
 inp.obV=v=>{S.sheet.v=v;};
 act.obSave=()=>{const v=S.sheet.v;S.sheet=null;if(v!=null&&amtStr(v)!==amtStr(_ob))saveOb(amtStr(v));draw();};
 act.obAuto=()=>{S.sheet=null;saveOb('');draw();};
@@ -8821,15 +8818,15 @@ const YST=[['th','รับจริง',r=>r.L.thS],['fix','ค่าใช้�
 const METR={left:['เหลือ','เหลือหลังหักงบสะสม',r=>r.L.lft],th:['รับจริง','รับจริงสะสม',r=>r.L.thS],inv:['ลงทุน','เงินลงทุนสะสม',r=>r.t.totInv],h:['OT','ชั่วโมง OT สะสม',r=>r.t.h15+r.t.h20+r.t.h30]};
 const kfmt=v=>{const a=Math.abs(v);return a>=1e6?+(v/1e6).toFixed(1)+'M':a>=1000?+(v/1000).toFixed(1)+'K':String(Math.round(v));};
 function yearOpts(){
-const r=yearRange(),now=new Date().getFullYear(),o=y=>`<option value="${y}"${y===CY?' selected':''}>ปี ${y+543}</option>`;
+const r=yearRange(),now=new Date().getFullYear(),o=y=>`<option value="${y}"${y===CY?' selected':''}>ปี ${y}</option>`;
 let past='',next='';for(let y=now-1;y>=r.lo;y--)past+=o(y);for(let y=now+1;y<=r.hi;y++)next+=o(y);
 return o(now)+(past?`<optgroup label="ปีก่อนหน้า">${past}</optgroup><optgroup label="ปีถัดไป">${next}</optgroup>`:next);
 }
 TB.year=()=>{
 const rows=yrRows(),n=rows.length,age=ageYearTxt(CY);
-const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY+543}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div>${circ('print','รายงานฉบับเต็มและพิมพ์','go','report:year')}</div><h1 class="ix-h1">สรุปปี</h1><p class="ix-lead">มีข้อมูล ${n} จาก 12 เดือน${age&&age!=='—'?' · '+esc(noEmo(age)):''}</p></header>`;
+const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div>${circ('print','รายงานฉบับเต็มและพิมพ์','go','report:year')}</div><h1 class="ix-h1">สรุปปี</h1><p class="ix-lead">มีข้อมูล ${n} จาก 12 เดือน${age&&age!=='—'?' · '+esc(noEmo(age)):''}</p></header>`;
 const sg=`<div class="ix-t14" style="margin-left:16px;margin-right:16px">${seg([['ov','ภาพรวม'],['mo','รายเดือน'],['fc','คาดการณ์'],['tax','ภาษี']],S.yseg,'yseg','มุมมองสรุปปี')}</div>`;
-if(!n)return head+`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('chart',32)}</div><h2>ปี ${CY+543} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน หรือลอกรายการจากปีก่อนมาทั้งปี</p><button class="ix-cta" data-a="tab" data-v="main">ไปหน้าเดือน</button><button class="ix-ghost ix-t6" data-a="copyYear">ลอกรายการจากปีก่อน</button></section>`;
+if(!n)return head+`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('chart',32)}</div><h2>ปี ${CY} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน หรือลอกรายการจากปีก่อนมาทั้งปี</p><button class="ix-cta" data-a="tab" data-v="main">ไปหน้าเดือน</button><button class="ix-ghost ix-t6" data-a="copyYear">ลอกรายการจากปีก่อน</button></section>`;
 return head+`<main>${sg}${({ov:yrOv,mo:yrMo,fc:yrFc,tax:yrTax})[S.yseg](rows,n)}</main>`;
 };
 inp.yr=v=>{const s=$('ySel');s.value=v;onYrChange();S.ysel=null;S.open={};draw();};
@@ -8933,12 +8930,12 @@ act.fcn=v=>{setFcN(+v);draw();};
 function yrTax(rows){
 const sum=f=>rows.reduce((a,r)=>a+f(r),0),r2=v=>Math.round(v*100)/100,{inc,non,tax,sso,pvd,n,est}=taxYearSum(CY),plan=sum(r=>r.t.totPlan+r.L.av.plan);
 const ex=Math.min(inc*.5,100000),per=personalDeduct(),net=Math.max(0,inc-ex-sso-pvd-per),due=progTax(net),gap=due-tax,ev=Math.abs(gap)<0.5;
-const h=ev?'ถ้ายื่นภาษีวันนี้ พอดี':gap>0?'ถ้ายื่นภาษีวันนี้ ต้องจ่ายเพิ่มประมาณ':'ถ้ายื่นภาษีวันนี้ ได้คืนประมาณ',m=v=>'−'+bt(v),yy=String(CY+543).slice(2),py=String(CY+542).slice(2);
-return`<div class="ix-cols"><div><section class="ix-card pad ix-t14"><div class="ix-lbl">${h}</div><div class="ix-big${!ev&&gap>0?' ix-warn':''}">${bt(ev?0:Math.abs(gap))}</div><div class="ix-s14${n<12?' ix-warn':''}">${n<12?`คิดจากสลิป ${n} งวด ยังไม่ครบ 12 งวด`:'คิดจากสลิปครบ 12 งวด'}</div><div class="ix-s13" style="margin-top:4px">นับเงินที่จ่ายในปี ${CY+543} คืองวด ธ.ค. ${py} ถึง พ.ย. ${yy} เหมือนใบ 50 ทวิ</div></section>
+const h=ev?'ถ้ายื่นภาษีวันนี้ พอดี':gap>0?'ถ้ายื่นภาษีวันนี้ ต้องจ่ายเพิ่มประมาณ':'ถ้ายื่นภาษีวันนี้ ได้คืนประมาณ',m=v=>'−'+bt(v),yy=CY,py=CY-1;
+return`<div class="ix-cols"><div><section class="ix-card pad ix-t14"><div class="ix-lbl">${h}</div><div class="ix-big${!ev&&gap>0?' ix-warn':''}">${bt(ev?0:Math.abs(gap))}</div><div class="ix-s14${n<12?' ix-warn':''}">${n<12?`คิดจากสลิป ${n} งวด ยังไม่ครบ 12 งวด`:'คิดจากสลิปครบ 12 งวด'}</div><div class="ix-s13" style="margin-top:4px">นับเงินที่จ่ายในปี ${CY} คืองวด ธ.ค. ${py} ถึง พ.ย. ${yy} เหมือนใบ 50 ทวิ</div></section>
 ${sect('ที่มาของตัวเลข')}<section class="ix-card" style="padding:4px 20px">${line('เงินได้ที่เข้าฐานภาษี',bt(inc),'','','ty:inc')}${line('ค่าใช้จ่ายพนักงาน',m(ex),'','','ty:ex')}${line('ประกันสังคม + กองทุนฯ',m(sso+pvd))}${line('ค่าลดหย่อน',m(per),'','','ty:per')}${line('เงินได้สุทธิ',bt(net),1)}${line('ภาษีที่ต้องเสียทั้งปี',bt(due),'','','ty:due')}${line('หัก ณ ที่จ่ายไปแล้ว',m(tax))}${line(ev?'พอดี':gap>0?'ต้องจ่ายเพิ่ม':'ได้คืน',bt(ev?0:Math.abs(gap)),1)}</section></div>
 <div>${sect('ยอดรวมสำหรับยื่นภาษี')}<section class="ix-card" style="padding:4px 20px">${line('รายได้ไม่คิดภาษี',bt(non))}${line('ประกันสังคม',bt(sso))}${line('กองทุนสำรองเลี้ยงชีพ',bt(pvd))}</section>
 ${sect('ยอดรวมงวด ม.ค. – ธ.ค.')}<section class="ix-card" style="padding:4px 20px">${line('งบวันหยุดรวม',bt(sum(r=>r2(r.L.wkm))))}${line('งบวันธรรมดารวม',bt(sum(r=>r2(r.L.wdm))))}${line('ผ่อนและประกันรวม',bt(plan))}</section>
-<p class="ix-note" style="margin-top:12px">เป็นการประมาณเพื่อวางแผน ไม่ใช่ยอดตามแบบยื่นภาษีจริง ค่าลดหย่อนใช้ชุดที่ตั้งไว้ในแท็บลดหย่อน${est?` ภาษีที่หักแล้ว ${est} งวดเป็นยอดที่แอปคิดให้ เพราะยังไม่ได้กรอกตามสลิป`:''}</p><div style="margin:6px 16px 0"><button class="ix-ghost" data-a="toTax">แก้ค่าลดหย่อนปี ${CY+543}</button></div></div></div>`;
+<p class="ix-note" style="margin-top:12px">เป็นการประมาณเพื่อวางแผน ไม่ใช่ยอดตามแบบยื่นภาษีจริง ค่าลดหย่อนใช้ชุดที่ตั้งไว้ในแท็บลดหย่อน${est?` ภาษีที่หักแล้ว ${est} งวดเป็นยอดที่แอปคิดให้ เพราะยังไม่ได้กรอกตามสลิป`:''}</p><div style="margin:6px 16px 0"><button class="ix-ghost" data-a="toTax">แก้ค่าลดหย่อนปี ${CY}</button></div></div></div>`;
 }
 act.toTax=()=>{setTab('ded');};
 PG.slipyr={t:'เทียบสลิป',h(){
@@ -9147,7 +9144,7 @@ return`<section class="ix-card pad ${bon?'ix-t14':'ix-t6'}" data-k="tx${+bon}"><
 const inc=(n,k,v)=>line(`${esc(n)} <span class="ix-s13">${k}</span>`,v),R='ประจำ',I='เฉพาะเดือน';
 return head+`<main><div class="ix-cols"><div>${card('ภาษีหัก ณ ที่จ่าย '+mn,false,p.s.v,p.tax)}${p.bon>0?card('ภาษีของโบนัส '+bt(p.bon),true,p.bv,p.btax):''}
 ${sect('รายได้ที่คิดภาษี',`<span style="font-size:15px;font-weight:600">${bt(p.reg+p.irr)}</span>`)}<section class="ix-card" style="padding:4px 20px">${inc('เงินเดือนฐาน',R,bt(nf(l.rec.base)))}${l.rec.a.filter(x=>x.id!==BONUS_ID&&nf(x.v)).map(x=>inc(x.n||'ไม่มีชื่อ',taxIsReg(x.n,map)?R:I,bt(nf(x.v)))).join('')}${p.ot?inc('ค่า OT',I,bt(p.ot)):''}${p.abs?inc('หักขาดงานหรือลา',I,'−'+bt(p.abs)):''}${nf(taxSetFor(CY).nonTax)?inc('รายได้ไม่คิดภาษี',R,'−'+bt(nf(taxSetFor(CY).nonTax))):''}</section>${note(L.t.totO>0.004?`รายได้อื่นๆ ${bt(L.t.totO)} ไม่ถูกคิดภาษี ถ้าในสลิปรวมอยู่ในรายได้คิดภาษี ให้ย้ายไปไว้ในค่าเพิ่มเติม`:'')}</div>
-<div>${sect('วิธีคิด',`<span>งวดที่ ${p.k} ของปีภาษี ${T.y+543}</span>`)}<section class="ix-card" style="padding:4px 20px">${taxSteps(T)}</section>${note('สูตรเดียวกับสลิปของบริษัท ปีภาษีนับตามวันที่จ่าย งวด ธ.ค. จ่ายเดือน ม.ค. จึงเป็นงวดแรกของปีถัดไป')}
+<div>${sect('วิธีคิด',`<span>งวดที่ ${p.k} ของปีภาษี ${T.y}</span>`)}<section class="ix-card" style="padding:4px 20px">${taxSteps(T)}</section>${note('สูตรเดียวกับสลิปของบริษัท ปีภาษีนับตามวันที่จ่าย งวด ธ.ค. จ่ายเดือน ม.ค. จึงเป็นงวดแรกของปีถัดไป')}
 <section class="ix-card rows ix-t14">${row('tab','ded','ค่าลดหย่อน',perT(T.per))}</section></div></div></main>`;
 }};
 act.taxAdd=b=>{
@@ -9163,8 +9160,8 @@ put(ids.map(x=>[x[0],'']));say('แอปคิดภาษีให้แล้
 function taxRange(y){
 const ys=Object.keys(TAXSET).map(Number).filter(n=>n&&isPlainObj(TAXSET[n])).sort((a,b)=>a-b);
 if(ys.length<2)return'ใช้กับทุกเดือน ทุกปี';
-const k=ys.filter(n=>n<=y).pop()||ys[0],i=ys.indexOf(k),nx=ys[i+1],E=n=>n+543;
-return!i?`ใช้กับทุกเดือน จนถึงปี ${E(nx-1)}`:!nx?`ใช้กับทุกเดือน ตั้งแต่ปี ${E(k)} เป็นต้นไป`:nx-1===k?`ใช้กับทุกเดือนของปี ${E(k)}`:`ใช้กับทุกเดือน ปี ${E(k)} ถึง ${E(nx-1)}`;
+const k=ys.filter(n=>n<=y).pop()||ys[0],i=ys.indexOf(k),nx=ys[i+1];
+return!i?`ใช้กับทุกเดือน จนถึงปี ${nx-1}`:!nx?`ใช้กับทุกเดือน ตั้งแต่ปี ${k} เป็นต้นไป`:nx-1===k?`ใช้กับทุกเดือนของปี ${k}`:`ใช้กับทุกเดือน ปี ${k} ถึง ${nx-1}`;
 }
 function taxFitBox(f,per,o){
 if(!f||Math.abs(f.v-per)<(f.tight?0.5:f.gaps?5000:200))return'';
@@ -9185,17 +9182,17 @@ return o.join('');
 }
 TB.ded=()=>{
 const l=live(),o=taxSetFor(CY),per=personalDeduct(CY),P=taxYear(CY,l.ym,l.rec),T=l.L?coTax(l.ym,l.rec):null,nk=nf(o.kids),fit=taxFit(CY,l.ym,l.rec),N=P?P.filter(p=>p.has&&(p.tax!=null||p.btax!=null)).length:0;
-const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY+543}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div></div><h1 class="ix-h1">ลดหย่อน</h1><p class="ix-lead">${taxRange(CY)}</p></header>`;
+const head=`<header class="ix-head"><div class="ix-bar"><span class="ix-pill ix-glass ix-pick"><span>ปี ${CY}</span><span style="color:var(--ix-sub)">${ic('down',16,2.4)}</span><select aria-label="เลือกปี" data-i="yr" data-val="${CY}">${yearOpts()}</select></span><div class="ix-gap"></div></div><h1 class="ix-h1">ลดหย่อน</h1><p class="ix-lead">${taxRange(CY)}</p></header>`;
 const sws=(f,n,amt)=>`<div class="ix-swrow" style="min-height:58px"><span>${n} <span class="ix-s13">${amt}</span></span>${sw(o[f],'txSw',n,f)}</div>`;
 const stp=(f,n,sub,v,mx)=>`<div class="ix-swrow" style="min-height:64px"><span style="flex:1 1 0;min-width:0">${n}<span class="ix-s13" style="display:block">${sub}</span></span><span class="ix-cnt"><button data-a="txN" data-v="${f}:-1" aria-label="ลด ${n}"${v<=0?' disabled':''}>${ic('minus',18,2.4)}</button><b>${v}</b><button data-a="txN" data-v="${f}:1" aria-label="เพิ่ม ${n}"${v>=mx?' disabled':''}>${ic('plus',18,2.4)}</button></span></div>`;
 const fld=(i,f,n,sub)=>`<div class="ix-swrow" style="min-height:58px"><label for="ix-${i}">${n} <span class="ix-s13 ix-nw">${sub}</span></label><input class="ix-field" id="ix-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${nf(o[f])?money(o[f]):''}" placeholder="฿0"></div>`;
 return head+`<main><div class="ix-cols"><div><section class="ix-card pad ix-t14" data-k="hero"><div class="ix-lbl">ค่าลดหย่อนรวมต่อปี</div><div class="ix-big">${perT(per)}</div><div class="ix-s14">ตั้งครั้งเดียว แอปใช้คิดภาษีหัก ณ ที่จ่ายให้ทุกเดือน</div></section>${T?`<section class="ix-card rows ix-t14">${row('go','tax','ภาษี'+mName(CY,S.mi),bt(l.L.t.taxDed),{sub:l.L.t.d.some(x=>x.au)?'แอปคิดให้ แตะเพื่อดูวิธีคิด':'แตะเพื่อดูวิธีคิด'})}</section>`:''}${taxFitBox(fit,per,o)}
-${sect('ค่าลดหย่อนที่ใช้')}<section class="ix-card" style="padding:0 20px">${sws('self','ส่วนตัว','฿60,000')}${sws('spouse','คู่สมรสไม่มีรายได้','฿60,000')}${stp('kids','บุตร','คนละ ฿30,000',nk,10)}${stp('kids60','บุตรคนที่ 2 ขึ้นไป','เกิดตั้งแต่ปี 2561 เพิ่มอีก ฿30,000',Math.min(nf(o.kids60),Math.max(0,nk-1)),Math.min(9,Math.max(0,nk-1)))}${stp('parents','เลี้ยงดูบิดามารดา','คนละ ฿30,000',nf(o.parents),4)}${fld('txF','fund','ประกัน กองทุน และอื่นๆ','ต่อปี')}${nf(o.nonTax)?fld('txNt','nonTax','รายได้ไม่คิดภาษี','ต่อเดือน'):''}</section>${note('ใส่เท่าที่แจ้งบริษัทไว้ ประกันสังคม กองทุนสำรองเลี้ยงชีพ และค่าใช้จ่ายพนักงาน แอปหักให้อยู่แล้ว ถ้าปีไหนเปลี่ยน ให้เลือกปีนั้นแล้วแก้ ปีอื่นที่ตั้งไว้แล้วไม่เปลี่ยนตาม')}<div style="margin:4px 16px 0"><button class="ix-ghost" data-a="txClr">ล้างค่าลดหย่อน</button></div></div>
-<div>${P?sect('ภาษีแต่ละงวด',`<span>ปีภาษี ${CY+543}</span>`)+`<section class="ix-card rows">${taxList(P)}</section>${note(`งวดที่ใส่ยอดตามสลิปแล้วแอปใช้ยอดนั้น งวดที่เหลือแอปคิดให้ นับตามวันที่จ่าย งวด ธ.ค. ${String(CY+542).slice(2)} จ่ายเดือน ม.ค. จึงอยู่ในปีนี้`)}${N||taxEarly().length?`<div style="margin:4px 16px 0"><button class="ix-ghost" data-a="sheet" data-v="taxAll">ให้แอปคิดแทนยอดที่กรอกไว้</button></div>`:''}`:''}${taxKinds(o,P,l)}</div></div></main>`;
+${sect('ค่าลดหย่อนที่ใช้')}<section class="ix-card" style="padding:0 20px">${sws('self','ส่วนตัว','฿60,000')}${sws('spouse','คู่สมรสไม่มีรายได้','฿60,000')}${stp('kids','บุตร','คนละ ฿30,000',nk,10)}${stp('kids60','บุตรคนที่ 2 ขึ้นไป','เกิดตั้งแต่ปี 2018 เพิ่มอีก ฿30,000',Math.min(nf(o.kids60),Math.max(0,nk-1)),Math.min(9,Math.max(0,nk-1)))}${stp('parents','เลี้ยงดูบิดามารดา','คนละ ฿30,000',nf(o.parents),4)}${fld('txF','fund','ประกัน กองทุน และอื่นๆ','ต่อปี')}${nf(o.nonTax)?fld('txNt','nonTax','รายได้ไม่คิดภาษี','ต่อเดือน'):''}</section>${note('ใส่เท่าที่แจ้งบริษัทไว้ ประกันสังคม กองทุนสำรองเลี้ยงชีพ และค่าใช้จ่ายพนักงาน แอปหักให้อยู่แล้ว ถ้าปีไหนเปลี่ยน ให้เลือกปีนั้นแล้วแก้ ปีอื่นที่ตั้งไว้แล้วไม่เปลี่ยนตาม')}<div style="margin:4px 16px 0"><button class="ix-ghost" data-a="txClr">ล้างค่าลดหย่อน</button></div></div>
+<div>${P?sect('ภาษีแต่ละงวด',`<span>ปีภาษี ${CY}</span>`)+`<section class="ix-card rows">${taxList(P)}</section>${note(`งวดที่ใส่ยอดตามสลิปแล้วแอปใช้ยอดนั้น งวดที่เหลือแอปคิดให้ นับตามวันที่จ่าย งวด ธ.ค. ${CY-1} จ่ายเดือน ม.ค. จึงอยู่ในปีนี้`)}${N||taxEarly().length?`<div style="margin:4px 16px 0"><button class="ix-ghost" data-a="sheet" data-v="taxAll">ให้แอปคิดแทนยอดที่กรอกไว้</button></div>`:''}`:''}${taxKinds(o,P,l)}</div></div></main>`;
 };
 SH.taxAll=()=>{
 const e=taxEarly(),P=taxYear(CY)||[],n=P.filter(p=>p.has&&taxTyped(p.ym).length).length;
-return actionSheet('ให้แอปคิดแทนยอดที่กรอกไว้','งวดที่จ่ายแล้วควรเก็บยอดตามสลิปไว้ เพราะเดือนถัดไปคิดต่อจากยอดที่ถูกหักจริง',[...(e.length?[[`เฉพาะ ${e.length} งวดที่ยังไม่ถึงวันจ่าย`,'taxAll','e']]:[]),...(n?[[`ทั้ง ${n} งวดของปีภาษี ${CY+543}`,'taxAll','y',1]]:[])]);
+return actionSheet('ให้แอปคิดแทนยอดที่กรอกไว้','งวดที่จ่ายแล้วควรเก็บยอดตามสลิปไว้ เพราะเดือนถัดไปคิดต่อจากยอดที่ถูกหักจริง',[...(e.length?[[`เฉพาะ ${e.length} งวดที่ยังไม่ถึงวันจ่าย`,'taxAll','e']]:[]),...(n?[[`ทั้ง ${n} งวดของปีภาษี ${CY}`,'taxAll','y',1]]:[])]);
 };
 act.taxAll=v=>{
 S.sheet=null;const ms=v==='e'?taxEarly():(taxYear(CY)||[]).map(p=>p.ym),old=taxRowsSet(ms.flatMap(taxTyped));draw();
@@ -9225,8 +9222,8 @@ const g=(t,rows,n)=>sect(t)+`<section class="ix-card clip">${rows.join('')}</sec
 return`<header class="ix-head"><h1 class="ix-h1" style="margin-top:8px">เพิ่มเติม</h1><p class="ix-lead">${mName(CY,S.mi)}</p></header><main>
 ${g('เครื่องมือ',[mi('slip',MC.B,'เทียบกับสลิปจริง',sd,'go','slip'),mi('calc',MC.K,'เครื่องคิดเลข','','calc')])}
 ${g('งบและค่าตั้ง',[mi('sun',MC.O,'งบใช้จ่ายวันหยุด',wk>0?b0(wk)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('bag',MC.O,'งบใช้จ่ายวันธรรมดา',wd>0?b0(wd)+' ต่อวัน':'ยังไม่ตั้ง','sheet','budget'),mi('shield',MC.G,'เงินสำรองขั้นต่ำ',fl>0?b0(fl):'ยังไม่ตั้ง','sheet','budget'),mi('card',MC.V,'บัตรเครดิต',ccOn()?`ตัดรอบ ${esc(_cfg.ccCut)} จ่าย ${esc(_cfg.ccDue)}`:'ยังไม่ตั้ง','sheet','cc'),mi('bank',MC.B,'ยอดยกมาต้นงวด',l.op.src==='set'?'กรอกเอง':l.op.src==='auto'?'อัตโนมัติ':'ไม่มี','sheet','open'),mi('cal',MC.K,'วันเกิดและอายุ',esc(noEmo(ageYearTxt(CY)).replace(/^อายุ\s*/,'')),'sheet','bd')],'งบวันธรรมดา เงินสำรอง และบัตรเครดิตใช้กับทุกเดือน ส่วนงบวันหยุดและยอดยกมาตั้งแยกได้ในแต่ละเดือน')}
-${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(era(noEmo(bd?bd.textContent:''))))}
-${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+(CY+543),'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
+${g('ข้อมูล',[mi('cloud',MC.O,'ซิงค์ Firebase',syncTxt(),'fb'),mi('copy',MC.K,'ลอกรายการจากปีก่อน','','copyYear'),mi('dl',MC.K,'ส่งออก CSV','','exp'),mi('up',MC.K,'นำเข้า CSV','','imp'),mi('print',MC.K,'รายงานฉบับเต็มและพิมพ์','','sheet','rep')],esc(noEmo(bd?bd.textContent:'')))}
+${g('ล้างข้อมูล',[mi('','','ล้างข้อมูลเดือน'+MF[S.mi],'','clrM',null,1),mi('','','ล้างข้อมูลทั้งปี '+CY,'','clrY',null,1),...(oldAi().length?[mi('','','ลบแชตและคีย์ของผู้ช่วย AI เดิม','','sheet','oldAi',1)]:[])],'ถามยืนยันก่อนลบทุกครั้ง')}</main>`;
 };
 act.calc=()=>{closeSheet();toggleCalc();};
 act.fb=()=>openFbCfg();
@@ -9237,7 +9234,7 @@ act.clrM=()=>resetM();act.clrY=()=>openClearYear();
 act.rep=v=>{S.sheet=null;draw();push('report',v);};
 SH.imp=()=>actionSheet('นำเข้า CSV','ข้อมูลในแอปจะถูกแทนที่ด้วยข้อมูลในไฟล์สำรอง ถ้ายังไม่แน่ใจ ให้ส่งออก CSV เก็บไว้ก่อน',[['เลือกไฟล์','impGo'],['ส่งออกข้อมูลปัจจุบันก่อน','impExp']]);
 act.impExp=()=>{S.sheet=null;draw();doExport();};
-SH.rep=()=>actionSheet('รายงานฉบับเต็ม','เปิดดูหรือพิมพ์เป็น PDF',[['เดือน'+MF[S.mi]+' '+(CY+543),'rep','month'],['ทั้งปี '+(CY+543),'rep','year']]);
+SH.rep=()=>actionSheet('รายงานฉบับเต็ม','เปิดดูหรือพิมพ์เป็น PDF',[['เดือน'+MF[S.mi]+' '+CY,'rep','month'],['ทั้งปี '+CY,'rep','year']]);
 SH.bd=s=>{const v=s.v||BIRTH_DT;return sheet('วันเกิดและอายุ',`<p class="ix-d">ใช้แสดงอายุในหน้าสรุปแต่ละเดือนและปี เก็บไว้ในเครื่องนี้เท่านั้น</p><div class="ix-q ix-t10"><span>วันเกิด</span><span class="ix-dtp">${dL(v)}<input type="date" data-i="bdV" value="${esc(v)}" max="${dtToday()}" aria-label="วันเกิด"></span></div><p class="ix-d">${mName(CY,S.mi)} ${esc(noEmo(ageMonthTxt(CY,S.mi)))}</p><div class="ix-t14"><button class="ix-cta" data-a="bdSave">เสร็จ</button></div>`,{k:'bd'});};
 inp.bdV=v=>{S.sheet.v=v;};
 act.bdSave=()=>{const v=S.sheet.v;S.sheet=null;if(v&&isDt(v)&&v!==BIRTH_DT){setBirth(v);updAge();say('บันทึกแล้ว');}draw();};
@@ -9573,7 +9570,7 @@ copyYear:()=>hH('ลอกรายการจากปีก่อน')+hP('�
 exp:()=>hH('ส่งออก CSV')+hP('บันทึกข้อมูลทุกเดือนเป็นไฟล์สำรอง เก็บไว้ก่อนแก้เรื่องใหญ่ๆ'),
 imp:()=>hH('นำเข้า CSV')+hP('แทนที่ข้อมูลในแอปด้วยไฟล์สำรอง ถามยืนยันก่อนเสมอ'),
 clrM:()=>hH('ล้างข้อมูลเดือน'+MF[S.mi])+hP('ลบทุกรายการของเดือนนี้ ถามยืนยันก่อนลบ','ix-warn'),
-clrY:()=>hH('ล้างข้อมูลปี '+(CY+543))+hP('ลบข้อมูลทุกเดือนของปีนี้ ถามยืนยันก่อนลบ','ix-warn'),
+clrY:()=>hH('ล้างข้อมูลปี '+CY)+hP('ลบข้อมูลทุกเดือนของปีนี้ ถามยืนยันก่อนลบ','ix-warn'),
 toTax:()=>hH('ค่าลดหย่อน')+hP('ตั้งครั้งเดียว ใช้คิดภาษีทุกเดือน แก้แล้วภาษีที่แอปคิดให้จะเปลี่ยนตาม'),
 fEq:()=>hH('กระทบยอด')+hP('ไล่ตั้งแต่รายได้รวม หักทีละอย่าง จนถึงยอดยกไปงวดหน้า ใช้ตรวจว่าตัวเลขมาจากไหน')
 };
@@ -9820,9 +9817,9 @@ const fc=buildForecast(_fcN);
 if(fc&&fc.months.length){
 const Q=fc.months,z=Q[Q.length-1],hb=fc.hist.map(y=>closingOf(y).v),nh=hb.length,all=fc.hist.concat(Q.map(m=>m.ym)),pad=a=>Array(nh-1).fill(null).concat([fc.start],a),bw=Q.filter(m=>m.bB<fl),bn=Q.filter(m=>m.bN<fl),q=(nn,f,o)=>Object.assign({n:nn,v:Q.map(f)},o),nt=Q.filter(m=>m.notes.length);
 h+=rSec('fc','คาดการณ์ล่วงหน้า',_rp.p?_fcN+' เดือน':'',(_rp.p?'':`<div class="rp-chw rp-sg">${seg([['3','3 เดือน'],['6','6 เดือน']],String(_fcN),'fcn','ช่วงคาดการณ์')}</div>`)+`<div class="rp-g">${rK('เริ่มจาก',bt(fc.start),'ยอดยกไปของ '+ymTh(fc.anchor))}${rK(`อีก ${Q.length} เดือน กรณีปกติ`,bt(z.bN),`${ymTh(z.ym)} ${z.bN>=fc.start?'เพิ่มขึ้น':'ลดลง'} ${b0(Math.abs(z.bN-fc.start))}`,z.bN<fl?'bad':z.bN<fc.start?'warn':'good')}${rK('ช่วงแย่ถึงดี',`${kfmt(z.bB).replace('-','−')} – ${kfmt(z.bG).replace('-','−')}`,`ห่างกัน ${b0(z.bG-z.bB)} จากประวัติ ${fc.nHist} เดือน`)}${fl>0?rK('เทียบเงินสำรอง',bw.length?bw.length+' เดือน':'ปลอดภัย',bn.length?`กรณีปกติต่ำกว่า ${b0(fl)} ตั้งแต่ ${ymTh(bn[0].ym)}`:bw.length?`กรณีแย่ต่ำกว่า ${b0(fl)} ตั้งแต่ ${ymTh(bw[0].ym)}`:`กรณีแย่ต่ำสุด ${b0(Math.min(...Q.map(m=>m.bB)))}`,bn.length?'bad':bw.length?'warn':'good'):''}</div>
-<section class="ix-card pad" data-k="fcc"><div class="ix-lbl">เงินในบัญชี</div><div class="ix-t10">${rChart({al:'กราฟคาดการณ์เงินในบัญชี',W:rCW(),H:rCH(250,190),labels:all.map((y,i)=>i===0||y.slice(5)==='01'?MS[+y.slice(5)-1]+(w?' '+String(+y.slice(0,4)+543).slice(2):''):MS[+y.slice(5)-1]),k:all,hk:'fc',band:{lo:pad(Q.map(m=>m.bB)),hi:pad(Q.map(m=>m.bG)),c:'#0B62D6'},lines:[{c:'#0B62D6',d:hb.concat(Q.map(()=>null)),dot:1},{c:'#0B62D6',dash:'5 6',d:pad(Q.map(m=>m.bN)),dot:1}],hl:fl>0?[{v:fl,c:'#5E5E68'}]:[]})}</div>${rLeg([['ยอดยกไปจริง','line','#0B62D6'],['คาดการณ์กรณีปกติ','dash','#0B62D6'],['ช่วงแย่ถึงดี','band','#0B62D6'],fl>0&&['เงินสำรอง '+b0(fl),'dash','#5E5E68']])}</section>
+<section class="ix-card pad" data-k="fcc"><div class="ix-lbl">เงินในบัญชี</div><div class="ix-t10">${rChart({al:'กราฟคาดการณ์เงินในบัญชี',W:rCW(),H:rCH(250,190),labels:all.map((y,i)=>i===0||y.slice(5)==='01'?MS[+y.slice(5)-1]+(w?' '+y.slice(0,4):''):MS[+y.slice(5)-1]),k:all,hk:'fc',band:{lo:pad(Q.map(m=>m.bB)),hi:pad(Q.map(m=>m.bG)),c:'#0B62D6'},lines:[{c:'#0B62D6',d:hb.concat(Q.map(()=>null)),dot:1},{c:'#0B62D6',dash:'5 6',d:pad(Q.map(m=>m.bN)),dot:1}],hl:fl>0?[{v:fl,c:'#5E5E68'}]:[]})}</div>${rLeg([['ยอดยกไปจริง','line','#0B62D6'],['คาดการณ์กรณีปกติ','dash','#0B62D6'],['ช่วงแย่ถึงดี','band','#0B62D6'],fl>0&&['เงินสำรอง '+b0(fl),'dash','#5E5E68']])}</section>
 ${finT({id:'fc',n:'คาดการณ์แต่ละเดือนข้างหน้า',cols:Q.map(m=>ymTh(m.ym)),k:Q.map((_,i)=>i),g:[{r:[q('ที่มา',m=>m.src==='rec'?'กรอกไว้แล้ว':'คาดการณ์'),q('รับจริง',m=>m.t.takeHome),q('ค่าใช้จ่ายคงที่และผ่อน',m=>m.t.fixDed+m.t.totPlan,{z:1}),q('แบ่งลงทุน',m=>m.t.totInv,{z:1}),q('ผันแปรและงบวันหยุด/ธรรมดา',m=>m.t.varDed+m.bud,{z:1})]},{n:'เหลือของเดือน',c:COL.left,r:[q('กรณีแย่',m=>m.lB),q('กรณีปกติ',m=>m.lN,{b:1}),q('กรณีดี',m=>m.lG)]},{n:'เงินในบัญชีสิ้นงวด',c:CAT.acct.c,r:[q('กรณีแย่',m=>m.bB),q('กรณีปกติ',m=>m.bN,{b:1}),q('กรณีดี',m=>m.bG)]}]})}
-${nt.length?`<section class="ix-card rp-nl" data-k="fcn">${nt.map(m=>`<div><b>${ymTh(m.ym)}</b><span>${m.notes.map(x=>esc(era(noEmo(x)))).join('<br>')}</span></div>`).join('')}</section>`:''}
+${nt.length?`<section class="ix-card rp-nl" data-k="fcn">${nt.map(m=>`<div><b>${ymTh(m.ym)}</b><span>${m.notes.map(x=>esc(noEmo(x))).join('<br>')}</span></div>`).join('')}</section>`:''}
 ${rTip('คาดการณ์นี้คิดจากอะไร',[`เริ่มจาก ${ymTh(fc.anchor)} ซึ่งเป็นงวดล่าสุดที่เงินเดือนออกแล้ว ยอดเริ่มคือยอดยกไปของเดือนนั้น ${bt(fc.start)}`,`เดือนที่กรอกไว้แล้วใช้ข้อมูลเดือนนั้น เดือนที่ยังไม่กรอกใช้รายการประจำที่มีอย่างน้อย 2 ใน 3 เดือนล่าสุด งวดผ่อนนับต่อและหายไปเมื่อผ่อนครบ`,'เดือนโบนัส (พ.ค. และ พ.ย.) ใช้โบนัสของเดือนเดียวกันปีก่อน หรือครั้งล่าสุด รายการที่มีเฉพาะเดือนเดียวกันของปีก่อนนับเป็นรายการรายปี',`ช่วงแย่ถึงดีมาจากประวัติ ${fc.nHist} เดือน OT ต่ำสุด ${b0(fc.otS.min)} เฉลี่ย ${b0(fc.otS.avg)} สูงสุด ${b0(fc.otS.max)} รายจ่ายผันแปร ต่ำสุด ${b0(fc.vrS.min)} เฉลี่ย ${b0(fc.vrS.avg)} สูงสุด ${b0(fc.vrS.max)}`,'หักงบวันหยุดและวันธรรมดาเต็มงวด ไม่รวมจังหวะจ่ายบัตรและผลตอบแทนเงินลงทุน ส่วนที่จ่ายจากเงินในบัญชีหักเฉพาะที่กรอกไว้ในเดือนนั้นแล้ว'])}`);
 }
 h+=rYearSlip(w);
@@ -9892,8 +9889,8 @@ if(v==='year'){if(CT!==12){S.mi=CT;switchTab(12);}}
 else{if(CT===12)switchTab(S.mi);if(num('fBase')>0)saveM('auto');}
 },leave(){if(S.tab!=='year'&&CT===12)switchTab(S.mi);if(S.tab==='year'&&CT!==12)switchTab(12);},
 h(v){
-const y=v==='year',ok=y?yrRows().length:live().L,hd=backHead(y?'รายงานปี '+(CY+543):'รายงาน '+mName(CY,S.mi),ok?circ('print','พิมพ์หรือบันทึก PDF','print'):'');
-if(!ok)return hd+(y?`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('report',32)}</div><h2>ปี ${CY+543} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน แล้วรายงานจะแสดงที่นี่</p></section>`:firstRun());
+const y=v==='year',ok=y?yrRows().length:live().L,hd=backHead(y?'รายงานปี '+CY:'รายงาน '+mName(CY,S.mi),ok?circ('print','พิมพ์หรือบันทึก PDF','print'):'');
+if(!ok)return hd+(y?`<section class="ix-card ix-hello ix-t14"><div class="ic">${ic('report',32)}</div><h2>ปี ${CY} ยังไม่มีข้อมูล</h2><p>ใส่เงินเดือนฐานของเดือนแรกก่อน แล้วรายงานจะแสดงที่นี่</p></section>`:firstRun());
 const body=y?rYear():rMonth();
 const has=RPS[y?'y':'m'].filter(x=>body.includes(`id="rp-${x[0]}"`));
 return hd+`<nav class="rp-nav" aria-label="ไปยังหัวข้อ">${rChips(has,has.some(x=>x[0]===S.rpS)?S.rpS:'sum','rj','หัวข้อในรายงาน')}</nav><main class="rp">${body}<div class="rp-end"><button class="ix-cta" data-a="print">${ic('print',20)}<span>พิมพ์หรือบันทึก PDF</span></button></div></main>`;
@@ -9999,11 +9996,11 @@ function rpFill(){
 const top=S.stack[S.stack.length-1],y=top&&top.p==='report'?top.v==='year':CT===12,el=$('ix-print');if(!el)return;
 Object.keys(CTX).forEach(k=>delete CTX[k]);
 let h='';_rp={p:1,l:y};
-try{h=ledBatch(()=>(y?yrRows().length:live().L)?(y?rYear():rMonth()):`<p>${y?'ปี '+(CY+543):mName(CY,S.mi)} ยังไม่มีข้อมูล</p>`);}
+try{h=ledBatch(()=>(y?yrRows().length:live().L)?(y?rYear():rMonth()):`<p>${y?'ปี '+CY:mName(CY,S.mi)} ยังไม่มีข้อมูล</p>`);}
 catch(e){console.error(e);h='';if(y)sumAll();else if(num('fBase')>0)doCalc(true);}
 _rp={p:0,l:0};Object.keys(CTX).forEach(k=>delete CTX[k]);
 el.className=y?'rp y':'rp m';
-el.innerHTML=h?`<header><h1>${y?'รายงานปี '+(CY+543):'รายงาน '+mName(CY,S.mi)}</h1><span>พิมพ์เมื่อ ${dL(dtToday())}</span></header>${h}`:'';
+el.innerHTML=h?`<header><h1>${y?'รายงานปี '+CY:'รายงาน '+mName(CY,S.mi)}</h1><span>พิมพ์เมื่อ ${dL(dtToday())}</span></header>${h}`:'';
 }
 window.addEventListener('beforeprint',rpFill);
 act.print=()=>{rpFill();window.print();};
@@ -10050,12 +10047,11 @@ const f=window[n];if(typeof f!=='function')return;
 window[n]=function(){const r=f.apply(this,arguments);later();return r;};
 });
 const _toast=window.toast;
-window.toast=function(msg,type){_toast.apply(this,arguments);const m=noEmo(String(msg==null?'':msg).replace(/<[^>]*>/g,''));if(m)say(era(m),{err:type==='te'});};
+window.toast=function(msg,type){_toast.apply(this,arguments);const m=noEmo(String(msg==null?'':msg).replace(/<[^>]*>/g,''));if(m)say(m,{err:type==='te'});};
 const SYSL=['บัตรเครดิต','เงินสด','บัญชี','คงที่','ผันแปร','ภาษี','ผ่อนมีงวด','จ่ายทุกเดือน'];
-const YM1=new RegExp(`^\\s*(\\d{1,2} )?(${MRE}) 20\\d\\d\\s*$`);
 function plain(root){
 const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())l.push(w.currentNode);
-l.forEach(t=>{if(!t.nodeValue.trim()||t.parentElement.closest('textarea,script,style')||(t.parentElement.closest('b')&&!SYSL.includes(noEmo(t.nodeValue))&&!YM1.test(t.nodeValue)))return;EMO.lastIndex=0;let v=t.nodeValue.replace(EMO,'').replace(/[✓✕]\s?/g,'');if(!t.parentElement.closest('option:not([value])'))v=era(/^\s*20\d\d\s*$/.test(v)&&!t.parentElement.closest('code')?String(+v+543):v);if(v!==t.nodeValue)t.nodeValue=v;});
+l.forEach(t=>{if(!t.nodeValue.trim()||t.parentElement.closest('textarea,script,style')||(t.parentElement.closest('b')&&!SYSL.includes(noEmo(t.nodeValue))))return;EMO.lastIndex=0;const v=t.nodeValue.replace(EMO,'').replace(/[✓✕]\s?/g,'');if(v!==t.nodeValue)t.nodeValue=v;});
 }
 plain($('conflictBanner'));new MutationObserver(()=>{plain($('conflictBanner'));later();}).observe($('conflictBanner'),{childList:true,subtree:true,attributes:true});
 document.querySelectorAll('.modal-overlay').forEach(m=>{
