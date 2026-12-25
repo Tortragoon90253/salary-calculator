@@ -9409,10 +9409,10 @@ function gcWant(){
 const from=gcFrom(),y=+from.slice(0,4),hide=_cfg.gcHide==='1',ev=[],used={},cc={};let skip=0;
 const am=v=>perT(sat(v)),nmOf=n=>{n=String(n||'').trim();n=n.replace(/\s+/g,' ');return!n||n==='(ไม่ระบุชื่อ)'?'รายการไม่มีชื่อ':n;};
 const mg=new Set();
-const add=(k,d,c,t,v,x,sf)=>{
+const add=(k,d,c,t,v,x)=>{
 if(d<from)return;
 used[k]=(used[k]||0)+1;if(used[k]>1)k+='#'+used[k];
-const o={k,d,c,t:hide?t+(sf?' '+sf[0]:''):t+' '+am(v)+(sf?` ${sf[0]} ${am(sf[1])}`:''),x:(hide?x.filter(l=>typeof l==='string'):x.map(l=>typeof l==='string'?l:l[0]+' '+l[1])).concat('ส่งมาจากแอปเงินเดือน แก้รายการได้ที่แอป').join('\n').replace(/</g,'‹').replace(/>/g,'›')};
+const o={k,d,c,t:hide?t:t+' '+am(v),x:(hide?x.filter(l=>typeof l==='string'):x.map(l=>typeof l==='string'?l:l[0]+' '+l[1])).concat('ส่งมาจากแอปเงินเดือน แก้รายการได้ที่แอป').join('\n').replace(/</g,'‹').replace(/>/g,'›')};
 o.h=gcH([o.t,o.d,o.x,o.c].join('\u0001'));ev.push(o);
 };
 ledBatch(()=>Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&m>=(y-1)+'-08'&&recCounts(DB[m])).sort().forEach(ym=>{
@@ -9422,11 +9422,11 @@ const miss=()=>{if(mine)skip++;},bon=e=>e.id===BONUS_ID||e.id===BONUS_TAX_ID,ln=
 const al=e=>e.kind==='a'&&!bon(e),whole=!!c.base&&!far(pay)&&pay>=from,sumV=l=>l.reduce((t,e)=>t+e.v,0);
 if(c.base&&far(pay))miss();
 else if(c.base){
-const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal,ex=whole?sp.othIn.filter(al):[],exV=sumV(ex),aV=sumV(sp.salIn.filter(al))+exV;
+const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal,ex=whole?sp.othIn.filter(al):[],exV=sumV(ex);
 ex.forEach(e=>mg.add(`${ym}:in:${e.id||gcH(nmOf(e.n))}`));
 add(ym+':sal',pay,'inc','เงินเดือนเข้า',v+exV,['งวด'+mName(+ym.slice(0,4),+ym.slice(5)-1)].concat(hide?['มี '+sp.salIn.concat(ex).map(e=>nmOf(e.n)).join(', ')]:[],
 ln(sp.salIn,''),ex.map(e=>[nmOf(e.n)+' วันที่ '+dS(e.dt),bt(e.v)]),sp.salDed.length?[['รวมก่อนหัก',bt(sumV(sp.salIn)+exV)]]:[],ln(sp.salDed,'−'),
-s&&Math.abs(v-sp.sal)>=0.005?[['ยอดตามสลิปต่างจากที่แอปคิด',(v<sp.sal?'−':'+')+bt(Math.abs(v-sp.sal))]]:[]),Math.abs(aV)>=0.005?['รวมค่าเพิ่มเติมและเบี้ย',aV]:null);
+s&&Math.abs(v-sp.sal)>=0.005?[['ยอดตามสลิปต่างจากที่แอปคิด',(v<sp.sal?'−':'+')+bt(Math.abs(v-sp.sal))]]:[]));
 }
 const b=dated.find(e=>e.id===BONUS_ID);
 if(b&&!far(b.dt)){const s=slipHas(rec.slipB),v=s?nf(rec.slipB):sp.bon;add(ym+':bon',b.dt,'inc','โบนัสเข้า',v,[['โบนัส',bt(sp.bonus)]].concat(sp.btax>0?[['ภาษีโบนัส','−'+bt(sp.btax)]]:[]));}
