@@ -1232,6 +1232,10 @@ body.ix-lock{overflow:hidden}
 #ios .ix-fa-c{min-height:44px;margin-top:6px;padding:8px 18px;border-radius:22px;background:var(--ix-fill);color:var(--ix-tint);font-weight:600}
 #ios .ix-gc-er{margin:12px 0 0;font-size:14px;line-height:20px;color:var(--ix-red);text-wrap:pretty}
 #ios .ix-gc-er+.ix-cta{margin-top:14px}
+.ix-gcb{padding:8px 8px 8px 16px}.ix-gcb .r{display:flex;align-items:center;gap:10px;min-height:44px}.ix-gcb .r>svg{flex:none;color:var(--ix-tint)}
+.ix-gcb .n{flex:1 1 0;min-width:0;font-size:15px;line-height:21px;font-weight:600;text-wrap:pretty}
+#ios .ix-gcb button{flex:none;min-height:44px;padding:8px 18px;border-radius:22px;background:var(--ix-tint);color:#fff;font-size:15px;font-weight:700}
+#ios .ix-gcb .ix-gc-er{margin:4px 8px 6px 0}
 #ios .ix-gc-a{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .ix-gc-ex{padding:4px 20px}.ix-gc-ex>div{min-height:44px;padding:6px 0;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px}
 .ix-gc-ex>div+div{border-top:1px solid var(--ix-line)}.ix-gc-ex i{flex:none;width:10px;height:10px;border-radius:5px}
@@ -2990,6 +2994,18 @@ if(c==='not-found')return'ไม่พบฐานข้อมูล Firestore �
 if(['unavailable','deadline-exceeded','aborted','cancelled','internal','unknown'].includes(c)||/^timeout$|offline|network/i.test(m))return'ยังต่อ cloud ไม่ได้ ข้อมูลเก็บในเครื่องนี้ก่อน จะลองใหม่เอง';
 return m||'error';
 }
+const GCR={v:null,on(){}};
+function gcRemote(o){
+const v=isPlainObj(o)&&/^[0-9a-f]{32}$/.test(String(o.s))&&+o.t>0&&+o.t<8e15?{s:String(o.s),t:+o.t}:null;
+if(stableStr(v)===stableStr(GCR.v))return;
+GCR.v=v;GCR.on();
+}
+async function gcShare(s,t){
+if(!fbDb||fbDb===FB_OFF||!fbLoaded||_fbDeny||(GCR.v&&GCR.v.s===s&&GCR.v.t>=t))return;
+const ref=fbDb.collection('salary_data').doc(fbDocId);
+try{await fbDb.runTransaction(async tx=>{tx.update(ref,{gc:{s,t}});});_fbVer++;gcRemote({s,t});}
+catch(e){console.warn('calendar mark failed',e);}
+}
 function fbFirstLoad(result){
 dbPull();
 if(CT!==12&&formDirty)saveEarly();
@@ -3017,6 +3033,7 @@ if(decided)fbSyncedSet(true);
 loadAllFromFB(data,result&&result.lastSaved);
 fbFlushPending([...pend,...upload]);
 taxSetFromRemote(result&&result.taxset,true);
+gcRemote(result&&result.gc);
 }
 function fbHandleSnap(snap,direct){
 if(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
@@ -3025,7 +3042,7 @@ if(!direct){_fbVer++;_fbStreamS=stableStr(snap.exists?snap.data():null);}
 if(!fbLoaded){fbFirstLoad(snap.exists?snap.data():null);return;}
 if(!snap.exists){fbKnownMonths=new Set();return;}
 const d=snap.data();
-if(d)taxSetFromRemote(d.taxset,false);
+if(d){taxSetFromRemote(d.taxset,false);gcRemote(d.gc);}
 if(!d||!d.data||typeof d.data!=='object')return;
 fbSyncFromRemote(d.data,d.lastSaved);
 }
@@ -8451,7 +8468,8 @@ return r;
 TB.main=()=>{
 const l=live(),L=l.L,st=saveTxt();
 const head=`<header class="ix-head"><div class="ix-bar">${monthPill()}<div class="ix-gap"></div><button class="ix-circ plain" data-a="mv" data-v="-1" aria-label="เดือนก่อนหน้า">${ic('left',22,2.2)}</button><button class="ix-circ plain" data-a="mv" data-v="1" aria-label="เดือนถัดไป">${ic('right',22,2.2)}</button>${calcTop()}</div><h1 class="ix-h1">ภาพรวม</h1><p class="ix-lead">งวด ${dS(l.pay)} – ${dS(l.end)} · <span class="${st[1]?'w':''}">${esc(st[0])}</span></p></header>`;
-if(!L)return head+firstRun()+(dueList().n?mainDue():'');
+const cb=gcBar();
+if(!L)return head+cb+firstRun()+(dueList().n?mainDue():'');
 const t=L.t,av=L.av,th=L.thS;
 const parts=[['ค่าใช้จ่ายคงที่',t.fixDed+av.fix,COL.fix,'out','fix'],['ผ่อนและประกัน',t.totPlan+av.plan,COL.plan,'out','plan'],['แบ่งลงทุน',t.totInv,COL.inv,'inv','inv'],['ค่าใช้จ่ายผันแปร',t.varDed+av.vari,COL.vari,'out','vari']];
 const buds=[['งบวันหยุด',L.wkm,COL.wk],['งบวันธรรมดา',L.wdm,COL.wd]].filter(p=>p[1]>0.004),bar=[...parts,...buds,['เหลือหลังหักงบ',L.lft,COL.left]];
@@ -8482,7 +8500,7 @@ const an=sect('วิเคราะห์เดือนนี้')+`<section c
 const sd=L.sm.has?(Math.abs(L.sm.d)<0.005?'ตรงกัน':(L.sm.d<0?'ขาด ':'เกิน ')+'฿'+f2(L.sm.d)):'ยังไม่กรอก';
 const ck=sect('ตรวจสอบ')+`<section class="ix-card rows">${row('go','slip','เทียบกับสลิปจริง',sd,{c:L.sm.has&&L.sm.d<-0.004?'ix-warn':'',sub:scSub(l)})}${row('go','flow','ใช้เงินในบัญชีได้อีก',b0(l.spend),{c:l.spend<0?'ix-red':'',h:'spend'})}${row('go','tax','ภาษีหัก ณ ที่จ่าย',b0(t.taxDed))}${row('go','report:month','รายงานฉบับเต็มและพิมพ์','',{})}</section>`;
 const age=ageMonthTxt(CY,S.mi),bd=/เดือนเกิด/.test(age)?note(esc(noEmo(age))):'';
-return head+bd+`<main>${hero}<div class="ix-cols r" data-k="r1"><div>${mainInc(l,L)}</div><div>${mainDue()}</div></div><div class="ix-cols r" data-k="r2">${chart?`<div>${chart}</div><div>${an}${ck}</div>`:`<div>${an}</div><div>${ck}</div>`}</div></main>`;
+return head+cb+bd+`<main>${hero}<div class="ix-cols r" data-k="r1"><div>${mainInc(l,L)}</div><div>${mainDue()}</div></div><div class="ix-cols r" data-k="r2">${chart?`<div>${chart}</div><div>${an}${ck}</div>`:`<div>${an}</div><div>${ck}</div>`}</div></main>`;
 };
 function mainDue(){
 const d=dueList(),c=ckTotals();
@@ -9433,8 +9451,19 @@ w.ev.forEach(e=>{k.add(e.k);if(m[e.k]!==e.d+e.h)n++;});
 Object.keys(m).forEach(x=>{if(!k.has(x)&&m[x].slice(0,10)>=from)n++;});return n;
 }
 const gcWantC=()=>CTX.gc||(CTX.gc=gcWant());
+const gcSig=w=>gcHx(_cfg.gcCal+'\n'+w.ev.map(e=>e.k+e.d+e.h).sort().join('\n'));
+function gcLeft(){
+if('gl' in CTX)return CTX.gl;
+const w=gcWantC(),v=GCR.v;let n=gcPend(w);
+if(n&&v&&v.s===gcSig(w)){
+const m={};w.ev.forEach(e=>{m[e.k]=e.d+e.h;});
+GC.st={mail:GC.st.mail||'',t:v.t,cal:_cfg.gcCal,n:w.ev.length,m};lsSet(GC_ST,JSON.stringify(GC.st));n=0;
+}else if(!n&&gcSeen()&&fbLoaded&&(!v||v.t<GC.st.t)&&GC.shr!==GC.st.t){GC.shr=GC.st.t;gcShare(gcSig(w),GC.st.t);}
+return CTX.gl=n;
+}
+GCR.on=()=>later();
 const gcSeen=()=>!!GC.st.t&&GC.st.cal===_cfg.gcCal,gcStop=()=>/^(guard|gone)$/.test(GC.err);
-const gcTxt=()=>{if(!gcOn())return'ยังไม่เชื่อมต่อ';if(GC.busy)return'กำลังซิงค์';if(gcStop())return'รอตรวจสอบ';if(!gcSeen())return'รอซิงค์';const n=gcPend(gcWantC());return n?`รอซิงค์ ${n} รายการ`:'ตรงกันแล้ว';};
+const gcTxt=()=>{if(!gcOn())return'ยังไม่เชื่อมต่อ';if(GC.busy)return'กำลังซิงค์';if(gcStop())return'รอตรวจสอบ';const n=gcLeft();if(!gcSeen())return'รอซิงค์';return n?`รอซิงค์ ${n} รายการ`:'ตรงกันแล้ว';};
 const gcWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function gcApi(method,path,body){
 for(let i=0;;i++){
@@ -9483,7 +9512,7 @@ return gcApi('PATCH',u,gcBody(o.e)).catch(r=>{if(lost(r))return gcAdd(p,o.e);thr
 }
 async function gcRun(id,o){
 o=o||{};if(GC.busy){GC.again=true;return;}
-GC.busy=true;GC.err='';GC.em='';GC.guard=0;GC.done=0;GC.total=0;draw();
+GC.busy=true;GC.auto=!!o.auto;GC.err='';GC.em='';GC.guard=0;GC.done=0;GC.total=0;draw();
 try{
 if(!fbReady)throw{k:'wait'};
 if(formDirty&&CT!==12)await saveM('auto');
@@ -9504,6 +9533,7 @@ if(stop)throw stop;
 const m={};w.ev.forEach(e=>{if(!skipK.has(e.k))m[e.k]=e.d+e.h;});
 GC.st={t:Date.now(),cal,n:w.ev.length-skipK.size,m,mail:mail||GC.st.mail||''};lsSet(GC_ST,JSON.stringify(GC.st));
 if(bad)throw{k:'part',n:bad,m:why};
+GC.shr=GC.st.t;gcShare(gcSig(w),GC.st.t);
 if(!o.auto)say(ops.length?`ส่งไป Google Calendar แล้ว ${ops.length} รายการ`:'Google Calendar ตรงกับแอปอยู่แล้ว');
 }catch(e){
 if(!e||!e.k)console.error('gcal',e);
@@ -9512,7 +9542,7 @@ GC.err=(e&&e.k)||'other';GC.em=e&&e.k==='part'?`${e.n} รายการ ${e.m}
 }
 function gcSoon(){
 if(!gcOn()||!gcTok())return;
-clearTimeout(GC.tm);GC.tm=setTimeout(()=>{if(gcOn()&&gcTok()&&fbReady&&!gcStop()&&gcPend(gcWant()))gcRun(_cfg.gcId,{auto:1});},6000+Math.random()*3000);
+clearTimeout(GC.tm);GC.tm=setTimeout(()=>{delete CTX.gc;delete CTX.gl;if(gcOn()&&gcTok()&&fbReady&&!gcStop()&&gcLeft())gcRun(_cfg.gcId,{auto:1});},6000+Math.random()*3000);
 }
 {const f=window.dbSave;window.dbSave=function(){const r=f.apply(this,arguments);gcSoon();return r;};}
 setTimeout(gcSoon,3000);
@@ -9563,6 +9593,16 @@ auth:'สิทธิ์จาก Google หมดอายุแล้ว ก�
 rate:'Google ให้ส่งช้าลง รอสักครู่แล้วกดซิงค์อีกครั้ง แอปจะส่งต่อจากเดิม',wait:'กำลังโหลดข้อมูลจาก Firebase รอสักครู่แล้วกดซิงค์อีกครั้ง',
 gone:'ไม่พบปฏิทินเดิมใน Google อาจถูกลบไป หรือเลือกคนละบัญชี',part:'ส่งไม่สำเร็จ',oauth:'Google ตอบกลับผิดปกติ',http:'Google ตอบกลับผิดปกติ',other:'ซิงค์ไม่สำเร็จ'};
 const gcErr=()=>!GC.err||GC.err==='guard'?'':`<p class="ix-gc-er" role="alert">${GC_ERR[GC.err==='popup_closed'&&gcOn()?'closed':GC.err]||GC_ERR.other}${GC.em&&/^(part|oauth|http|other)$/.test(GC.err)?' ('+esc(GC.em)+')':''}</p>`;
+function gcBar(){
+if(!gcOn()||!fbReady)return'';
+const box=(t,b,x)=>`<section class="ix-card ix-gcb ix-t14" data-k="gcb" aria-label="Google Calendar"><div class="r">${ic('cal',20,2)}<span class="n" role="status">${t}</span>${b||''}</div>${x||''}</section>`;
+if(GC.busy)return GC.auto?'':box(GC.total?`กำลังส่งไปปฏิทิน ${GC.done}/${GC.total}`:'กำลังตรวจปฏิทิน');
+if(gcStop())return box(GC.err==='gone'?'ไม่พบปฏิทินเดิมใน Google':'ปฏิทินรอตรวจสอบก่อนส่งต่อ','<button data-a="go" data-v="gcal">ตรวจสอบ</button>');
+const n=gcLeft(),tk=gcTok();
+if(!n||(!gcSeen()&&!GCR.v)||(tk&&!GC.err))return'';
+if(!tk&&!gcG()&&!GC.lib&&Date.now()-(GC.lbT||0)>60000){GC.lbT=Date.now();setTimeout(()=>gcLib().catch(()=>{}),0);}
+return box(gcSeen()?`รอส่งไปปฏิทิน ${n} รายการ`:'มีรายการรอส่งไปปฏิทิน',`<button data-a="gcGo" aria-label="ซิงค์ Google Calendar">${GC.err?'ลองอีกครั้ง':'ซิงค์'}</button>`,gcErr());
+}
 const gcProj=()=>fbCfg&&fbCfg.projectId?'?project='+encodeURIComponent(fbCfg.projectId):'';
 PG.gcal={t:'Google Calendar',enter(){if(!GC.busy&&!gcStop())GC.err='';gcLib().catch(()=>{});},h(){
 const w=gcWantC(),on=gcOn(),td=today(),soon=w.ev.filter(e=>e.d>=td),ex=(soon.length?soon:w.ev.slice(-5)).slice(0,5),hd=backHead('Google Calendar');
@@ -9570,12 +9610,12 @@ const dot={inc:CAT.inc.c,stat:CAT.stat.c,fix:CAT.fix.c,plan:CAT.plan.c,vari:CAT.
 const pre=ex.length?sect('ตัวอย่างในปฏิทิน',`<span>${w.ev.length} รายการ</span>`)+`<section class="ix-card ix-gc-ex">${ex.map(e=>`<div><i style="background:${dot[e.c]}"></i><span class="d">${dL(e.d)}</span><span class="n">${esc(e.t)}</span></div>`).join('')}</section>`:'';
 const what=note(`ส่งรายการที่มีวันที่ ตั้งแต่ 1 ม.ค. ${td.slice(0,4)} เป็นต้นไป เงินเดือนส่งเป็นยอดหลังหัก ${ccOn()?'รายการบัตรเครดิตรวมเป็นบิลเดียวในวันจ่ายบัตร ':''}ไม่ส่งงบวันหยุดและงบวันธรรมดา${w.skip?` มี ${w.skip} รายการที่ยังไม่ใส่วันที่หรือวันที่ห่างจากงวดมาก จึงไม่ถูกส่ง`:''}`)+note('ชื่อรายการและยอดเงินจะอยู่ใน Google Calendar ของคุณ ถ้าแชร์ปฏิทินนี้ให้ใคร คนนั้นจะเห็นด้วย');
 if(on){
-const n=gcPend(w),s=gcSeen()?new Date(GC.st.t):null,ds=s?`${s.getFullYear()}-${p2(s.getMonth()+1)}-${p2(s.getDate())}`:'';
+const n=gcLeft(),s=gcSeen()?new Date(GC.st.t):null,ds=s?`${s.getFullYear()}-${p2(s.getMonth()+1)}-${p2(s.getDate())}`:'';
 return hd+`<main><section class="ix-card pad ix-t6" data-k="gcs"><div class="ix-lbl">ปฏิทิน "เงินเดือน" ใน Google</div><div class="ix-big" role="status">${GC.busy?(GC.total?`กำลังส่ง ${GC.done}/${GC.total}`:'กำลังตรวจ'):GC.err==='guard'?`จะลบ ${GC.guard} รายการ`:GC.err==='gone'?'ไม่พบปฏิทิน':!s?'พร้อมซิงค์':n?`รอซิงค์ ${n} รายการ`:'ตรงกันแล้ว'}</div>
 <div class="ix-s14">${s?`ซิงค์ล่าสุด ${ds===td?'วันนี้':dL(ds)} ${p2(s.getHours())}:${p2(s.getMinutes())} น.`:'เครื่องนี้ยังไม่เคยซิงค์'}</div>${gcErr()}
 ${GC.err==='guard'&&!GC.busy?`<p class="ix-gc-er">รายการเหล่านี้อยู่ในปฏิทินแต่ไม่มีในแอปแล้ว ถ้าไม่ได้ตั้งใจลบ ให้ตรวจข้อมูลในแอปก่อน</p><button class="ix-cta red ix-t14" data-a="gcGo" data-v="force">ลบและซิงค์ต่อ</button>`:GC.err==='gone'?`<button class="ix-cta ix-t14" data-a="gcGo" data-v="fresh">สร้างปฏิทินใหม่</button><button class="ix-ghost ix-t6" data-a="gcGo">ลองบัญชีเดิมอีกครั้ง</button>`:`<button class="ix-cta ix-t14" data-a="gcGo"${GC.busy?' disabled':''}>ซิงค์ตอนนี้</button>`}
 <a class="ix-ghost ix-gc-a ix-t6" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">เปิด Google Calendar</a></section>
-${note('หลังกดซิงค์ แอปส่งรายการที่แก้ให้เองราว 1 ชั่วโมงขณะเปิดแอปอยู่ จากนั้นต้องกดซิงค์เองอีกครั้ง แก้รายการที่แอปส่งไปในปฏิทินจะไม่เปลี่ยนในแอป และจะกลับเป็นตามแอปเมื่อซิงค์')}
+${note('หลังกดซิงค์ แอปส่งรายการที่แก้ให้เองราว 1 ชั่วโมงขณะเปิดแอปอยู่ จากนั้นต้องกดซิงค์เองอีกครั้ง มีรายการรอส่งเมื่อไร ปุ่มซิงค์จะขึ้นในหน้าภาพรวมด้วย แก้รายการที่แอปส่งไปในปฏิทินจะไม่เปลี่ยนในแอป และจะกลับเป็นตามแอปเมื่อซิงค์')}
 <section class="ix-card ix-t14" style="padding:0 20px">${swRow(_cfg.gcHide==='1','gcHide',null,'ซ่อนยอดเงิน','ส่งแต่ชื่อรายการ ไม่ส่งตัวเลข')}</section>
 ${pre}${what}<button class="ix-ghost red ix-t14" data-a="sheet" data-v="gcOff"${GC.busy?' disabled':''}>เลิกเชื่อมต่อ</button></main>`;
 }
