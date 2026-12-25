@@ -11404,27 +11404,34 @@ const GC_COL={inc:'10',stat:'8',fix:'3',plan:'6',vari:'5',inv:'7',acct:'4',cc:'9
 function gcWant(){
   const from=gcFrom(),y=+from.slice(0,4),hide=_cfg.gcHide==='1',ev=[],used={},cc={};let skip=0;
   const am=v=>perT(sat(v)),nmOf=n=>{n=String(n||'').trim();n=n.replace(/\s+/g,' ');return!n||n==='(ไม่ระบุชื่อ)'?'รายการไม่มีชื่อ':n;};
-  const add=(k,d,c,t,v,x)=>{
+  const mg=new Set();   /* รายการที่เคยส่งแยก แต่ตอนนี้รวมอยู่ในเงินเดือนแล้ว */
+  /* sf = [ข้อความ, ยอด] ต่อท้ายชื่อ */
+  const add=(k,d,c,t,v,x,sf)=>{
     if(d<from)return;
     used[k]=(used[k]||0)+1;if(used[k]>1)k+='#'+used[k];
-    const o={k,d,c,t:hide?t:t+' '+am(v),x:(hide?x.filter(l=>typeof l==='string'):x.map(l=>typeof l==='string'?l:l[0]+' '+l[1])).concat('ส่งมาจากแอปเงินเดือน แก้รายการได้ที่แอป').join('\n').replace(/</g,'‹').replace(/>/g,'›')};
+    const o={k,d,c,t:hide?t+(sf?' '+sf[0]:''):t+' '+am(v)+(sf?` ${sf[0]} ${am(sf[1])}`:''),x:(hide?x.filter(l=>typeof l==='string'):x.map(l=>typeof l==='string'?l:l[0]+' '+l[1])).concat('ส่งมาจากแอปเงินเดือน แก้รายการได้ที่แอป').join('\n').replace(/</g,'‹').replace(/>/g,'›')};
     o.h=gcH([o.t,o.d,o.x,o.c].join('\u0001'));ev.push(o);
   };
   ledBatch(()=>Object.keys(DB).filter(m=>/^\d{4}-\d{2}$/.test(m)&&m>=(y-1)+'-08'&&recCounts(DB[m])).sort().forEach(ym=>{
     const c=flowCtxFromRec(ym);if(!c)return;
     const rec=DB[ym],{dated,undated,pay}=buildFlowEvents(c),sp=slipPartsFromCtx(c),mid=dSer(payDate(ym)),far=d=>Math.abs(dSer(d)-mid)>45,mine=ym>=(y-1)+'-12';
     const miss=()=>{if(mine)skip++;},bon=e=>e.id===BONUS_ID||e.id===BONUS_TAX_ID,ln=(l,sg)=>l.map(e=>[nmOf(e.n),sg+bt(e.v)]);
-    /* เงินเดือนเข้าวันเดียวเป็นก้อนเดียวหลังหัก เท่ากับที่เข้าบัญชีจริง · กรอกยอดตามสลิปไว้ใช้ยอดนั้น */
+    /* เงินเดือนเข้าวันเดียวเป็นก้อนเดียวหลังหัก เท่ากับที่เข้าบัญชีจริง · กรอกยอดตามสลิปไว้ใช้ยอดนั้น
+       ค่าเพิ่มเติมและเบี้ยรวมอยู่ในก้อนนี้ทั้งหมด แม้ลงวันที่อื่นไว้ (บอกวันที่ไว้ในรายละเอียด) · โบนัสมีรายการของตัวเอง */
+    const al=e=>e.kind==='a'&&!bon(e),whole=!!c.base&&!far(pay),sumV=l=>l.reduce((t,e)=>t+e.v,0);
     if(c.base&&far(pay))miss();
     else if(c.base){
-      const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal;
-      add(ym+':sal',pay,'inc','เงินเดือนเข้า',v,['งวด'+mName(+ym.slice(0,4),+ym.slice(5)-1)].concat(ln(sp.salIn,''),ln(sp.salDed,'−'),s&&Math.abs(v-sp.sal)>=0.005?[['ยอดตามสลิปต่างจากที่แอปคิด',(v<sp.sal?'−':'+')+bt(Math.abs(v-sp.sal))]]:[]));
+      const s=slipHas(rec.slip),v=s?nf(rec.slip):sp.sal,ex=sp.othIn.filter(al),exV=sumV(ex),aV=sumV(sp.salIn.filter(al))+exV;
+      ex.forEach(e=>mg.add(`${ym}:in:${e.id||gcH(nmOf(e.n))}`));
+      add(ym+':sal',pay,'inc','เงินเดือนเข้า',v+exV,['งวด'+mName(+ym.slice(0,4),+ym.slice(5)-1)].concat(hide?['มี '+sp.salIn.concat(ex).map(e=>nmOf(e.n)).join(', ')]:[],
+        ln(sp.salIn,''),ex.map(e=>[nmOf(e.n)+' วันที่ '+dS(e.dt),bt(e.v)]),sp.salDed.length?[['รวมก่อนหัก',bt(sumV(sp.salIn)+exV)]]:[],ln(sp.salDed,'−'),
+        s&&Math.abs(v-sp.sal)>=0.005?[['ยอดตามสลิปต่างจากที่แอปคิด',(v<sp.sal?'−':'+')+bt(Math.abs(v-sp.sal))]]:[]),Math.abs(aV)>=0.005?['รวมค่าเพิ่มเติมและเบี้ย',aV]:null);
     }
     const b=dated.find(e=>e.id===BONUS_ID);
     if(b&&!far(b.dt)){const s=slipHas(rec.slipB),v=s?nf(rec.slipB):sp.bon;add(ym+':bon',b.dt,'inc','โบนัสเข้า',v,[['โบนัส',bt(sp.bonus)]].concat(sp.btax>0?[['ภาษีโบนัส','−'+bt(sp.btax)]]:[]));}
     const each=e=>{
       const st=!!STAT_KIND[e.kind],inc=e.dir==='in';
-      if(bon(e)||(c.base&&(inc||st)&&e.dt===pay))return;
+      if(bon(e)||(c.base&&(inc||st)&&e.dt===pay)||(whole&&al(e)))return;
       const v=e.va!=null?e.va:e.v,credit=!inc&&e.pm==='credit'&&ccOn();
       const d=e.va!=null&&isDt(e.da)?e.da:isDt(e.dt)?e.dt:credit?pay:'';
       if(!d||far(d)){miss();return;}
@@ -11440,7 +11447,7 @@ function gcWant(){
     (c.xArr||[]).forEach(x=>{const v=nf(x&&x.v);if(!hasMoney(x,v))return;const va=actHas(x)?nf(x.va):null;each({dt:x.dt,dir:'out',kind:'acct',n:x.n,v,pm:'bank',dn:!!x.dn,id:x.id||'',va,da:va!=null&&isDt(x.da)?x.da:''});});
   }));
   Object.keys(cc).forEach(d=>add('cc:'+d,d,'cc','จ่ายบัตรเครดิต',cc[d].reduce((t,x)=>t+x[2],0),cc[d].map(x=>hide?x[0]:[x[0],x[1]])));
-  return{ev:ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),skip};
+  return{ev:ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),skip,mg};
 }
 /* จำนวนที่ยังต่างจากที่เครื่องนี้ส่งครั้งล่าสุด */
 function gcPend(w){
@@ -11530,7 +11537,7 @@ async function gcRun(id,o){
       if(!c||!c.id)throw{k:'http',s:0,m:'ไม่ได้รหัสปฏิทิน'};
       cal=c.id;GC.st={mail:c.dataOwner||''};cfgPut({gcId:id,gcCal:cal});window.scrollTo(0,0);
     }
-    const w=gcWant(),have=await gcList(cal),ops=gcDiff(w.ev,have),del=ops.filter(x=>x.o==='del').length,p=gcCalP(cal)+'/events';
+    const w=gcWant(),have=await gcList(cal),ops=gcDiff(w.ev,have),del=ops.filter(x=>x.o==='del'&&!w.mg.has(x.x.k)).length,p=gcCalP(cal)+'/events';
     /* ข้อมูลในเครื่องหายหรือยังโหลดไม่ครบจะกลายเป็น "ลบเกือบหมด" — ถามก่อนเสมอ */
     if(!o.force&&del>=10&&del>have.length*0.3){GC.guard=del;throw{k:'guard'};}
     GC.total=ops.length;let i=0,bad=0,why='',stop=null,mail='';const skipK=new Set();
@@ -11621,7 +11628,7 @@ PG.gcal={t:'Google Calendar',enter(){if(!GC.busy&&!gcStop())GC.err='';gcLib().ca
   const w=gcWantC(),on=gcOn(),td=today(),soon=w.ev.filter(e=>e.d>=td),ex=(soon.length?soon:w.ev.slice(-5)).slice(0,5),hd=backHead('Google Calendar');
   const dot={inc:CAT.inc.c,stat:CAT.stat.c,fix:CAT.fix.c,plan:CAT.plan.c,vari:CAT.vari.c,inv:CAT.inv.c,acct:CAT.acct.c,cc:'#3F51B5'};
   const pre=ex.length?sect('ตัวอย่างในปฏิทิน',`<span>${w.ev.length} รายการ</span>`)+`<section class="ix-card ix-gc-ex">${ex.map(e=>`<div><i style="background:${dot[e.c]}"></i><span class="d">${dL(e.d)}</span><span class="n">${esc(e.t)}</span></div>`).join('')}</section>`:'';
-  const what=note(`ส่งรายการที่มีวันที่ ตั้งแต่ 1 ม.ค. ${td.slice(0,4)} เป็นต้นไป เงินเดือนส่งเป็นยอดหลังหัก ${ccOn()?'รายการบัตรเครดิตรวมเป็นบิลเดียวในวันจ่ายบัตร ':''}ไม่ส่งงบวันหยุดและงบวันธรรมดา${w.skip?` มี ${w.skip} รายการที่ยังไม่ใส่วันที่หรือวันที่ห่างจากงวดมาก จึงไม่ถูกส่ง`:''}`)+note('ชื่อรายการและยอดเงินจะอยู่ใน Google Calendar ของคุณ ถ้าแชร์ปฏิทินนี้ให้ใคร คนนั้นจะเห็นด้วย');
+  const what=note(`ส่งรายการที่มีวันที่ ตั้งแต่ 1 ม.ค. ${td.slice(0,4)} เป็นต้นไป เงินเดือนส่งเป็นยอดหลังหัก รวม OT ค่าเพิ่มเติมและเบี้ยของงวดนั้นแล้ว ${ccOn()?'รายการบัตรเครดิตรวมเป็นบิลเดียวในวันจ่ายบัตร ':''}ไม่ส่งงบวันหยุดและงบวันธรรมดา${w.skip?` มี ${w.skip} รายการที่ยังไม่ใส่วันที่หรือวันที่ห่างจากงวดมาก จึงไม่ถูกส่ง`:''}`)+note('ชื่อรายการและยอดเงินจะอยู่ใน Google Calendar ของคุณ ถ้าแชร์ปฏิทินนี้ให้ใคร คนนั้นจะเห็นด้วย');
   if(on){
     const n=gcLeft(),s=gcSeen()?new Date(GC.st.t):null,ds=s?`${s.getFullYear()}-${p2(s.getMonth()+1)}-${p2(s.getDate())}`:'';
     return hd+`<main><section class="ix-card pad ix-t6" data-k="gcs"><div class="ix-lbl">ปฏิทิน "เงินเดือน" ใน Google</div><div class="ix-big" role="status">${GC.busy?(GC.total?`กำลังส่ง ${GC.done}/${GC.total}`:'กำลังตรวจ'):GC.err==='guard'?`จะลบ ${GC.guard} รายการ`:GC.err==='gone'?'ไม่พบปฏิทิน':!s?'พร้อมซิงค์':n?`รอซิงค์ ${n} รายการ`:'ตรงกันแล้ว'}</div>
