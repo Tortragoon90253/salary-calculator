@@ -8760,7 +8760,7 @@ const isM=n.getFullYear()===CY&&n.getMonth()===S.mi;
 if(!S.otd||S.otd>cnt){S.otd=0;if(isM)S.otd=n.getDate();else for(let d=cnt;d>0;d--)if(otMin(d)||(isN3Dow(otDow(d))&&otMin(d,'ot3_'))){S.otd=d;break;}S.otd=S.otd||1;}
 const sel=S.otd,dw=otDow(sel),wk=isN3Dow(dw),ac=otMin(sel),o3=wk?otMin(sel,'ot3_'):0,x=dw===0?2:1.5;
 const one=otPay(base,dw===0?0:ac/60,dw===0?ac/60:0,o3/60).tot;
-let cells='';for(let i=(otDow(1)+6)%7;i>0;i--)cells+='<span></span>';
+let cells='';for(let i=otDow(1);i>0;i--)cells+='<span></span>';
 for(let d=1;d<=cnt;d++){const w=otDow(d),t=otMin(d)+(isN3Dow(w)?otMin(d,'ot3_'):0),c=t===0?'':t<=120?'c1':t<=240?'c2':t<=480?'c3':'c4';
 cells+=`<button data-a="otd" data-v="${d}" class="${c}${d===sel?' on':''}${isM&&d===n.getDate()?' today':''}" aria-pressed="${d===sel}" aria-label="${DLONG[w]} ${d} ${MF[S.mi]} ${t?Math.round(t)+' นาที':'ไม่มี OT'}"><span${w===0&&!t?' class="ix-red"':''}>${d}</span><small>${t?Math.round(t):''}</small></button>`;}
 const rate=(t,v,h)=>`<div data-h="rate"><b>${t}</b><strong>${b0(v)}</strong><span class="ix-s12">${h.toFixed(2)} ชม.</span></div>`;
@@ -8768,7 +8768,7 @@ const step=(f,v,lab)=>`<div class="ix-step"><button data-a="otStep" data-v="${f}
 const quick=dw===0||dw===6?[120,240,480,540]:[60,90,120,150];
 return monthHead('OT')+`<main><div class="ix-cols"><div>
 <section class="ix-card pad ix-t14" data-k="ots"><div class="ix-lr"><span class="ix-lbl">ค่า OT เดือนนี้</span><span class="ix-s14">${(o.h15+o.h20+o.h30).toFixed(2)} ชม.</span></div><div class="ix-big">${bt(p.tot)}</div><div class="ix-rates">${rate('×1.5',p.ot15,o.h15)}${rate('×2.0',p.ot20,o.h20)}${rate('×3.0',p.ot30,o.h30)}</div></section>
-<section class="ix-card" style="margin-top:12px;padding:14px 10px 12px" aria-label="ปฏิทิน OT"><div class="ix-cal h"><span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span>ส.</span><span class="ix-red">อา.</span></div><div class="ix-cal" data-thumb>${THUMB}${cells}</div><div class="ix-heat ix-s12"><span>น้อย</span><i style="background:#DCE9FC"></i><i style="background:#B6D5F8"></i><i style="background:#6AABF1"></i><i style="background:#1B64BE"></i><span>มาก (นาที)</span></div></section></div>
+<section class="ix-card" style="margin-top:12px;padding:14px 10px 12px" aria-label="ปฏิทิน OT"><div class="ix-cal h"><span class="ix-red">อา.</span><span>จ.</span><span>อ.</span><span>พ.</span><span>พฤ.</span><span>ศ.</span><span>ส.</span></div><div class="ix-cal" data-thumb>${THUMB}${cells}</div><div class="ix-heat ix-s12"><span>น้อย</span><i style="background:#DCE9FC"></i><i style="background:#B6D5F8"></i><i style="background:#6AABF1"></i><i style="background:#1B64BE"></i><span>มาก (นาที)</span></div></section></div>
 <div><section class="ix-card" style="margin-top:12px;padding:18px 20px" data-k="otd"><div class="ix-lr"><h2 style="font-size:20px;line-height:28px">${DLONG[dw]} ${sel} ${MS[S.mi]}</h2><span class="ix-ok" style="font-size:17px;font-weight:700">${one>0?'+'+bt(one):''}</span></div>
 <div class="ix-lr" style="margin:12px 0 6px;font-size:15px"><span style="font-weight:600">OT ที่ทำจริง</span><span class="ix-s14">×${x.toFixed(1)} · ${(ac/60).toFixed(2)} ชม.</span></div>${step('ota_',ac,'OT ที่ทำจริง')}
 <div class="ix-quick" data-thumb>${THUMB}${quick.map(q=>`<button data-a="otQ" data-v="${q}" aria-pressed="${q===ac}" aria-label="${q} นาที"><span>${q}</span></button>`).join('')}</div>
