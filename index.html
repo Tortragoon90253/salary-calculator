@@ -10137,7 +10137,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Tab')_hvTab=Date.now();else 
 document.addEventListener('focusin',e=>{if(Date.now()-_hvTab>250)return;const el=hvEl(e.target);hideTip();if(el&&el===e.target)hvShow(el,false,true);else hvOff();});
 document.addEventListener('focusout',()=>hvOff());
 let _rp={p:0,l:0};
-const RPS={y:[['sum','สรุป'],['tbl','ตารางทั้งปี'],['pva','แผนเทียบจริง'],['inc','รายรับ'],['cat','เงินออก'],['pm','วิธีจ่าย'],['ck','ความคืบหน้า'],['flow','รายวัน'],['fc','คาดการณ์'],['slip','สลิป'],['tr','แนวโน้ม'],['tax','ภาษี']],
+const RPS={y:[['sum','สรุป'],['tbl','ตารางทั้งปี'],['flow','รายวัน'],['pva','แผนเทียบจริง'],['inc','รายรับ'],['cat','เงินออก'],['pm','วิธีจ่าย'],['ck','ความคืบหน้า'],['fc','คาดการณ์'],['slip','สลิป'],['tr','แนวโน้ม'],['tax','ภาษี']],
 m:[['sum','สรุป'],['kpi','ตัวชี้วัด'],['inc','รายรับ'],['out','เงินออก'],['eq','กระทบยอด'],['pm','วิธีจ่าย'],['ck','ความคืบหน้า'],['flow','รายวัน']]};
 const rLand=()=>matchMedia('(orientation:landscape) and (max-height:500px)').matches;
 const rWide=()=>_rp.p?_rp.l:innerWidth>=900;
@@ -10302,6 +10302,8 @@ let h='';
 h+=rSec('sum','สรุปทั้งปี',`${n} เดือน ${n>1?MS[rows[0].mi]+' – '+MS[la.mi]:nm0}`,rHero({lbl:'เหลือหลังหักงบรวม',big:lft,sub:`เฉลี่ยเดือนละ ${b0(lft/n)}`,base:th,pt:'เงินที่รับจริงไปไหนบ้าง',stats:[['รับจริงรวม',bt(th),'ix-ok'],['จ่ายออกและงบที่กัน',bt(th-lft)],['เงินในบัญชี สิ้นงวด'+MF[la.mi],bt(la.cl.v),la.cl.v<-0.004?'ix-red':'']],parts:[['ค่าใช้จ่ายคงที่',fix,COL.fix],['ผ่อนและประกัน',plan,COL.plan],['ค่าใช้จ่ายผันแปร',vari,COL.vari],['แบ่งลงทุน',inv,COL.inv],['งบวันหยุด',sum(r=>r.L.wkm),'#73737E'],['งบวันธรรมดา',sum(r=>r.L.wdm),'#ABABB6'],['เหลือหลังหักงบ',lft,COL.left,1]]})+rYearKpi(rows));
 const nbs=rows.filter(r=>r.nb).map(r=>MS[r.mi]);
 h+=rSec('tbl','ตารางทั้งปี',rHint('ft-yr','บาท'),rYearTbl(rows)+note([nbs.length?`* ${nbs.join(' ')} ยังไม่ได้ใส่เงินเดือนฐาน นับเฉพาะรายการที่กรอกไว้ และยังไม่หักงบ`:'',miss.length?'ยังไม่มีข้อมูล '+miss.join(' '):''].filter(Boolean).join(' · '))+rTip('วิธีอ่านตาราง',['อ่านจากบนลงล่างได้เลย รายได้รวม ลบด้วยที่หักก่อนเงินถึงมือ ได้รับจริง ลบด้วยเงินที่จ่ายออก ได้คงเหลือใช้จริง ลบงบวันหยุดและงบวันธรรมดา ได้เหลือหลังหักงบ','ส่วนต่างตามสลิป คือยอดในสลิปจริงลบยอดที่แอปคำนวณ เดือนที่ยังไม่กรอกสลิปใช้ยอดคำนวณไปก่อน','ยอดในหมวดจ่ายออกใช้ยอดที่จ่ายจริงเมื่อกรอกไว้ รายการที่ยังไม่กรอกใช้ยอดตามแผน แถว “ในนี้ต่างจากแผน” เป็นบวกสีแดงเมื่อจ่ายเกินแผน เป็นลบสีเขียวเมื่อจ่ายน้อยกว่าแผน และนับอยู่ในยอดรวมแล้ว','ยอดยกไป คือยอดยกมา บวกเหลือหลังหักงบ ปรับด้วยจังหวะจ่ายบัตร แล้วลบเงินที่จ่ายจากบัญชี','ช่อง “ทั้งปี” ของยอดยกมาคือยอดต้นปี และของยอดยกไปคือยอดของเดือนล่าสุด เพราะยอดคงค้างบวกกันไม่ได้ ถ้าเว้นบางเดือนไว้ ยอดยกมาจะต่อจากเดือนล่าสุดที่มีข้อมูล และหักบิลบัตรที่ครบกำหนดในเดือนที่เว้นไว้ด้วย']));
+const fm=rows.some(r=>r.mi===S.rpM)?S.rpM:la.mi,M=rpMon(ymk(fm));
+h+=rSec('flow','กระแสเงินรายวัน',_rp.p?mName(CY,fm):'',(_rp.p?'':`<div class="rp-chw rp-mo">${rChips(rows.map(r=>[r.mi,MS[r.mi]]),fm,'rpM','เลือกเดือน')}</div>`)+rTiles(M)+rFlow(M)+`<div class="rp-h3">กระทบยอด ${mName(CY,fm)}</div>`+rEq(M));
 const rg=linReg(rows.filter(r=>!r.nb).map(r=>({x:r.mi,y:r.L.lft}))),C={fix:[0,0,0],vari:[0,0,0],plan:[0,0,0]};
 rows.forEach(r=>r.L.av.rows.forEach(x=>{const c=C[x.k];c[0]++;c[1]+=x.pl;c[2]+=x.ac;}));
 const ck=['fix','vari','plan'].filter(k=>C[k][0]),ct=ck.reduce((a,k)=>a.map((v,i)=>v+C[k][i]),[0,0,0]),cr=(nn,c,b)=>({n:nn,b,v:[String(c[0]),c[1],c[2],`<span class="${ovC(c[2]-c[1])}">${rN(c[2]-c[1],{g:1})}</span>`,c[1]?`<span class="${ovC(c[2]-c[1])}">${c[2]-c[1]>0.004?'+':''}${((c[2]-c[1])/c[1]*100).toFixed(1).replace('-','−')}%</span>`:null]});
@@ -10318,8 +10320,6 @@ const pk=yPays(rows);
 if(pk.length)h+=rSec('pm','จ่ายด้วยวิธีไหน','รวม '+b0(cT),`<div class="rp-2"><section class="ix-card pad" data-k="pc"><div class="ix-lbl">รายเดือน</div><div class="ix-t10">${rChart({al:'กราฟเงินออกรายเดือนแยกวิธีจ่าย',W:rCW(1),H:rCH(210,180),labels:lab,k:mk,hk:'pm',stack:1,bars:pk.map(p=>({c:RPM[p.k][1],d:p.d}))})}</div>${rLeg(pk.map(p=>[RPM[p.k][0],'box',RPM[p.k][1]]))}</section><section class="ix-card pad" data-k="ps"><div class="ix-lbl">สัดส่วนทั้งปี</div>${rShare(pk.map(p=>({n:RPM[p.k][0],v:p.t,c:RPM[p.k][1]})),cT)}</section></div>
 ${finT({id:'pm',n:'เงินออกแยกวิธีจ่ายรายเดือน',h:'วิธีจ่าย',cols:y0,k:yk,t:1,g:[{r:pk.map(p=>({n:`<i class="dot" style="background:${RPM[p.k][1]}"></i>${RPM[p.k][0]}`,s:pc(p.t,cT),v:[p.t].concat(p.d),z:1})).concat({n:'รวม',b:1,v:[cT].concat(rows.map((_,j)=>pk.reduce((a,p)=>a+p.d[j],0)))})}]})}${note('บัญชีรวมประกันสังคมและกองทุนฯ ส่วนแบ่งลงทุน'+(pk.some(p=>p.k==='acct')?'และเงินเดิมในบัญชี':'')+'แยกไว้ต่างหาก')}`);
 h+=rYearChk(rows);
-const fm=rows.some(r=>r.mi===S.rpM)?S.rpM:la.mi,M=rpMon(ymk(fm));
-h+=rSec('flow','กระแสเงินรายวัน',_rp.p?mName(CY,fm):'',(_rp.p?'':`<div class="rp-chw rp-mo">${rChips(rows.map(r=>[r.mi,MS[r.mi]]),fm,'rpM','เลือกเดือน')}</div>`)+rTiles(M)+rFlow(M)+`<div class="rp-h3">กระทบยอด ${mName(CY,fm)}</div>`+rEq(M));
 const fc=buildForecast(_fcN);
 if(fc&&fc.months.length){
 const Q=fc.months,z=Q[Q.length-1],hb=fc.hist.map(y=>closingOf(y).v),nh=hb.length,all=fc.hist.concat(Q.map(m=>m.ym)),pad=a=>Array(nh-1).fill(null).concat([fc.start],a),bw=Q.filter(m=>m.bB<fl),bn=Q.filter(m=>m.bN<fl),q=(nn,f,o)=>Object.assign({n:nn,v:Q.map(f)},o),nt=Q.filter(m=>m.notes.length);
