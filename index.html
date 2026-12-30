@@ -9769,13 +9769,23 @@ return f._kd=r.sort((a,b)=>a.i-b.i);
 }
 const keyTxt=f=>flowKeys(f).map(k=>` ${KDAY[k.k][0]} ${dS(f.dt(k.i))}`).join('');
 let _mcx=null;
-const txW=s=>{if(!_mcx){_mcx=document.createElement('canvas').getContext('2d');_mcx.font='600 11px '+getComputedStyle(document.documentElement).getPropertyValue('--ix-font');}return _mcx.measureText(s).width;};
+const txW=s=>{if(!_mcx){_mcx=document.createElement('canvas').getContext('2d');_mcx.font='600 11px '+getComputedStyle(document.documentElement).getPropertyValue('--ix-font');}return _mcx.measureText(s.replace(/\d/g,'0')).width;};
 function keyLay(f,X,W,now){
 const g={};flowKeys(f).concat(now!=null?[{k:'now',i:now}]:[]).forEach(k=>{(g[k.i]=g[k.i]||[]).push(k.k);});
 const a=Object.keys(g).map(Number).sort((p,q)=>p-q).map(i=>{const c=g[i],t=c.map(k=>KDAY[k][0]).join(' · ')+(c.length===1&&c[0]==='now'?'':' '+ +f.dt(i).slice(8));return{i,x:X(i),c,t,w:txW(t)+10,row:0,l:false};});
-const sp=m=>m.l?[m.x-m.w,m.x]:[m.x,m.x+m.w],has=(m,x)=>{const s=sp(m);return x>=s[0]&&x<=s[1];};
-for(let i=a.length-1;i>=0;i--){const m=a[i];m.l=m.x+m.w>W||(m.x-m.w>=0&&a.some((q,j)=>j>i&&q.l&&has(m,q.x)&&has(q,m.x)));}
-for(let n=0;n<a.length;n++)a.forEach((p,i)=>a.forEach((q,j)=>{if(j<=i)return;const s=sp(p),u=sp(q);if(s[0]>u[1]||u[0]>s[1])return;if(has(p,q.x)||!has(q,p.x))p.row=Math.max(p.row,q.row+1);else q.row=Math.max(q.row,p.row+1);}));
+const n=a.length;let bc=Infinity,bs=0,br=[];
+for(let b=0;b<1<<n;b++){
+const L=i=>b>>i&1,s=a.map((m,i)=>L(i)?[m.x-m.w,m.x]:[m.x,m.x+m.w]),on=(i,j)=>a[j].x>=s[i][0]&&a[j].x<=s[i][1],r=a.map(()=>-1);
+let c=s.reduce((t,u,i)=>t+(L(i)?1:0)+1e3*(Math.max(0,-u[0])+Math.max(0,u[1]-W)),0);
+for(let k=0;k<n&&c<bc;k++){
+let i=a.findIndex((m,p)=>r[p]<0&&!a.some((q,j)=>j!==p&&r[j]<0&&on(p,j)));
+if(i<0){c+=1e6;i=r.indexOf(-1);}
+let v=0;while(r.some((q,j)=>q>=0&&(on(i,j)?q>=v:q===v&&s[i][0]<=s[j][1]&&s[j][0]<=s[i][1])))v++;
+r[i]=v;c+=v/100;
+}
+if(c<bc){bc=c;bs=b;br=r;}
+}
+a.forEach((m,i)=>{m.l=!!(bs>>i&1);m.row=br[i];});
 return a;
 }
 function flowWe(f){
